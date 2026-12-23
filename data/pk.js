@@ -1,20 +1,152 @@
 window.TO_DATA_PK = {
-    code: 'PK',
-    name: 'Pengetahuan Kuantitatif',
-    durationSec: 1800, // 30 menit
-    idealPerQuestionSec: 90,
-    questions: [
-        {
-            id: 'PK-1', subtes: 'PK', topic: 'Bilangan & Eksponen',
-            text: 'Jika 2^x = 8 dan 3^y = 27, maka nilai dari x^2 + y adalah...',
-            options: ['9', '10', '12', '15', '18'], answer: 2,
-            exp: '2^x = 2^3 ⇒ x = 3.\n3^y = 3^3 ⇒ y = 3.\nx^2 + y = 3^2 + 3 = 12.'
-        },
-        {
-            id: 'PK-2', subtes: 'PK', topic: 'Geometri Sudut',
-            text: 'Sebuah segitiga memiliki besar sudut 2x, 3x, dan 4x. Besar sudut terbesar pada segitiga tersebut adalah...',
-            options: ['40°', '60°', '72°', '80°', '90°'], answer: 3,
-            exp: '2x + 3x + 4x = 180° ⇒ 9x = 180° ⇒ x = 20°.\nSudut terbesar = 4(20°) = 80°.'
-        }
-    ]
-};
+  "code": "PK",
+  "name": "Pengetahuan Kuantitatif",
+  "durationSec": 1800,
+  "idealPerQuestionSec": 90,
+  "questions": [
+    {
+      "id": "PK-1",
+      "subtes": "PK",
+      "topic": "Fungsi Kuadrat",
+      "text": "Untuk bilangan real a dan b, grafik fungsi f(x) = x^2 - ax + 7 melalui titik (2, 3), (b, 12), dan (b + 6, 12). Nilai a + 2b adalah...",
+      "options": ["2", "4", "8", "12", "14"],
+      "answer": 0,
+      "exp": "Substitusi (2,3): 4 - 2a + 7 = 3 → a = 4. Sumbu simetri x = 2, maka (2b + 6)/2 = 2 → b = -1. Jadi a + 2b = 4 + (-2) = 2."
+    },
+    {
+      "id": "PK-2",
+      "subtes": "PK",
+      "topic": "Fungsi Kuadrat",
+      "text": "Untuk bilangan real p dan q, grafik fungsi f(x) = x^2 - qx + 11 melalui titik (3, 2), (p, 6), dan (p + 4, 6). Nilai 2p + q adalah...",
+      "options": ["5", "6", "7", "8", "10"],
+      "answer": 3,
+      "exp": "Substitusi (3,2): 9 - 3q + 11 = 2 → q = 6. Sumbu simetri x = 3, maka (2p + 4)/2 = 3 → p = 1. Jadi 2p + q = 2(1) + 6 = 8."
+    },
+    {
+      "id": "PK-3",
+      "subtes": "PK",
+      "topic": "Kecukupan Data",
+      "text": "Untuk bilangan real negatif a, di antara a, akar pangkat 3 dari a, dan a^3, apakah a^3 merupakan bilangan terkecil?\n(1) -2 < a < -1/9\n(2) -1 < a < 0",
+      "options": [
+        "Pernyataan (1) SAJA cukup, (2) SAJA tidak cukup.",
+        "Pernyataan (2) SAJA cukup, (1) SAJA tidak cukup.",
+        "DUA pernyataan BERSAMA-SAMA cukup, SATU saja tidak cukup.",
+        "Pernyataan (1) SAJA cukup dan (2) SAJA cukup.",
+        "Pernyataan (1) dan (2) tidak cukup."
+      ],
+      "answer": 1,
+      "exp": "(1) mencakup a < -1 (a^3 terkecil) dan -1 < a < -1/9 (bukan terkecil) → tidak cukup. (2) -1 < a < 0 selalu membuat a^3 bukan yang terkecil (jawaban pasti TIDAK) → cukup."
+    },
+    {
+      "id": "PK-4",
+      "subtes": "PK",
+      "topic": "Fungsi Invers & Pertidaksamaan",
+      "text": "Diketahui f^(-1)(x) = (x + 2)^4 + 1 dengan x > -2. Jika memenuhi 2 < f^(-1)(b) < 17, pernyataan yang benar adalah:\n(1) b < 0\n(2) -1 < b < 0\n(3) -1 merupakan salah satu nilai b\n(4) b merupakan bilangan negatif",
+      "options": ["(1), (2), dan (3)", "(1) dan (3)", "(2) dan (4)", "(4) saja", "Semua pilihan"],
+      "answer": 4,
+      "exp": "1 < (b+2)^4 < 16 dengan b > -2 → 1 < b+2 < 2 → -1 < b < 0. (1), (2), dan (4) benar; untuk batas terbuka ketat, (3) tidak termasuk."
+    },
+    {
+      "id": "PK-5",
+      "subtes": "PK",
+      "topic": "Trigonometri",
+      "text": "Diketahui interval sudut 90° < x < 135°. Bandingkan kuantitas:\nP = sin 2x\nQ = 1/2",
+      "options": ["P >= 2Q", "Q < P < 2Q", "P = Q", "P < Q", "Tidak dapat ditentukan"],
+      "answer": 3,
+      "exp": "180° < 2x < 270° (kuadran III), sehingga sin 2x < 0. Maka P < 0 < 1/2 = Q."
+    },
+    {
+      "id": "PK-6",
+      "subtes": "PK",
+      "topic": "Limit / Aljabar Fungsi",
+      "text": "Jika f(x) = x^2, bentuk yang setara dengan (f(x + h) - f(x)) / h adalah...",
+      "options": ["h", "2x", "2x + h", "x + 2h", "2x^2 + h"],
+      "answer": 2,
+      "exp": "((x+h)^2 - x^2) / h = (2xh + h^2) / h = 2x + h."
+    },
+    {
+      "id": "PK-7",
+      "subtes": "PK",
+      "topic": "Komposisi Fungsi",
+      "text": "Diketahui f(x) = 2x - 3 dan g(x) = x^2 + 1. Bandingkan kuantitas:\nP = (g o f)(2)\nQ = 2",
+      "options": ["P >= 2Q", "Q < P < 2Q", "P = Q", "P < Q", "Tidak dapat ditentukan"],
+      "answer": 2,
+      "exp": "f(2) = 1 → g(1) = 1^2 + 1 = 2. Jadi P = Q."
+    },
+    {
+      "id": "PK-8",
+      "subtes": "PK",
+      "topic": "Peluang",
+      "text": "Dipilih secara acak satu bilangan dua digit yang kedua digitnya ganjil (1, 3, 5, 7, 9). Peluang digit puluhan kurang dari digit satuan adalah...",
+      "options": ["1/10", "1/5", "1/4", "1/3", "2/5"],
+      "answer": 4,
+      "exp": "Total = 5 × 5 = 25. Pasangan dengan puluhan < satuan = C(5,2) = 10 → 10/25 = 2/5."
+    },
+    {
+      "id": "PK-9",
+      "subtes": "PK",
+      "topic": "Peluang & Kombinasi",
+      "text": "Sebuah kotak berisi kartu bernomor 1 sampai 9. Jika diambil 2 kartu berbeda sekaligus secara acak, peluang jumlah angkanya genap adalah...",
+      "options": ["3/9", "4/9", "16/36", "18/36", "20/36"],
+      "answer": 1,
+      "exp": "C(5,2) + C(4,2) = 10 + 6 = 16 dari C(9,2) = 36 → 16/36 = 4/9."
+    },
+    {
+      "id": "PK-10",
+      "subtes": "PK",
+      "topic": "Peluang & Kuantitas P/Q",
+      "text": "Dipilih secara acak satu bilangan dua digit yang kedua digitnya berbeda dan ganjil. Bandingkan:\nP = Peluang digit puluhan > digit satuan\nQ = 1/3",
+      "options": ["P >= 2Q", "Q < P < 2Q", "P = Q", "P < Q", "Tidak dapat ditentukan"],
+      "answer": 1,
+      "exp": "Total = 5 × 4 = 20, yang memenuhi = 10 → P = 1/2. Karena 1/3 < 1/2 < 2/3, maka Q < P < 2Q."
+    },
+    {
+      "id": "PK-11",
+      "subtes": "PK",
+      "topic": "Teori Bilangan",
+      "text": "Banyaknya bilangan dua digit yang bersisa 3 jika dibagi 7 adalah...",
+      "options": ["13", "14", "15", "16", "17"],
+      "answer": 0,
+      "exp": "10 <= 7k + 3 <= 99 → 1 <= k <= 13, jadi ada 13 bilangan."
+    },
+    {
+      "id": "PK-12",
+      "subtes": "PK",
+      "topic": "Teori Bilangan",
+      "text": "Banyaknya bilangan genap positif kurang dari 30 yang bersisa 2 atau 3 jika dibagi 5 adalah k. Bandingkan:\nP = k\nQ = 6",
+      "options": ["P >= 2Q", "Q < P < 2Q", "P = Q", "P < Q", "Tidak dapat ditentukan"],
+      "answer": 2,
+      "exp": "Sisa 2: 2, 12, 22 (3); sisa 3: 8, 18, 28 (3) → k = 6, maka P = Q."
+    },
+    {
+      "id": "PK-13",
+      "subtes": "PK",
+      "topic": "Barisan Geometri",
+      "text": "Suatu barisan geometri memiliki rasio -3 dan suku ke-5 sama dengan 1. Pernyataan yang benar:\n(1) Suku ke-1 negatif\n(2) Suku ke-9 positif\n(3) Jumlah dua suku berurutan negatif\n(4) Hasil kali dua suku berurutan negatif",
+      "options": ["(1), (2), dan (3)", "(1) dan (3)", "(2) dan (4)", "(4) saja", "Semua pilihan"],
+      "answer": 2,
+      "exp": "U5 = 81a = 1 → a > 0 ((1) salah). U9 = 81 > 0 ((2) benar). Rasio negatif → hasil kali dua suku berurutan selalu negatif ((4) benar)."
+    },
+    {
+      "id": "PK-14",
+      "subtes": "PK",
+      "topic": "Geometri Lingkaran",
+      "text": "Perhatikan gambar lingkaran berpusat di O dengan luas 9π berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3] overflow-x-auto\"><svg viewBox=\"0 0 260 220\" class=\"w-full max-w-[260px] h-auto mx-auto\" role=\"img\" aria-label=\"Lingkaran pusat O dengan juring MON\"><path d=\"M 130 110 L 199.3 70 A 80 80 0 0 0 130 30 Z\" fill=\"#C8A27A\" fill-opacity=\"0.45\"/><circle cx=\"130\" cy=\"110\" r=\"80\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"110\" x2=\"130\" y2=\"30\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"130\" y1=\"110\" x2=\"199.3\" y2=\"70\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><circle cx=\"130\" cy=\"110\" r=\"3.5\" fill=\"#1F3D2B\"/><circle cx=\"130\" cy=\"30\" r=\"3.5\" fill=\"#1F3D2B\"/><circle cx=\"199.3\" cy=\"70\" r=\"3.5\" fill=\"#1F3D2B\"/><path d=\"M 130 85 A 25 25 0 0 1 151.6 97.5\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><text x=\"117\" y=\"122\" font-size=\"13\" font-weight=\"bold\" fill=\"#1F3D2B\">O</text><text x=\"125\" y=\"20\" font-size=\"13\" font-weight=\"bold\" fill=\"#1F3D2B\">M</text><text x=\"208\" y=\"74\" font-size=\"13\" font-weight=\"bold\" fill=\"#1F3D2B\">N</text><text x=\"176\" y=\"36\" font-size=\"11\" font-weight=\"bold\" fill=\"#1F3D2B\">busur = π</text></svg></div>\nTitik M dan N pada lingkaran sehingga panjang busur MN = π. Pernyataan yang benar:\n(1) Jari-jari = 3\n(2) Keliling = 6π\n(3) Luas juring MON = 3/2 π\n(4) Sudut MON = 60°",
+      "options": ["(1), (2), dan (3)", "(1) dan (3)", "(2) dan (4)", "(4) saja", "Semua pilihan"],
+      "answer": 4,
+      "exp": "r = 3, keliling = 6π, sudut = 60°, luas juring = (1/6)(9π) = 3/2 π. Semua pernyataan benar."
+    },
+    {
+      "id": "PK-15",
+      "subtes": "PK",
+      "topic": "Geometri Lingkaran",
+      "text": "Keliling lingkaran berpusat di O adalah 8π. Titik A dan B pada lingkaran sehingga luas juring AOB = 2π. Banyak pernyataan yang benar:\n(1) Jari-jari = 4\n(2) Luas lingkaran = 16π\n(3) Panjang busur AB = 2π\n(4) Sudut AOB = 45°",
+      "options": ["0", "1", "2", "3", "4"],
+      "answer": 3,
+      "exp": "r = 4, luas = 16π, sudut = 45° benar; panjang busur = (1/8)(8π) = π (salah). Total 3 benar."
+    },
+    {
+      "id": "PK-16",
+      "subtes": "PK",
+      "topic": "Bangun Ruang (Kubus)",
+      "text": "Perhatikan kubus ABCD.EFGH dengan panjang rusuk 4 cm berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3] overflow-x-auto\"><svg viewBox=\"0 0 280 230\" class=\"w-full max-w-[280px] h-auto mx-auto\" role=\"img\" aria-label=\"Kubus ABCD.EFGH dengan titik K dan L\"><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"><line x1=\"55\" y1=\"190\" x2=\"105\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"105\" y2=\"43\"/><line x1=\"55\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"105\" y1=\"43\" x2=\"175\" y2=\"85\"/><line x1=\"55\" y1=\"85\" x2=\"175\" y2=\"190\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"2\" fill=\"none\"><rect x=\"55\" y=\"85\" width=\"120\" height=\"105\"/><line x1=\"55\" y1=\"85\" x2=\"105\" y2=\"43\"/><line x1=\"175\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"175\" y1=\"190\" x2=\"225\" y
