@@ -83,7 +83,7 @@
         @media (max-width: 640px) {
             input, select, textarea { font-size: 16px !important; }
         }
-        #quiz-q-text svg, #res-review-list svg {
+        #quiz-q-text svg, #quiz-passage-body svg, #res-review-list svg {
             max-width: 100% !important;
             height: auto !important;
         }
@@ -103,7 +103,7 @@
         }
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast { display: none !important; }
+            #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast, #submit-modal { display: none !important; }
             #result-screen { display: block !important; }
             #res-category-cards, #res-advice-card { break-inside: avoid; }
             main { max-width: none !important; padding: 0 !important; }
@@ -146,6 +146,25 @@
         Ringkasan berhasil disalin!
     </div>
 
+    <!-- Modal Konfirmasi Submit Subtes (pengganti window.confirm) -->
+    <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+        <div class="w-full max-w-md rounded-3xl bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] p-6 shadow-2xl space-y-4 fade-in">
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">Konfirmasi Pengumpulan</div>
+                <h3 id="submit-modal-title" class="text-lg font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Submit Subtes</h3>
+                <p id="submit-modal-desc" class="text-xs sm:text-sm text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 leading-relaxed whitespace-pre-line"></p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button id="submit-modal-cancel" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] cursor-pointer">
+                    Batal
+                </button>
+                <button id="submit-modal-confirm" type="button" class="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
+                    Ya, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
     <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:py-10 flex-1 flex flex-col">
 
         <!-- ==================== 1. BERANDA ==================== -->
@@ -185,7 +204,7 @@
                                 Simulasi TO UTBK 2027
                             </h1>
                             <p class="text-sm sm:text-base font-medium text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 max-w-xl mx-auto md:mx-0">
-                                Analisis Weakness &amp; Strongest &bull; Sistem <strong>blocking time</strong> berurutan untuk subtes <strong>PU</strong> (Penalaran Umum), <strong>PK</strong> (Pengetahuan Kuantitatif), dan <strong>PM</strong> (Penalaran Matematika) — tiap subtes dikunci setelah disubmit.
+                                Analisis Weakness &amp; Strongest &bull; Subtes berurutan <strong>PU</strong>, <strong>PK</strong>, dan <strong>PM</strong> — setiap subtes dikunci setelah disubmit.
                             </p>
                         </div>
 
@@ -210,8 +229,8 @@
                                 <span class="font-extrabold">80 Menit 30 Detik</span>
                             </div>
                             <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
-                                <span class="font-semibold opacity-75">Alur Fase</span>
-                                <span class="font-extrabold">Submit PU &rarr; PK &rarr; PM</span>
+                                <span class="font-semibold opacity-75">Subtes</span>
+                                <span class="font-extrabold">PU &rarr; PK &rarr; PM</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="font-semibold opacity-75">Evaluasi</span>
@@ -235,7 +254,7 @@
             </div>
         </section>
 
-        <!-- ==================== 2. LAYAR SIMULASI (BLOCKING 3 FASE) ==================== -->
+        <!-- ==================== 2. LAYAR SIMULASI ==================== -->
         <section id="quiz-screen" class="hidden fade-in space-y-4 lg:space-y-0">
             <header class="lg:hidden sticky top-2 z-20 bg-[#FAF6F0]/95 dark:bg-[#1F3D2B]/95 backdrop-blur border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 shadow-sm space-y-2.5 transition-colors">
                 <div class="flex items-center justify-between gap-2">
@@ -279,12 +298,21 @@
                             <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
                         </div>
 
+                        <!-- Teks Inti Persisten untuk Blok 5 Soal (terutama PM) -->
+                        <div id="quiz-passage-box" class="hidden rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/60 p-3.5 sm:p-4 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="quiz-passage-title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">Teks Inti</span>
+                                <button id="btn-toggle-passage" type="button" class="text-[11px] font-bold underline opacity-80 cursor-pointer">Sembunyikan</button>
+                            </div>
+                            <div id="quiz-passage-body" class="text-xs sm:text-sm leading-relaxed text-[#1F3D2B] dark:text-[#F4ECE1] max-h-44 overflow-y-auto pr-1"></div>
+                        </div>
+
                         <div id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></div>
 
                         <div id="quiz-options" class="space-y-2.5"></div>
                     </div>
 
-                    <!-- Hanya Sebelumnya, Selanjutnya, dan Submit Subtes (di soal terakhir) -->
+                    <!-- Hanya Sebelumnya, Selanjutnya, dan Submit Subtes -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
                         <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
                             &larr; Sebelumnya
@@ -325,10 +353,8 @@
                             <div id="quiz-progress-bar-desk" class="h-full bg-[#C8A27A] rounded-full transition-all duration-300" style="width: 0%;"></div>
                         </div>
 
-                        <div id="locked-phases-info" class="text-[11px] font-semibold opacity-75"></div>
-
                         <button id="btn-submit-side" type="button" onclick="window.confirmSubmitSubtes()" class="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-[#F4ECE1] cursor-pointer">
-                            Submit Subtes Sekarang
+                            Submit Subtes
                         </button>
                     </div>
 
@@ -455,11 +481,11 @@
     </main>
 
     <!-- MODUL TERPISAH -->
-    <script src="./math-render.js?v=9"></script>
-    <script src="./diagnostik.js?v=9"></script>
-    <script src="./data/pu.js?v=9"></script>
-    <script src="./data/pk.js?v=9"></script>
-    <script src="./data/pm.js?v=9"></script>
+    <script src="./math-render.js?v=12"></script>
+    <script src="./diagnostik.js?v=12"></script>
+    <script src="./data/pu.js?v=12"></script>
+    <script src="./data/pk.js?v=12"></script>
+    <script src="./data/pm.js?v=12"></script>
 
     <script>
         (function () {
@@ -518,7 +544,8 @@
                 aiAdviceText: '',
                 aiProviderUsed: '',
                 aiGenerating: false,
-                adviceSource: 'system'
+                adviceSource: 'system',
+                pendingSubmitCallback: null
             };
 
             function globalIdx(pIdx, qIdx) { return PHASE_OFFSETS[pIdx] + qIdx; }
@@ -549,6 +576,24 @@
             function fmtMath(s) { return window.formatMathHtml ? window.formatMathHtml(s) : String(s || ''); }
             function fmtMd(s) { return window.formatMarkdownLite ? window.formatMarkdownLite(s) : String(s || ''); }
             function esc(s) { return window.escapeHtml ? window.escapeHtml(s) : String(s || ''); }
+
+            function getDiagnostikSafe() {
+                var d = window.NugolDiagnostik || {};
+                return {
+                    getTimeSignal: typeof d.getTimeSignal === 'function' ? d.getTimeSignal : function () {
+                        return { label: 'Normal', hint: 'Normal', cls: 'border-[#E2D5C3]' };
+                    },
+                    buildTopicGroups: typeof d.buildTopicGroups === 'function' ? d.buildTopicGroups : function () {
+                        return { Strongest: [], Potential: [], Careless: [], Weakness: [], Audit: [] };
+                    },
+                    buildDynamicPlan: typeof d.buildDynamicPlan === 'function' ? d.buildDynamicPlan : function () {
+                        return { modeName: 'Diagnostik', badgeCls: 'bg-[#1F3D2B] text-[#F4ECE1]', headline: 'Ringkasan Mikrocek', segments: [] };
+                    },
+                    buildImprovementSummary: typeof d.buildImprovementSummary === 'function' ? d.buildImprovementSummary : function () {
+                        return [];
+                    }
+                };
+            }
 
             function saveSession() {
                 if (state.view !== 'quiz') return;
@@ -641,9 +686,52 @@
                     if (state.remainingSec <= 0) {
                         state.remainingSec = 0;
                         clearAllTimers();
-                        submitCurrentSubtes(true);
+                        executeSubmitSubtes(true);
                     }
                 }, 1000);
+            }
+
+            function getPassageForQuestion(ph, q, qIdxInPhase) {
+                if (q && q.passage) {
+                    return { title: q.passageTitle || 'Teks Inti', body: q.passage };
+                }
+                if (ph && ph.code === 'PM') {
+                    var blockNum = Math.floor(qIdxInPhase / 5) + 1;
+                    var startNo = (blockNum - 1) * 5 + 1;
+                    var endNo = Math.min(ph.questions.length, blockNum * 5);
+                    var rawText = String((q && q.text) || '');
+                    var match = rawText.match(/^(Teks\s+\d+\s*[—-][^\n.]+)/i);
+                    return {
+                        title: 'Teks Inti Blok ' + blockNum + ' (Soal ' + startNo + '–' + endNo + ')',
+                        body: match ? match[1] : 'Gunakan informasi pada blok Teks ' + blockNum + ' untuk menjawab soal ini.'
+                    };
+                }
+                return null;
+            }
+
+            function renderPassageBox(ph, q, qIdxInPhase) {
+                var box = document.getElementById('quiz-passage-box');
+                var titleEl = document.getElementById('quiz-passage-title');
+                var bodyEl = document.getElementById('quiz-passage-body');
+                var toggleBtn = document.getElementById('btn-toggle-passage');
+                if (!box || !bodyEl) return;
+
+                var info = getPassageForQuestion(ph, q, qIdxInPhase);
+                if (!info) {
+                    box.classList.add('hidden');
+                    return;
+                }
+                box.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = info.title;
+                bodyEl.innerHTML = fmtMath(info.body);
+
+                if (toggleBtn && !toggleBtn.dataset.bound) {
+                    toggleBtn.dataset.bound = '1';
+                    toggleBtn.addEventListener('click', function () {
+                        var hidden = bodyEl.classList.toggle('hidden');
+                        toggleBtn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan';
+                    });
+                }
             }
 
             function renderQuiz() {
@@ -666,10 +754,7 @@
                 document.getElementById('quiz-progress-text-desk').textContent = answeredInPhase + '/' + qList.length + ' Terjawab';
                 document.getElementById('quiz-progress-bar-desk').style.width = pct + '%';
 
-                var lockedNames = PHASES.filter(function (_, i) { return state.submittedPhases[i]; }).map(function (p) { return p.code; });
-                document.getElementById('locked-phases-info').textContent = lockedNames.length
-                    ? 'Subtes terkunci: ' + lockedNames.join(', ') + ' (tidak bisa kembali)'
-                    : 'Subtes aktif dikunci setelah disubmit.';
+                renderPassageBox(ph, q, state.qIdxInPhase);
 
                 document.getElementById('quiz-q-number').textContent = 'No. ' + (state.qIdxInPhase + 1);
                 document.getElementById('quiz-ideal-badge').textContent = 'Ideal: ' + (ph.idealPerQuestionSec || 72) + ' dtk';
@@ -704,7 +789,7 @@
                 var btnFinish = document.getElementById('btn-finish');
                 btnFinish.classList.toggle('hidden', !isLastQuestion);
                 btnFinish.textContent = 'Submit ' + ph.code;
-                document.getElementById('btn-submit-side').textContent = 'Submit ' + ph.code + ' & Kunci';
+                document.getElementById('btn-submit-side').textContent = 'Submit ' + ph.code;
             }
 
             document.getElementById('quiz-screen').addEventListener('click', function (e) {
@@ -724,19 +809,21 @@
                 else if (action === 'set-filter') window.setFilter(btn.getAttribute('data-filter'));
             });
 
-            function submitCurrentSubtes(fromTimeout) {
+            function closeSubmitModal() {
+                var modal = document.getElementById('submit-modal');
+                if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+                state.pendingSubmitCallback = null;
+            }
+
+            document.getElementById('submit-modal-cancel').addEventListener('click', closeSubmitModal);
+            document.getElementById('submit-modal-confirm').addEventListener('click', function () {
+                var cb = state.pendingSubmitCallback;
+                closeSubmitModal();
+                if (typeof cb === 'function') cb();
+            });
+
+            function executeSubmitSubtes(fromTimeout) {
                 var ph = PHASES[state.phaseIdx];
-                var qList = ph.questions || [];
-                var answered = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
-
-                if (!fromTimeout) {
-                    var sisa = qList.length - answered;
-                    var msg = 'Submit subtes ' + ph.code + ' (' + answered + '/' + qList.length + ' terjawab)?';
-                    if (sisa > 0) msg += '\nMasih ada ' + sisa + ' soal belum dijawab.';
-                    msg += '\nSetelah disubmit, subtes ' + ph.code + ' terkunci dan tidak bisa dibuka kembali.';
-                    if (!window.confirm(msg)) return;
-                }
-
                 state.submittedPhases[state.phaseIdx] = true;
                 clearAllTimers();
 
@@ -745,13 +832,37 @@
                     state.qIdxInPhase = 0;
                     state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
                     saveSession();
-                    showToast((fromTimeout ? 'Waktu habis! ' : '') + ph.code + ' terkunci. Masuk ke ' + PHASES[state.phaseIdx].code);
+                    showToast((fromTimeout ? 'Waktu habis. ' : '') + 'Masuk ke ' + PHASES[state.phaseIdx].code);
                     renderQuiz();
                     startTimer();
                 } else {
                     if (fromTimeout) state.timedOut = true;
                     startLoadingAnalysis();
                 }
+            }
+
+            function submitCurrentSubtes(fromTimeout) {
+                var ph = PHASES[state.phaseIdx];
+                var qList = ph.questions || [];
+                var answered = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
+
+                if (fromTimeout) {
+                    executeSubmitSubtes(true);
+                    return;
+                }
+
+                var sisa = qList.length - answered;
+                var desc = 'Kamu sudah menjawab ' + answered + '/' + qList.length + ' soal pada subtes ' + ph.code + '.';
+                if (sisa > 0) desc += '\nMasih ada ' + sisa + ' soal belum dijawab.';
+                desc += '\nSetelah disubmit, subtes ' + ph.code + ' tidak dapat dibuka kembali.';
+
+                document.getElementById('submit-modal-title').textContent = 'Submit ' + ph.code + ' — ' + (ph.name || '');
+                document.getElementById('submit-modal-desc').textContent = desc;
+                state.pendingSubmitCallback = function () { executeSubmitSubtes(false); };
+
+                var modal = document.getElementById('submit-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
             }
 
             function renderLoadingStepsList(steps, activeIdx) {
@@ -829,7 +940,7 @@
                 var accuracy = total ? Math.round((correctTotal / total) * 100) : 0;
                 var usedSec = state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0);
 
-                var diag = window.NugolDiagnostik;
+                var diag = getDiagnostikSafe();
                 var groups = diag.buildTopicGroups(ALL_QUESTIONS, state.answers, state.errorTags, state.timeSpent, IDEAL_MAP);
                 var plan = diag.buildDynamicPlan(groups, correctTotal, total);
 
@@ -1108,9 +1219,6 @@
                 showScreen('quiz-screen', true);
                 renderQuiz();
                 startTimer();
-                var p = PHASES[state.phaseIdx];
-                document.getElementById('resume-meta').textContent = 'Fase ' + p.code + ' · Soal #' + (state.qIdxInPhase + 1) + ' · Sisa ' + formatMMSS(state.remainingSec);
-                document.getElementById('resume-banner').classList.remove('hidden');
             }
         })();
     </script>
