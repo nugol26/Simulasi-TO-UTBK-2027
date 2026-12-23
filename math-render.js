@@ -1,70 +1,74 @@
-(function () {
+(function (global) {
     'use strict';
 
-    window.escapeHtml = function (str) {
-        return String(str || '')
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-    };
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
-    // Konversi pangkat & pecahan vertikal (termasuk negatif & aljabar sederhana)
-    window.formatMathHtml = function (raw) {
-        var s = window.escapeHtml(raw);
+    function formatMathHtml(str) {
+        var raw = String(str == null ? '' : str);
+        var svgBlocks = [];
 
-        // Pecahan vertikal: contoh 1/9, -1/27, (x+1)/2, a/b
-        s = s.replace(/(^|[\s(=])(\-?\([A-Za-z0-9+\-\s]+\)|\-?[A-Za-z0-9]+)\/(\([A-Za-z0-9+\-\s]+\)|[A-Za-z0-9]+)(?=[\s).,;!?]|$)/g, function (_, lead, num, den) {
-            var cleanNum = num.replace(/^\((.*)\)$/, '$1');
-            var cleanDen = den.replace(/^\((.*)\)$/, '$1');
-            return lead + '<span class="inline-flex flex-col items-center align-middle leading-none mx-0.5 text-[0.82em] font-semibold"><span class="border-b border-current px-1 pb-[1px]">' + cleanNum + '</span><span class="px-1 pt-[1px]">' + cleanDen + '</span></span>';
+        // Amankan blok pembungkus grafik SVG agar tidak ter-escape
+        raw = raw.replace(/<div\b[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/div>/gi, function (match) {
+            var token = '@@SVGBLOCK' + svgBlocks.length + '@@';
+            svgBlocks.push(match);
+            return token;
         });
 
-        // Pangkat dengan kurung: x^(n+1), 2^(-3)
-        s = s.replace(/([A-Za-z0-9\)\]])\^\(([^)]+)\)/g, '$1<sup class="text-[0.72em] leading-none ml-[1px]">$2</sup>');
+        var s = escapeHtml(raw);
+        s = s.replace(/\^(\{[^}]+\}|[0-9a-zA-Z+-]+)/g, function (_, exp) {
+            return '<sup>' + exp.replace(/[{}]/g, '') + '</sup>';
+        });
+        s = s.replace(/_(\{[^}]+\}|[0-9a-zA-Z+-]+)/g, function (_, sub) {
+            return '<sub>' + sub.replace(/[{}]/g, '') + '</sub>';
+        });
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
-        // Pangkat tanpa kurung: x^2, 2^x, f^-1
-        s = s.replace(/([A-Za-z0-9\)\]])\^([A-Za-z0-9+\-]+)/g, '$1<sup class="text-[0.72em] leading-none ml-[1px]">$2</sup>');
-
-        // Simbol matematika rapi
-        s = s.replace(/\s*\*\s*/g, ' &times; ');
-        s = s.replace(/\s*⇒\s*/g, ' &rArr; ');
-        s = s.replace(/\s*→\s*/g, ' &rarr; ');
+        // Kembalikan blok SVG asli
+        svgBlocks.forEach(function (blk, idx) {
+            s = s.replace('@@SVGBLOCK' + idx + '@@', blk);
+        });
         return s;
-    };
+    }
 
-    window.formatMarkdownLite = function (raw) {
-        var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
-        var html = [];
+    function formatMarkdownLite(str) {
+        var lines = String(str == null ? '' : str).split(/\r?\n/);
+        var out = [];
         var inList = false;
 
-        function closeList() {
-            if (inList) { html.push('</ul>'); inList = false; }
-        }
-        function inlineFmt(text) {
-            var t = window.formatMathHtml(text);
-            t = t.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-[#1F3D2B] dark:text-[#F4ECE1]">$1</strong>');
-            t = t.replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>');
-            t = t.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#E2D5C3]/70 dark:bg-[#2F523C] text-[0.88em] font-mono">$1</code>');
-            return t;
-        }
-
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
-            if (!line) { closeList(); continue; }
-            if (/^-{3,}$/.test(line)) { closeList(); html.push('<hr class="border-[#E2D5C3] dark:border-[#2F523C] my-3">'); continue; }
-            var hMatch = line.match(/^#{1,4}\s+(.*)$/);
-            if (hMatch) { closeList(); html.push('<h5 class="text-sm font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-2 mb-1">' + inlineFmt(hMatch[1]) + '</h5>'); continue; }
-            var bMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
-            if (bMatch) {
-                if (!inList) { html.push('<ul class="list-disc pl-5 space-y-1 text-sm leading-relaxed">'); inList = true; }
-                html.push('<li>' + inlineFmt(bMatch[1]) + '</li>');
-                continue;
+        lines.forEach(function (raw) {
+            var line = raw.trim();
+            if (!line) {
+                if (inList) { out.push('</ul>'); inList = false; }
+                return;
             }
-            closeList();
-            html.push('<p class="text-sm leading-relaxed">' + inlineFmt(line) + '</p>');
-        }
-        closeList();
-        return html.join('');
-    };
-})();
+            if (/^#{1,4}\s+/.test(line)) {
+                if (inList) { out.push('</ul>'); inList = false; }
+                var title = line.replace(/^#{1,4}\s+/, '');
+                out.push('<h4 class="font-extrabold text-sm mt-3 mb-1">' + formatMathHtml(title) + '</h4>');
+            } else if (/^[-*•]\s+/.test(line)) {
+                if (!inList) { out.push('<ul class="list-disc pl-5 space-y-1">'); inList = true; }
+                out.push('<li>' + formatMathHtml(line.replace(/^[-*•]\s+/, '')) + '</li>');
+            } else if (/^\d+\.\s+/.test(line)) {
+                if (inList) { out.push('</ul>'); inList = false; }
+                out.push('<p class="pl-1">' + formatMathHtml(line) + '</p>');
+            } else {
+                if (inList) { out.push('</ul>'); inList = false; }
+                out.push('<p>' + formatMathHtml(line) + '</p>');
+            }
+        });
+        if (inList) out.push('</ul>');
+        return out.join('\n');
+    }
+
+    global.escapeHtml = escapeHtml;
+    global.formatMathHtml = formatMathHtml;
+    global.formatMarkdownLite = formatMarkdownLite;
+})(window);
