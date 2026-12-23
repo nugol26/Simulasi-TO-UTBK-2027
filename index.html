@@ -9,7 +9,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Simulasi TO UTBK 2027">
     <meta name="format-detection" content="telephone=no">
-    <!-- Favicon SVG Nugol -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
     <title>Simulasi TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -83,6 +82,10 @@
         button, a, select, input { touch-action: manipulation; }
         @media (max-width: 640px) {
             input, select, textarea { font-size: 16px !important; }
+        }
+        #quiz-q-text svg, #res-review-list svg {
+            max-width: 100% !important;
+            height: auto !important;
         }
         .fade-in { animation: fadeIn 0.25s ease-out; }
         @keyframes fadeIn {
@@ -182,7 +185,7 @@
                                 Simulasi TO UTBK 2027
                             </h1>
                             <p class="text-sm sm:text-base font-medium text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 max-w-xl mx-auto md:mx-0">
-                                Analisis Weakness &amp; Strongest &bull; Sistem <strong>blocking time</strong> berurutan untuk subtes <strong>PU</strong> (Penalaran Umum), <strong>PK</strong> (Pengetahuan Kuantitatif), dan <strong>PM</strong> (Penalaran Matematika) lengkap dengan mikrocek, saran sistem, serta saran AI.
+                                Analisis Weakness &amp; Strongest &bull; Sistem <strong>blocking time</strong> berurutan untuk subtes <strong>PU</strong> (Penalaran Umum), <strong>PK</strong> (Pengetahuan Kuantitatif), dan <strong>PM</strong> (Penalaran Matematika) — tiap subtes dikunci setelah disubmit.
                             </p>
                         </div>
 
@@ -208,7 +211,7 @@
                             </div>
                             <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
                                 <span class="font-semibold opacity-75">Alur Fase</span>
-                                <span class="font-extrabold">Blocking PU &rarr; PK &rarr; PM</span>
+                                <span class="font-extrabold">Submit PU &rarr; PK &rarr; PM</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="font-semibold opacity-75">Evaluasi</span>
@@ -281,16 +284,17 @@
                         <div id="quiz-options" class="space-y-2.5"></div>
                     </div>
 
-                    <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
-                        <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="w-full sm:w-auto min-h-[46px] px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+                    <!-- Hanya Sebelumnya, Selanjutnya, dan Submit Subtes (di soal terakhir) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
+                        <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
                             &larr; Sebelumnya
                         </button>
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                             <button id="btn-next" type="button" onclick="window.nextQuestion()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
                                 Selanjutnya &rarr;
                             </button>
-                            <button id="btn-finish" type="button" onclick="window.finishCurrentPhase()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-[#F4ECE1] shadow-sm transition-all cursor-pointer">
-                                Lanjut Fase &rarr;
+                            <button id="btn-finish" type="button" onclick="window.confirmSubmitSubtes()" class="hidden w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-[#F4ECE1] shadow-sm transition-all cursor-pointer">
+                                Submit Subtes
                             </button>
                         </div>
                     </div>
@@ -320,6 +324,12 @@
                         <div class="w-full h-2.5 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
                             <div id="quiz-progress-bar-desk" class="h-full bg-[#C8A27A] rounded-full transition-all duration-300" style="width: 0%;"></div>
                         </div>
+
+                        <div id="locked-phases-info" class="text-[11px] font-semibold opacity-75"></div>
+
+                        <button id="btn-submit-side" type="button" onclick="window.confirmSubmitSubtes()" class="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-[#F4ECE1] cursor-pointer">
+                            Submit Subtes Sekarang
+                        </button>
                     </div>
 
                     <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3.5 sm:p-5 shadow-sm transition-colors">
@@ -444,12 +454,12 @@
 
     </main>
 
-    <!-- MODUL TERPISAH (cache-busting sinkron) -->
-    <script src="./math-render.js?v=8"></script>
-    <script src="./diagnostik.js?v=8"></script>
-    <script src="./data/pu.js?v=8"></script>
-    <script src="./data/pk.js?v=8"></script>
-    <script src="./data/pm.js?v=8"></script>
+    <!-- MODUL TERPISAH -->
+    <script src="./math-render.js?v=9"></script>
+    <script src="./diagnostik.js?v=9"></script>
+    <script src="./data/pu.js?v=9"></script>
+    <script src="./data/pk.js?v=9"></script>
+    <script src="./data/pm.js?v=9"></script>
 
     <script>
         (function () {
@@ -491,6 +501,7 @@
                 view: 'start',
                 phaseIdx: 0,
                 qIdxInPhase: 0,
+                submittedPhases: [false, false, false],
                 answers: new Array(ALL_QUESTIONS.length).fill(null),
                 errorTags: new Array(ALL_QUESTIONS.length).fill(null),
                 timeSpent: new Array(ALL_QUESTIONS.length).fill(0),
@@ -523,13 +534,13 @@
                 el.classList.remove('hidden');
                 setTimeout(function () { el.classList.add('hidden'); }, 2200);
             }
-            function showScreen(id) {
+            function showScreen(id, skipScroll) {
                 ['start-screen', 'quiz-screen', 'loading-screen', 'result-screen'].forEach(function (k) {
                     var el = document.getElementById(k);
                     if (el) el.classList.toggle('hidden', k !== id);
                 });
                 state.view = id === 'quiz-screen' ? 'quiz' : (id === 'result-screen' ? 'result' : (id === 'loading-screen' ? 'loading' : 'start'));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
             }
             function clearAllTimers() {
                 if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
@@ -545,6 +556,7 @@
                     localStorage.setItem(SESSION_STORAGE, JSON.stringify({
                         phaseIdx: state.phaseIdx,
                         qIdxInPhase: state.qIdxInPhase,
+                        submittedPhases: state.submittedPhases,
                         answers: state.answers,
                         errorTags: state.errorTags,
                         timeSpent: state.timeSpent,
@@ -629,7 +641,7 @@
                     if (state.remainingSec <= 0) {
                         state.remainingSec = 0;
                         clearAllTimers();
-                        window.finishCurrentPhase(true);
+                        submitCurrentSubtes(true);
                     }
                 }, 1000);
             }
@@ -642,6 +654,7 @@
                 var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
                 var answeredInPhase = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
                 var pct = Math.round((answeredInPhase / qList.length) * 100);
+                var isLastQuestion = state.qIdxInPhase === qList.length - 1;
 
                 document.getElementById('quiz-subtes-badge').textContent = ph.code;
                 document.getElementById('quiz-topic-label').textContent = q.topic || '';
@@ -652,6 +665,11 @@
                 document.getElementById('quiz-topic-label-desk').textContent = q.topic || '';
                 document.getElementById('quiz-progress-text-desk').textContent = answeredInPhase + '/' + qList.length + ' Terjawab';
                 document.getElementById('quiz-progress-bar-desk').style.width = pct + '%';
+
+                var lockedNames = PHASES.filter(function (_, i) { return state.submittedPhases[i]; }).map(function (p) { return p.code; });
+                document.getElementById('locked-phases-info').textContent = lockedNames.length
+                    ? 'Subtes terkunci: ' + lockedNames.join(', ') + ' (tidak bisa kembali)'
+                    : 'Subtes aktif dikunci setelah disubmit.';
 
                 document.getElementById('quiz-q-number').textContent = 'No. ' + (state.qIdxInPhase + 1);
                 document.getElementById('quiz-ideal-badge').textContent = 'Ideal: ' + (ph.idealPerQuestionSec || 72) + ' dtk';
@@ -682,10 +700,11 @@
                 }).join('');
 
                 document.getElementById('btn-prev').disabled = state.qIdxInPhase === 0;
-                document.getElementById('btn-next').classList.toggle('hidden', state.qIdxInPhase === qList.length - 1);
-                document.getElementById('btn-finish').textContent = (state.phaseIdx < PHASES.length - 1)
-                    ? ('Lanjut ke ' + PHASES[state.phaseIdx + 1].code + ' \u2192')
-                    : 'Selesai & Lihat Hasil';
+                document.getElementById('btn-next').classList.toggle('hidden', isLastQuestion);
+                var btnFinish = document.getElementById('btn-finish');
+                btnFinish.classList.toggle('hidden', !isLastQuestion);
+                btnFinish.textContent = 'Submit ' + ph.code;
+                document.getElementById('btn-submit-side').textContent = 'Submit ' + ph.code + ' & Kunci';
             }
 
             document.getElementById('quiz-screen').addEventListener('click', function (e) {
@@ -693,8 +712,8 @@
                 if (!btn) return;
                 var action = btn.getAttribute('data-action');
                 var idx = Number(btn.getAttribute('data-idx'));
-                if (action === 'jump') { state.qIdxInPhase = idx; saveSession(); renderQuiz(); }
-                else if (action === 'select-opt') { state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = idx; saveSession(); renderQuiz(); }
+                if (action === 'jump') { state.qIdxInPhase = idx; saveSession(); renderQuiz(true); }
+                else if (action === 'select-opt') { state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = idx; saveSession(); renderQuiz(true); }
             });
 
             document.getElementById('result-screen').addEventListener('click', function (e) {
@@ -704,6 +723,36 @@
                 if (action === 'set-tag') window.setErrorTag(Number(btn.getAttribute('data-idx')), btn.getAttribute('data-tag'));
                 else if (action === 'set-filter') window.setFilter(btn.getAttribute('data-filter'));
             });
+
+            function submitCurrentSubtes(fromTimeout) {
+                var ph = PHASES[state.phaseIdx];
+                var qList = ph.questions || [];
+                var answered = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
+
+                if (!fromTimeout) {
+                    var sisa = qList.length - answered;
+                    var msg = 'Submit subtes ' + ph.code + ' (' + answered + '/' + qList.length + ' terjawab)?';
+                    if (sisa > 0) msg += '\nMasih ada ' + sisa + ' soal belum dijawab.';
+                    msg += '\nSetelah disubmit, subtes ' + ph.code + ' terkunci dan tidak bisa dibuka kembali.';
+                    if (!window.confirm(msg)) return;
+                }
+
+                state.submittedPhases[state.phaseIdx] = true;
+                clearAllTimers();
+
+                if (state.phaseIdx < PHASES.length - 1) {
+                    state.phaseIdx += 1;
+                    state.qIdxInPhase = 0;
+                    state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
+                    saveSession();
+                    showToast((fromTimeout ? 'Waktu habis! ' : '') + ph.code + ' terkunci. Masuk ke ' + PHASES[state.phaseIdx].code);
+                    renderQuiz();
+                    startTimer();
+                } else {
+                    if (fromTimeout) state.timedOut = true;
+                    startLoadingAnalysis();
+                }
+            }
 
             function renderLoadingStepsList(steps, activeIdx) {
                 document.getElementById('loading-steps').innerHTML = steps.map(function (label, idx) {
@@ -897,11 +946,27 @@
                 }
             }
 
+            function applySessionToState(saved) {
+                var sub = Array.isArray(saved.submittedPhases) ? saved.submittedPhases.slice(0, 3) : [false, false, false];
+                while (sub.length < 3) sub.push(false);
+                var pIdx = Math.min(Math.max(0, Number(saved.phaseIdx) || 0), PHASES.length - 1);
+                while (pIdx < PHASES.length - 1 && sub[pIdx]) pIdx += 1;
+                var maxQ = Math.max(0, (PHASES[pIdx].questions || []).length - 1);
+                state.submittedPhases = sub;
+                state.phaseIdx = pIdx;
+                state.qIdxInPhase = Math.min(Math.max(0, Number(saved.qIdxInPhase) || 0), maxQ);
+                state.answers = saved.answers.slice();
+                state.errorTags = Array.isArray(saved.errorTags) ? saved.errorTags.slice() : new Array(ALL_QUESTIONS.length).fill(null);
+                state.timeSpent = Array.isArray(saved.timeSpent) ? saved.timeSpent.slice() : new Array(ALL_QUESTIONS.length).fill(0);
+                state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[pIdx].durationSec || 600);
+            }
+
             window.startSimulation = function () {
                 if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
                 clearSession();
                 clearAllTimers();
                 state.phaseIdx = 0; state.qIdxInPhase = 0;
+                state.submittedPhases = [false, false, false];
                 state.answers = new Array(ALL_QUESTIONS.length).fill(null);
                 state.errorTags = new Array(ALL_QUESTIONS.length).fill(null);
                 state.timeSpent = new Array(ALL_QUESTIONS.length).fill(0);
@@ -919,13 +984,7 @@
                 var saved = loadSession();
                 if (!saved) return;
                 clearAllTimers();
-                state.phaseIdx = Math.min(Math.max(0, Number(saved.phaseIdx) || 0), PHASES.length - 1);
-                var maxQ = Math.max(0, (PHASES[state.phaseIdx].questions || []).length - 1);
-                state.qIdxInPhase = Math.min(Math.max(0, Number(saved.qIdxInPhase) || 0), maxQ);
-                state.answers = saved.answers.slice();
-                state.errorTags = Array.isArray(saved.errorTags) ? saved.errorTags.slice() : new Array(ALL_QUESTIONS.length).fill(null);
-                state.timeSpent = Array.isArray(saved.timeSpent) ? saved.timeSpent.slice() : new Array(ALL_QUESTIONS.length).fill(0);
-                state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[state.phaseIdx].durationSec || 600);
+                applySessionToState(saved);
                 document.getElementById('resume-banner').classList.add('hidden');
                 showScreen('quiz-screen');
                 renderQuiz();
@@ -943,18 +1002,7 @@
                 var qList = PHASES[state.phaseIdx].questions || [];
                 if (state.qIdxInPhase < qList.length - 1) { state.qIdxInPhase += 1; saveSession(); renderQuiz(); }
             };
-            window.finishCurrentPhase = function (fromTimeout) {
-                if (state.phaseIdx < PHASES.length - 1) {
-                    state.phaseIdx += 1; state.qIdxInPhase = 0;
-                    state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
-                    saveSession();
-                    showToast((fromTimeout ? 'Waktu habis! ' : '') + 'Lanjut ke ' + PHASES[state.phaseIdx].name);
-                    renderQuiz(); startTimer();
-                } else {
-                    if (fromTimeout) state.timedOut = true;
-                    clearAllTimers(); startLoadingAnalysis();
-                }
-            };
+            window.confirmSubmitSubtes = function () { submitCurrentSubtes(false); };
             window.setErrorTag = function (idx, tag) { state.errorTags[idx] = (state.errorTags[idx] === tag) ? null : tag; renderResult(); };
             window.setFilter = function (f) { state.reviewFilter = f; renderResult(); };
             window.jumpNextUnchecked = function () {
@@ -1055,9 +1103,13 @@
 
             syncBadgeCounts();
             var saved = loadSession();
-            if (saved) {
-                var p = PHASES[Math.min(Math.max(0, Number(saved.phaseIdx) || 0), PHASES.length - 1)];
-                document.getElementById('resume-meta').textContent = 'Fase ' + p.code + ' · Soal #' + ((Number(saved.qIdxInPhase) || 0) + 1) + ' · Sisa ' + formatMMSS(saved.remainingSec);
+            if (saved && ALL_QUESTIONS.length) {
+                applySessionToState(saved);
+                showScreen('quiz-screen', true);
+                renderQuiz();
+                startTimer();
+                var p = PHASES[state.phaseIdx];
+                document.getElementById('resume-meta').textContent = 'Fase ' + p.code + ' · Soal #' + (state.qIdxInPhase + 1) + ' · Sisa ' + formatMMSS(state.remainingSec);
                 document.getElementById('resume-banner').classList.remove('hidden');
             }
         })();
