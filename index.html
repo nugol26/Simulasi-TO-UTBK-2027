@@ -12,9 +12,7 @@
     <!-- Favicon SVG Nugol -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
     <title>Simulasi TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -111,7 +109,7 @@
 </head>
 <body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
 
-    <!-- Slide Icon Toggle Tema (Matahari / Bulan tanpa teks) -->
+    <!-- Slide Icon Toggle Tema -->
     <div id="theme-toggle-bar" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40">
         <button
             id="btn-theme-toggle"
@@ -148,7 +146,22 @@
     <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:py-10 flex-1 flex flex-col">
 
         <!-- ==================== 1. BERANDA ==================== -->
-        <section id="start-screen" class="fade-in my-auto">
+        <section id="start-screen" class="fade-in my-auto space-y-4">
+            <div id="resume-banner" class="hidden max-w-4xl mx-auto bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm">
+                    <strong id="resume-title" class="font-extrabold">Sesi simulasi belum selesai ditemukan.</strong>
+                    <span id="resume-meta" class="block opacity-80"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.resumeSavedSession()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
+                        Lanjutkan Sesi
+                    </button>
+                    <button type="button" onclick="window.discardSavedSession()" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#1F3D2B]/30 dark:border-[#F4ECE1]/30 cursor-pointer">
+                        Buang
+                    </button>
+                </div>
+            </div>
+
             <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-10 shadow-sm max-w-4xl mx-auto transition-colors">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
                     <div class="md:col-span-7 text-center md:text-left space-y-4">
@@ -174,16 +187,17 @@
                         </div>
 
                         <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
-                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
+                            <span id="badge-pu" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
                                 PU &bull; 10 Soal (8:00)
                             </span>
-                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C8A27A]/20 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/60">
+                            <span id="badge-pk" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C8A27A]/20 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/60">
                                 PK &bull; 20 Soal (30:00)
                             </span>
-                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
-                                PM &bull; 5 Teks (42:30)
+                            <span id="badge-pm" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
+                                PM &bull; 25 Soal (42:30)
                             </span>
                         </div>
+                        <p id="data-health-note" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300"></p>
                     </div>
 
                     <div class="md:col-span-5 bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 sm:p-6 space-y-4">
@@ -220,7 +234,6 @@
 
         <!-- ==================== 2. LAYAR SIMULASI (BLOCKING 3 FASE) ==================== -->
         <section id="quiz-screen" class="hidden fade-in space-y-4 lg:space-y-0">
-            <!-- Header Sticky Mobile-Only -->
             <header class="lg:hidden sticky top-2 z-20 bg-[#FAF6F0]/95 dark:bg-[#1F3D2B]/95 backdrop-blur border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 shadow-sm space-y-2.5 transition-colors">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
@@ -251,7 +264,6 @@
             </header>
 
             <div class="lg:grid lg:grid-cols-12 lg:gap-6 items-start space-y-4 lg:space-y-0">
-                <!-- Area Utama Soal -->
                 <div class="lg:col-span-8 space-y-4">
                     <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 sm:p-7 shadow-sm space-y-4 sm:space-y-5 transition-colors">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -264,7 +276,7 @@
                             <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
                         </div>
 
-                        <p id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></p>
+                        <div id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></div>
 
                         <div id="quiz-options" class="space-y-2.5"></div>
                     </div>
@@ -284,7 +296,6 @@
                     </div>
                 </div>
 
-                <!-- Sidebar Sticky Desktop / Navigasi Nomor -->
                 <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
                     <div class="hidden lg:block bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 shadow-sm space-y-4 transition-colors">
                         <div class="flex items-center gap-2.5">
@@ -433,12 +444,12 @@
 
     </main>
 
-    <!-- MODUL TERPISAH -->
-    <script src="./math-render.js"></script>
-    <script src="./diagnostik.js"></script>
-    <script src="./data/pu.js"></script>
-    <script src="./data/pk.js"></script>
-    <script src="./data/pm.js"></script>
+    <!-- MODUL TERPISAH (cache-busting sinkron) -->
+    <script src="./math-render.js?v=8"></script>
+    <script src="./diagnostik.js?v=8"></script>
+    <script src="./data/pu.js?v=8"></script>
+    <script src="./data/pk.js?v=8"></script>
+    <script src="./data/pm.js?v=8"></script>
 
     <script>
         (function () {
@@ -449,12 +460,23 @@
             var AI_TIMEOUT_MS = 60000;
             var AI_KEY_STORAGE = 'mini_to_ai_api_key';
             var AI_PROVIDER_STORAGE = 'mini_to_ai_provider';
+            var SESSION_STORAGE = 'nugol_to_2027_session_v2';
 
-            var PHASES = [
+            var RAW_PHASES = [
                 window.TO_DATA_PU || { code: 'PU', name: 'Penalaran Umum', durationSec: 480, idealPerQuestionSec: 48, questions: [] },
                 window.TO_DATA_PK || { code: 'PK', name: 'Pengetahuan Kuantitatif', durationSec: 1800, idealPerQuestionSec: 90, questions: [] },
                 window.TO_DATA_PM || { code: 'PM', name: 'Penalaran Matematika', durationSec: 2550, idealPerQuestionSec: 127, questions: [] }
             ];
+
+            var PHASES = RAW_PHASES.map(function (ph) {
+                return {
+                    code: ph.code,
+                    name: ph.name,
+                    durationSec: ph.durationSec || 600,
+                    idealPerQuestionSec: ph.idealPerQuestionSec || 72,
+                    questions: Array.isArray(ph.questions) ? ph.questions.slice() : []
+                };
+            });
 
             var ALL_QUESTIONS = [];
             var IDEAL_MAP = {};
@@ -462,12 +484,11 @@
             PHASES.forEach(function (ph) {
                 IDEAL_MAP[ph.code] = ph.idealPerQuestionSec || 72;
                 PHASE_OFFSETS.push(ALL_QUESTIONS.length);
-                (ph.questions || []).forEach(function (q) {
-                    ALL_QUESTIONS.push(q);
-                });
+                ph.questions.forEach(function (q) { ALL_QUESTIONS.push(q); });
             });
 
             var state = {
+                view: 'start',
                 phaseIdx: 0,
                 qIdxInPhase: 0,
                 answers: new Array(ALL_QUESTIONS.length).fill(null),
@@ -489,9 +510,7 @@
                 adviceSource: 'system'
             };
 
-            function globalIdx(pIdx, qIdx) {
-                return PHASE_OFFSETS[pIdx] + qIdx;
-            }
+            function globalIdx(pIdx, qIdx) { return PHASE_OFFSETS[pIdx] + qIdx; }
             function formatMMSS(sec) {
                 var s = Math.max(0, Math.floor(sec));
                 var m = Math.floor(s / 60), r = s % 60;
@@ -509,20 +528,69 @@
                     var el = document.getElementById(k);
                     if (el) el.classList.toggle('hidden', k !== id);
                 });
+                state.view = id === 'quiz-screen' ? 'quiz' : (id === 'result-screen' ? 'result' : (id === 'loading-screen' ? 'loading' : 'start'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
             function clearAllTimers() {
                 if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
                 if (state.loadingTimerId) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; }
             }
-            function fmtMath(s) {
-                return window.formatMathHtml ? window.formatMathHtml(s) : String(s || '');
+            function fmtMath(s) { return window.formatMathHtml ? window.formatMathHtml(s) : String(s || ''); }
+            function fmtMd(s) { return window.formatMarkdownLite ? window.formatMarkdownLite(s) : String(s || ''); }
+            function esc(s) { return window.escapeHtml ? window.escapeHtml(s) : String(s || ''); }
+
+            function saveSession() {
+                if (state.view !== 'quiz') return;
+                try {
+                    localStorage.setItem(SESSION_STORAGE, JSON.stringify({
+                        phaseIdx: state.phaseIdx,
+                        qIdxInPhase: state.qIdxInPhase,
+                        answers: state.answers,
+                        errorTags: state.errorTags,
+                        timeSpent: state.timeSpent,
+                        remainingSec: state.remainingSec,
+                        updatedAt: Date.now()
+                    }));
+                } catch (e) {}
             }
-            function fmtMd(s) {
-                return window.formatMarkdownLite ? window.formatMarkdownLite(s) : String(s || '');
+            function loadSession() {
+                try {
+                    var raw = localStorage.getItem(SESSION_STORAGE);
+                    if (!raw) return null;
+                    var d = JSON.parse(raw);
+                    if (!d || !Array.isArray(d.answers) || d.answers.length !== ALL_QUESTIONS.length) return null;
+                    return d;
+                } catch (e) { return null; }
             }
-            function esc(s) {
-                return window.escapeHtml ? window.escapeHtml(s) : String(s || '');
+            function clearSession() {
+                try { localStorage.removeItem(SESSION_STORAGE); } catch (e) {}
+            }
+
+            window.addEventListener('beforeunload', function (e) {
+                if (state.view === 'quiz') {
+                    saveSession();
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            function syncBadgeCounts() {
+                var empty = [];
+                PHASES.forEach(function (ph) {
+                    var el = document.getElementById('badge-' + ph.code.toLowerCase());
+                    if (el) {
+                        var mins = Math.floor((ph.durationSec || 0) / 60);
+                        var secs = (ph.durationSec || 0) % 60;
+                        var dur = mins + ':' + (secs < 10 ? '0' : '') + secs;
+                        el.textContent = ph.code + ' \u2022 ' + ph.questions.length + ' Soal (' + dur + ')';
+                    }
+                    if (!ph.questions.length) empty.push(ph.code);
+                });
+                var note = document.getElementById('data-health-note');
+                if (note && empty.length) {
+                    note.classList.remove('hidden');
+                    note.textContent = 'Peringatan: berkas soal belum termuat lengkap untuk ' + empty.join(', ') + '.';
+                }
             }
 
             function updateTimerUI() {
@@ -557,6 +625,7 @@
                     var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
                     state.timeSpent[gIdx] = (state.timeSpent[gIdx] || 0) + 1;
                     updateTimerUI();
+                    if (state.timeSpent[gIdx] % 5 === 0) saveSession();
                     if (state.remainingSec <= 0) {
                         state.remainingSec = 0;
                         clearAllTimers();
@@ -568,15 +637,10 @@
             function renderQuiz() {
                 var ph = PHASES[state.phaseIdx];
                 var qList = ph.questions || [];
-                if (!qList.length) {
-                    showToast('Bank soal ' + ph.code + ' masih kosong.');
-                    return;
-                }
+                if (!qList.length) { showToast('Bank soal ' + ph.code + ' masih kosong.'); return; }
                 var q = qList[state.qIdxInPhase];
                 var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
-                var answeredInPhase = qList.filter(function (_, i) {
-                    return state.answers[globalIdx(state.phaseIdx, i)] !== null;
-                }).length;
+                var answeredInPhase = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
                 var pct = Math.round((answeredInPhase / qList.length) * 100);
 
                 document.getElementById('quiz-subtes-badge').textContent = ph.code;
@@ -624,38 +688,26 @@
                     : 'Selesai & Lihat Hasil';
             }
 
-            // Event delegation aman untuk navigasi & opsi
             document.getElementById('quiz-screen').addEventListener('click', function (e) {
                 var btn = e.target.closest('button[data-action]');
                 if (!btn) return;
                 var action = btn.getAttribute('data-action');
                 var idx = Number(btn.getAttribute('data-idx'));
-                if (action === 'jump') {
-                    state.qIdxInPhase = idx;
-                    renderQuiz();
-                } else if (action === 'select-opt') {
-                    state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = idx;
-                    renderQuiz();
-                }
+                if (action === 'jump') { state.qIdxInPhase = idx; saveSession(); renderQuiz(); }
+                else if (action === 'select-opt') { state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = idx; saveSession(); renderQuiz(); }
             });
 
             document.getElementById('result-screen').addEventListener('click', function (e) {
                 var btn = e.target.closest('button[data-action]');
                 if (!btn) return;
                 var action = btn.getAttribute('data-action');
-                if (action === 'set-tag') {
-                    var qIdx = Number(btn.getAttribute('data-idx'));
-                    var tag = btn.getAttribute('data-tag');
-                    window.setErrorTag(qIdx, tag);
-                } else if (action === 'set-filter') {
-                    window.setFilter(btn.getAttribute('data-filter'));
-                }
+                if (action === 'set-tag') window.setErrorTag(Number(btn.getAttribute('data-idx')), btn.getAttribute('data-tag'));
+                else if (action === 'set-filter') window.setFilter(btn.getAttribute('data-filter'));
             });
 
             function renderLoadingStepsList(steps, activeIdx) {
                 document.getElementById('loading-steps').innerHTML = steps.map(function (label, idx) {
-                    var done = idx < activeIdx;
-                    var active = idx === activeIdx;
+                    var done = idx < activeIdx, active = idx === activeIdx;
                     var rowCls = done ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
                         : active ? 'bg-[#C8A27A]/20 border-[#C8A27A] text-[#1F3D2B] dark:text-[#F4ECE1]'
                         : 'bg-[#F4ECE1]/60 dark:bg-[#16291E]/60 border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B]/45 dark:text-[#F4ECE1]/45';
@@ -691,33 +743,21 @@
                     var elapsed = seconds - left;
                     document.getElementById('loading-countdown').textContent = Math.max(0, left) + 's';
                     document.getElementById('loading-progress-bar').style.width = Math.min(100, (elapsed / seconds) * 100) + '%';
-                    var stepIdx = Math.min(steps.length - 1, Math.floor((elapsed / seconds) * steps.length));
-                    renderLoadingStepsList(steps, stepIdx);
-                    if (left <= 0) {
-                        clearInterval(state.loadingTimerId);
-                        state.loadingTimerId = null;
-                        onComplete();
-                    }
+                    renderLoadingStepsList(steps, Math.min(steps.length - 1, Math.floor((elapsed / seconds) * steps.length)));
+                    if (left <= 0) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; onComplete(); }
                 }, 1000);
             }
 
             function startLoadingAnalysis() {
-                state.adviceReady = false;
-                state.adviceLoading = false;
-                state.reviewOnly = false;
-                state.aiAdviceText = '';
-                state.aiProviderUsed = '';
-                state.aiGenerating = false;
-                state.adviceSource = 'system';
+                clearSession();
+                state.adviceReady = false; state.adviceLoading = false; state.reviewOnly = false;
+                state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
                 runLoadingStage(5, 'Mengecek Hasil Simulasi...', 'Tahap 1 • Pemeriksaan hasil', [
                     'Memeriksa jawaban PU, PK, dan PM',
                     'Menghitung skor serta akurasi total',
                     'Mengevaluasi waktu pengerjaan tiap subtes',
                     'Menyiapkan halaman mikrocek'
-                ], function () {
-                    renderResult();
-                    showScreen('result-screen');
-                });
+                ], function () { renderResult(); showScreen('result-screen'); });
             }
 
             function getMotivationBanner(correctTotal, total) {
@@ -754,10 +794,7 @@
                 modeBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ' + plan.badgeCls;
 
                 var tagCounts = { 'Perlu Audit': 0, 'Tidak Tahu Konsep': 0, 'Salah Hitung': 0, 'Kurang Teliti': 0, 'Kehabisan Waktu': 0 };
-                wrongIndices.forEach(function (idx) {
-                    var t = state.errorTags[idx] || 'Perlu Audit';
-                    tagCounts[t] = (tagCounts[t] || 0) + 1;
-                });
+                wrongIndices.forEach(function (idx) { var t = state.errorTags[idx] || 'Perlu Audit'; tagCounts[t] = (tagCounts[t] || 0) + 1; });
 
                 document.getElementById('res-tag-summary').innerHTML = wrongCount === 0
                     ? '<div class="bg-[#C8A27A]/20 border border-[#C8A27A]/60 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#1F3D2B] dark:text-[#C8A27A]">Semua ' + total + ' soal terjawab benar (0 Error Tag).</div>'
@@ -843,7 +880,7 @@
                                 return '<button type="button" data-action="set-tag" data-idx="' + idx + '" data-tag="' + esc(tag) + '" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + esc(tag) + '</button>';
                             }).join('') + '</div>' + (chosenTag ? '<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">&#10003; Tercatat: ' + esc(chosenTag) + '</p>' : '<p class="text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Belum dipilih</p>') + '</div>';
                         }
-                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-extrabold">' + esc(q.id || ('No. ' + (idx + 1))) + '</span><span class="text-[11px] font-semibold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + esc(q.subtes) + ' &bull; ' + esc(q.topic) + '</span><span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + (state.timeSpent[idx] || 0) + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + (isCorrect ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' : 'bg-rose-600 text-white') + '">' + (isCorrect ? 'Benar' : (chosenTag || 'Perlu Audit')) + '</span></div><p class="text-sm whitespace-pre-line leading-relaxed">' + fmtMath(q.text) + '</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-xs bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + fmtMath(q.exp) + '</div>' + microBlock + '</div>';
+                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-extrabold">' + esc(q.id || ('No. ' + (idx + 1))) + '</span><span class="text-[11px] font-semibold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + esc(q.subtes) + ' &bull; ' + esc(q.topic) + '</span><span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + (state.timeSpent[idx] || 0) + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + (isCorrect ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' : 'bg-rose-600 text-white') + '">' + (isCorrect ? 'Benar' : (chosenTag || 'Perlu Audit')) + '</span></div><div class="text-sm whitespace-pre-line leading-relaxed">' + fmtMath(q.text) + '</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-xs bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + fmtMath(q.exp) + '</div>' + microBlock + '</div>';
                     }).join('');
 
                 var actionBox = document.getElementById('res-result-actions');
@@ -861,56 +898,69 @@
             }
 
             window.startSimulation = function () {
+                if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
+                clearSession();
                 clearAllTimers();
-                state.phaseIdx = 0;
-                state.qIdxInPhase = 0;
+                state.phaseIdx = 0; state.qIdxInPhase = 0;
                 state.answers = new Array(ALL_QUESTIONS.length).fill(null);
                 state.errorTags = new Array(ALL_QUESTIONS.length).fill(null);
                 state.timeSpent = new Array(ALL_QUESTIONS.length).fill(0);
                 state.remainingSec = PHASES[0].durationSec || 480;
-                state.timedOut = false;
-                state.reviewFilter = 'all';
-                state.adviceReady = false;
-                state.adviceLoading = false;
-                state.aiAdviceText = '';
-                state.aiProviderUsed = '';
-                state.aiGenerating = false;
-                state.adviceSource = 'system';
+                state.timedOut = false; state.reviewFilter = 'all';
+                state.adviceReady = false; state.adviceLoading = false;
+                state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
+                document.getElementById('resume-banner').classList.add('hidden');
+                showScreen('quiz-screen');
+                renderQuiz();
+                saveSession();
+                startTimer();
+            };
+            window.resumeSavedSession = function () {
+                var saved = loadSession();
+                if (!saved) return;
+                clearAllTimers();
+                state.phaseIdx = Math.min(Math.max(0, Number(saved.phaseIdx) || 0), PHASES.length - 1);
+                var maxQ = Math.max(0, (PHASES[state.phaseIdx].questions || []).length - 1);
+                state.qIdxInPhase = Math.min(Math.max(0, Number(saved.qIdxInPhase) || 0), maxQ);
+                state.answers = saved.answers.slice();
+                state.errorTags = Array.isArray(saved.errorTags) ? saved.errorTags.slice() : new Array(ALL_QUESTIONS.length).fill(null);
+                state.timeSpent = Array.isArray(saved.timeSpent) ? saved.timeSpent.slice() : new Array(ALL_QUESTIONS.length).fill(0);
+                state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[state.phaseIdx].durationSec || 600);
+                document.getElementById('resume-banner').classList.add('hidden');
                 showScreen('quiz-screen');
                 renderQuiz();
                 startTimer();
             };
+            window.discardSavedSession = function () {
+                clearSession();
+                document.getElementById('resume-banner').classList.add('hidden');
+                showToast('Sesi tersimpan dihapus.');
+            };
             window.prevQuestion = function () {
-                if (state.qIdxInPhase > 0) { state.qIdxInPhase -= 1; renderQuiz(); }
+                if (state.qIdxInPhase > 0) { state.qIdxInPhase -= 1; saveSession(); renderQuiz(); }
             };
             window.nextQuestion = function () {
                 var qList = PHASES[state.phaseIdx].questions || [];
-                if (state.qIdxInPhase < qList.length - 1) { state.qIdxInPhase += 1; renderQuiz(); }
+                if (state.qIdxInPhase < qList.length - 1) { state.qIdxInPhase += 1; saveSession(); renderQuiz(); }
             };
             window.finishCurrentPhase = function (fromTimeout) {
                 if (state.phaseIdx < PHASES.length - 1) {
-                    state.phaseIdx += 1;
-                    state.qIdxInPhase = 0;
+                    state.phaseIdx += 1; state.qIdxInPhase = 0;
                     state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
+                    saveSession();
                     showToast((fromTimeout ? 'Waktu habis! ' : '') + 'Lanjut ke ' + PHASES[state.phaseIdx].name);
-                    renderQuiz();
-                    startTimer();
+                    renderQuiz(); startTimer();
                 } else {
                     if (fromTimeout) state.timedOut = true;
-                    clearAllTimers();
-                    startLoadingAnalysis();
+                    clearAllTimers(); startLoadingAnalysis();
                 }
             };
-            window.setErrorTag = function (idx, tag) {
-                state.errorTags[idx] = (state.errorTags[idx] === tag) ? null : tag;
-                renderResult();
-            };
+            window.setErrorTag = function (idx, tag) { state.errorTags[idx] = (state.errorTags[idx] === tag) ? null : tag; renderResult(); };
             window.setFilter = function (f) { state.reviewFilter = f; renderResult(); };
             window.jumpNextUnchecked = function () {
                 for (var i = 0; i < ALL_QUESTIONS.length; i++) {
                     if (state.answers[i] !== ALL_QUESTIONS[i].answer && !state.errorTags[i]) {
-                        state.reviewFilter = 'all';
-                        renderResult();
+                        state.reviewFilter = 'all'; renderResult();
                         var el = document.getElementById('review-card-' + i);
                         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         break;
@@ -919,19 +969,13 @@
             };
             window.requestAdvice = function () {
                 if (state.adviceLoading) return;
-                state.adviceSource = 'system';
-                state.adviceLoading = true;
+                state.adviceSource = 'system'; state.adviceLoading = true;
                 runLoadingStage(6, 'Menyusun Saran Belajar...', 'Tahap 2 • Analisis mikrocek', [
                     'Menggabungkan hasil PU, PK, dan PM',
                     'Memetakan pola kesalahan dominan',
                     'Menentukan prioritas materi',
                     'Menyusun rekomendasi belajar'
-                ], function () {
-                    state.adviceLoading = false;
-                    state.adviceReady = true;
-                    renderResult();
-                    showScreen('result-screen');
-                });
+                ], function () { state.adviceLoading = false; state.adviceReady = true; renderResult(); showScreen('result-screen'); });
             };
             window.generateAIAdvice = function () {
                 var keyEl = document.getElementById('ai-api-key-input');
@@ -940,20 +984,13 @@
                 var provider = provEl ? provEl.value : (localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini');
                 if (!apiKey) { showToast('Isi API key dulu.'); return; }
                 try { localStorage.setItem(AI_KEY_STORAGE, apiKey); localStorage.setItem(AI_PROVIDER_STORAGE, provider); } catch (e) {}
-                clearAllTimers();
-                state.aiCancelled = false;
-                state.aiGenerating = true;
-                showScreen('loading-screen');
-                resetLoadingVisual();
+                clearAllTimers(); state.aiCancelled = false; state.aiGenerating = true;
+                showScreen('loading-screen'); resetLoadingVisual();
                 document.getElementById('loading-title').textContent = 'AI sedang menyusun saran...';
                 document.getElementById('loading-phase-label').textContent = 'Menghubungi ' + (provider === 'openai' ? 'OpenAI' : 'Gemini') + ' (maks. 60 dtk)';
                 document.getElementById('loading-countdown').textContent = '60s';
                 document.getElementById('loading-progress-bar').style.width = '35%';
-                renderLoadingStepsList([
-                    'Menyiapkan ringkasan hasil & error tag',
-                    'Menghubungi model ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'),
-                    'Menyusun rekomendasi belajar 7 hari'
-                ], 1);
+                renderLoadingStepsList(['Menyiapkan ringkasan hasil & error tag', 'Menghubungi model ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'), 'Menyusun rekomendasi belajar 7 hari'], 1);
                 document.getElementById('loading-cancel-wrap').classList.remove('hidden');
 
                 var lines = ['Kamu tutor UTBK Nugol. Buat analisis & rencana belajar 7 hari dalam Bahasa Indonesia.'];
@@ -963,17 +1000,14 @@
                     var ok = state.answers[i] === q.answer;
                     lines.push((i + 1) + '. [' + q.subtes + ' | ' + q.topic + '] ' + (ok ? 'BENAR' : 'SALAH (' + (state.errorTags[i] || 'belum diisi') + ')') + ' · ' + (state.timeSpent[i] || 0) + ' dtk');
                 });
-                var prompt = lines.join('\n');
-
-                var controller = new AbortController();
-                state.aiAbortController = controller;
+                var controller = new AbortController(); state.aiAbortController = controller;
                 var timer = setTimeout(function () { controller.abort(); }, AI_TIMEOUT_MS);
 
                 var job = provider === 'openai'
                     ? fetch('https://api.openai.com/v1/chat/completions', {
                         method: 'POST', signal: controller.signal,
                         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-                        body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.6, messages: [{ role: 'user', content: prompt }] })
+                        body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.6, messages: [{ role: 'user', content: lines.join('\n') }] })
                     }).then(function (r) { return r.json(); }).then(function (d) {
                         var t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
                         if (!t) throw new Error((d.error && d.error.message) || 'Respons OpenAI kosong.');
@@ -982,7 +1016,7 @@
                     : fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
                         method: 'POST', signal: controller.signal,
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 1024 } })
+                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: lines.join('\n') }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 1024 } })
                     }).then(function (r) { return r.json(); }).then(function (d) {
                         var t = d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts
                             ? d.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
@@ -992,14 +1026,9 @@
 
                 job.finally(function () { clearTimeout(timer); }).then(function (text) {
                     if (state.aiCancelled) return;
-                    state.aiAdviceText = text;
-                    state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
-                    state.adviceSource = 'ai';
-                    state.aiGenerating = false;
-                    state.adviceReady = true;
-                    renderResult();
-                    showScreen('result-screen');
-                    showToast('Saran AI siap!');
+                    state.aiAdviceText = text; state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
+                    state.adviceSource = 'ai'; state.aiGenerating = false; state.adviceReady = true;
+                    renderResult(); showScreen('result-screen'); showToast('Saran AI siap!');
                 }).catch(function (err) {
                     if (state.aiCancelled) return;
                     state.aiGenerating = false;
@@ -1010,22 +1039,27 @@
             window.cancelAILoading = function () {
                 state.aiCancelled = true;
                 if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
-                clearAllTimers();
-                state.aiGenerating = false;
-                renderResult();
-                showScreen('result-screen');
+                clearAllTimers(); state.aiGenerating = false; renderResult(); showScreen('result-screen');
             };
             window.retryAIAdvice = function () { window.generateAIAdvice(); };
             window.openDiscussion = function () { state.reviewOnly = true; state.reviewFilter = 'all'; renderResult(); };
             window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); };
             window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
-            window.restartSimulation = function () { clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
+            window.restartSimulation = function () { clearSession(); clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
             window.copySummary = function () {
                 var ok = ALL_QUESTIONS.filter(function (q, i) { return state.answers[i] === q.answer; }).length;
                 var txt = 'HASIL SIMULASI TO UTBK 2027 (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
                 try { navigator.clipboard.writeText(txt); } catch (e) {}
                 showToast('Ringkasan berhasil disalin!');
             };
+
+            syncBadgeCounts();
+            var saved = loadSession();
+            if (saved) {
+                var p = PHASES[Math.min(Math.max(0, Number(saved.phaseIdx) || 0), PHASES.length - 1)];
+                document.getElementById('resume-meta').textContent = 'Fase ' + p.code + ' · Soal #' + ((Number(saved.qIdxInPhase) || 0) + 1) + ' · Sisa ' + formatMMSS(saved.remainingSec);
+                document.getElementById('resume-banner').classList.remove('hidden');
+            }
         })();
     </script>
 </body>
