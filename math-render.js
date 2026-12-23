@@ -10,18 +10,25 @@
             .replace(/'/g, '&#39;');
     }
 
+    function normalizeOperatorsEscaped(str) {
+        return String(str == null ? '' : str)
+            .replace(/&lt;=/g, '≤')
+            .replace(/&gt;=/g, '≥')
+            .replace(/!=/g, '≠')
+            .replace(/->/g, '→');
+    }
+
     function formatMathHtml(str) {
         var raw = String(str == null ? '' : str);
         var svgBlocks = [];
 
-        // Amankan blok pembungkus grafik SVG agar tidak ter-escape
         raw = raw.replace(/<div\b[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/div>/gi, function (match) {
             var token = '@@SVGBLOCK' + svgBlocks.length + '@@';
             svgBlocks.push(match);
             return token;
         });
 
-        var s = escapeHtml(raw);
+        var s = normalizeOperatorsEscaped(escapeHtml(raw));
         s = s.replace(/\^(\{[^}]+\}|[0-9a-zA-Z+-]+)/g, function (_, exp) {
             return '<sup>' + exp.replace(/[{}]/g, '') + '</sup>';
         });
@@ -31,7 +38,6 @@
         s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
-        // Kembalikan blok SVG asli
         svgBlocks.forEach(function (blk, idx) {
             s = s.replace('@@SVGBLOCK' + idx + '@@', blk);
         });
