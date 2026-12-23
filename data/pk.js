@@ -149,4 +149,46 @@ window.TO_DATA_PK = {
       "id": "PK-16",
       "subtes": "PK",
       "topic": "Bangun Ruang (Kubus)",
-      "text": "Perhatikan kubus ABCD.EFGH dengan panjang rusuk 4 cm berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3] overflow-x-auto\"><svg viewBox=\"0 0 280 230\" class=\"w-full max-w-[280px] h-auto mx-auto\" role=\"img\" aria-label=\"Kubus ABCD.EFGH dengan titik K dan L\"><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"><line x1=\"55\" y1=\"190\" x2=\"105\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"105\" y2=\"43\"/><line x1=\"55\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"105\" y1=\"43\" x2=\"175\" y2=\"85\"/><line x1=\"55\" y1=\"85\" x2=\"175\" y2=\"190\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"2\" fill=\"none\"><rect x=\"55\" y=\"85\" width=\"120\" height=\"105\"/><line x1=\"55\" y1=\"85\" x2=\"105\" y2=\"43\"/><line x1=\"175\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"175\" y1=\"190\" x2=\"225\" y
+      "text": "Perhatikan kubus ABCD.EFGH dengan panjang rusuk 4 cm berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3] overflow-x-auto\"><svg viewBox=\"0 0 280 230\" class=\"w-full max-w-[280px] h-auto mx-auto\" role=\"img\" aria-label=\"Kubus ABCD.EFGH dengan titik K dan L\"><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"><line x1=\"55\" y1=\"190\" x2=\"105\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"105\" y2=\"43\"/><line x1=\"55\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"105\" y1=\"43\" x2=\"175\" y2=\"85\"/><line x1=\"55\" y1=\"85\" x2=\"175\" y2=\"190\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"2\" fill=\"none\"><rect x=\"55\" y=\"85\" width=\"120\" height=\"105\"/><line x1=\"55\" y1=\"85\" x2=\"105\" y2=\"43\"/><line x1=\"175\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"175\" y1=\"190\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"43\" x2=\"225\" y2=\"43\"/><line x1=\"225\" y1=\"43\" x2=\"225\" y2=\"148\"/></g><line x1=\"85\" y1=\"111\" x2=\"140\" y2=\"64\" stroke=\"#C8A27A\" stroke-width=\"2.5\"/><circle cx=\"140\" cy=\"64\" r=\"4\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><circle cx=\"85\" cy=\"111\" r=\"4\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><g font-size=\"11\" font-weight=\"bold\" fill=\"#1F3D2B\"><text x=\"42\" y=\"198\">A</text><text x=\"176\" y=\"202\">B</text><text x=\"230\" y=\"152\">C</text><text x=\"92\" y=\"150\">D</text><text x=\"41\" y=\"86\">E</text><text x=\"178\" y=\"88\">F</text><text x=\"230\" y=\"44\">G</text><text x=\"93\" y=\"40\">H</text><text x=\"139\" y=\"54\">L</text><text x=\"72\" y=\"124\">K</text></g></svg></div>\nL adalah perpotongan diagonal EG dan FH. Titik K berada pada garis BE sehingga EK : KB = 1 : 3. Jarak KL adalah...",
+      "options": ["akar(3)", "akar(6)", "1/2 akar(3)", "2 akar(6)", "4 akar(2)"],
+      "answer": 1,
+      "exp": "L(2,2,4) dan K(1,0,3) → KL = akar((2-1)^2 + (2-0)^2 + (4-3)^2) = akar(6)."
+    },
+    {
+      "id": "PK-17",
+      "subtes": "PK",
+      "topic": "Statistika",
+      "text": "Data 4, 6, 7, 7, 9, 11, x memiliki rata-rata 8. Banyak pernyataan yang benar:\n(1) x = 12\n(2) Median = 7\n(3) Modus tunggal = 7\n(4) Jangkauan = 8",
+      "options": ["0", "1", "2", "3", "4"],
+      "answer": 4,
+      "exp": "Jumlah = 56 → x = 12. Urutan: 4,6,7,7,9,11,12 → median 7, modus 7, jangkauan 8. Semua 4 benar."
+    },
+    {
+      "id": "PK-18",
+      "subtes": "PK",
+      "topic": "SPLTV",
+      "text": "Jika x + y = 3, y + z = 4, dan x + z = 5, maka nilai xyz adalah...",
+      "options": ["6", "12", "24", "30", "60"],
+      "answer": 0,
+      "exp": "x + y + z = 6 → x = 2, y = 1, z = 3 → xyz = 6."
+    },
+    {
+      "id": "PK-19",
+      "subtes": "PK",
+      "topic": "SPLDV",
+      "text": "Sistem persamaan:\n(k - 1)x + 2y = 4\n3x + ky = 6\nmemiliki tak hingga solusi ketika nilai k sama dengan...",
+      "options": ["-2", "-1", "1", "2", "3"],
+      "answer": 4,
+      "exp": "(k-1)/3 = 2/k = 4/6 = 2/3 → k = 3."
+    },
+    {
+      "id": "PK-20",
+      "subtes": "PK",
+      "topic": "SPLDV & Kuantitas P/Q",
+      "text": "Diketahui sistem ax + y = 5 dan 2x - y = 1 memiliki solusi (x, y) dengan x > 0 dan y > 0. Bandingkan:\nP = a\nQ = 2",
+      "options": ["P >= 2Q", "Q < P < 2Q", "P = Q", "P < Q", "Tidak dapat ditentukan"],
+      "answer": 4,
+      "exp": "x = 6/(a+2) > 0 dan y = 2x - 1 > 0 → -2 < a < 10. Hubungan a dan 2 tidak dapat ditentukan."
+    }
+  ]
+};
