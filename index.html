@@ -11,6 +11,9 @@
     <meta name="format-detection" content="telephone=no">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
     <title>Simulasi TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
+    <!-- KaTeX: render rumus matematika (lokal, tanpa CDN) -->
+    <link rel="stylesheet" href="./katex/katex.min.css?v=13">
+    <style>.katex { font-size: 1.08em; }</style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -472,11 +475,12 @@
     </main>
 
     <!-- MODUL TERPISAH -->
-    <script src="./math-render.js?v=12"></script>
-    <script src="./diagnostik.js?v=12"></script>
-    <script src="./data/pu.js?v=12"></script>
-    <script src="./data/pk.js?v=12"></script>
-    <script src="./data/pm.js?v=12"></script>
+    <script src="./katex/katex.min.js?v=13"></script>
+    <script src="./math-render.js?v=13"></script>
+    <script src="./diagnostik.js?v=13"></script>
+    <script src="./data/pu.js?v=13"></script>
+    <script src="./data/pk.js?v=13"></script>
+    <script src="./data/pm.js?v=13"></script>
 
     <script>
         (function () {
@@ -832,16 +836,30 @@
                 if (typeof cb === 'function') cb();
             });
 
+            // Mengembalikan indeks subtes berikutnya (>= from) yang punya soal, atau -1 jika tidak ada.
+            function nextPlayablePhase(from) {
+                for (var i = from; i < PHASES.length; i++) {
+                    if ((PHASES[i].questions || []).length) return i;
+                }
+                return -1;
+            }
+
             function executeSubmitSubtes(fromTimeout) {
-                var ph = PHASES[state.phaseIdx];
                 closeSubmitModal();
                 state.submittedPhases[state.phaseIdx] = true;
                 clearAllTimers();
 
-                if (state.phaseIdx < PHASES.length - 1) {
-                    state.phaseIdx += 1;
+                var nextIdx = nextPlayablePhase(state.phaseIdx + 1);
+                // Subtes kosong di antaranya dilewati agar pengguna tidak terhenti di layar lama.
+                var stopAt = nextIdx === -1 ? PHASES.length : nextIdx;
+                for (var k = state.phaseIdx + 1; k < stopAt; k++) {
+                    state.submittedPhases[k] = true;
+                }
+
+                if (nextIdx !== -1) {
+                    state.phaseIdx = nextIdx;
                     state.qIdxInPhase = 0;
-                    state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
+                    state.remainingSec = PHASES[nextIdx].durationSec || 1800;
                     saveSession();
                     renderQuiz();
                     startTimer();
@@ -1088,14 +1106,17 @@
 
             window.startSimulation = function () {
                 if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
+                var firstIdx = nextPlayablePhase(0);
+                if (firstIdx === -1) { showToast('Bank soal belum termuat.'); return; }
                 clearSession();
                 clearAllTimers();
-                state.phaseIdx = 0; state.qIdxInPhase = 0;
+                state.phaseIdx = firstIdx; state.qIdxInPhase = 0;
                 state.submittedPhases = [false, false, false];
+                for (var z = 0; z < firstIdx; z++) state.submittedPhases[z] = true;
                 state.answers = new Array(ALL_QUESTIONS.length).fill(null);
                 state.errorTags = new Array(ALL_QUESTIONS.length).fill(null);
                 state.timeSpent = new Array(ALL_QUESTIONS.length).fill(0);
-                state.remainingSec = PHASES[0].durationSec || 480;
+                state.remainingSec = PHASES[firstIdx].durationSec || 480;
                 state.timedOut = false; state.reviewFilter = 'all';
                 state.adviceReady = false; state.adviceLoading = false;
                 state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
@@ -1154,7 +1175,7 @@
                 var lines = [
                     'Kamu adalah tutor UTBK berpengalaman. Analisis hasil simulasi siswa berikut dan buat saran belajar yang spesifik, praktis, dan memotivasi, dalam Bahasa Indonesia.',
                     'Susun jawaban dalam Markdown dengan urutan: (1) Diagnosis singkat 3-5 kalimat: kekuatan utama dan pola kesalahan dominan (konsep, hitung/teliti, atau waktu). (2) Tiga topik prioritas beserta alasan berdasarkan data. (3) Rencana belajar 7 hari (Hari 1 sampai Hari 7), tiap hari berisi materi dan jumlah latihan yang konkret. (4) Satu tips strategi pengerjaan untuk PU, PK, dan PM.',
-                    'Gunakan hanya data di bawah. Jangan mengarang soal atau angka baru.',
+                    'Gunakan hanya data di bawah. Jangan mengarang soal atau angka baru. Jika menulis rumus, gunakan LaTeX di antara tanda dolar, misalnya $\\frac{a}{b}$ atau $\\sqrt{6}$.',
                     'Skor: ' + correctTotal + '/' + ALL_QUESTIONS.length + '. Waktu ideal per soal: PU ' + IDEAL_MAP.PU + ' dtk, PK ' + IDEAL_MAP.PK + ' dtk, PM ' + IDEAL_MAP.PM + ' dtk.'
                 ];
                 ALL_QUESTIONS.forEach(function (q, i) {

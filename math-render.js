@@ -18,9 +18,23 @@
             .replace(/->/g, '→');
     }
 
+    // Merender satu ekspresi LaTeX (tanpa tanda $) dengan KaTeX.
+    // Jika KaTeX gagal dimuat atau ekspresinya salah, tampilkan teks mentah agar soal tetap terbaca.
+    function renderTex(tex) {
+        if (global.katex && typeof global.katex.renderToString === 'function') {
+            try {
+                return global.katex.renderToString(tex, { throwOnError: false, strict: 'ignore' });
+            } catch (e) { /* jatuh ke teks mentah */ }
+        }
+        return '<code>' + escapeHtml(tex) + '</code>';
+    }
+
+    // Rumus ditulis dalam LaTeX di antara tanda $...$ (satu baris).
+    // Teks di luar tanda $ diperlakukan sebagai teks biasa.
     function formatMathHtml(str, allowSvg) {
         var raw = String(str == null ? '' : str);
         var svgBlocks = [];
+        var mathBlocks = [];
 
         if (allowSvg) raw = raw.replace(/<div\b[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/div>/gi, function (match) {
             var token = '@@SVGBLOCK' + svgBlocks.length + '@@';
@@ -28,16 +42,19 @@
             return token;
         });
 
+        raw = raw.replace(/\$([^$\n]+?)\$/g, function (_, tex) {
+            var token = '@@MATHBLOCK' + mathBlocks.length + '@@';
+            mathBlocks.push(renderTex(tex));
+            return token;
+        });
+
         var s = normalizeOperatorsEscaped(escapeHtml(raw));
-        s = s.replace(/\^(\{[^}]+\}|[0-9a-zA-Z]+)/g, function (_, exp) {
-            return '<sup>' + exp.replace(/[{}]/g, '') + '</sup>';
-        });
-        s = s.replace(/_(\{[^}]+\}|[0-9a-zA-Z]+)/g, function (_, sub) {
-            return '<sub>' + sub.replace(/[{}]/g, '') + '</sub>';
-        });
         s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
+        mathBlocks.forEach(function (html, idx) {
+            s = s.replace('@@MATHBLOCK' + idx + '@@', function () { return html; });
+        });
         svgBlocks.forEach(function (blk, idx) {
             s = s.replace('@@SVGBLOCK' + idx + '@@', function () { return blk; });
         });
