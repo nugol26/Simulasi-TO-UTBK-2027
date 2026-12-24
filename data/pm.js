@@ -79,7 +79,7 @@ window.TO_DATA_PM = {
       "text": "Teks 1 — Rata-rata biaya per km untuk pengiriman sejauh 10 km (tanpa promo) adalah...",
       "options": ["Rp4.000", "Rp4.500", "Rp5.000", "Rp5.500", "Rp6.000"],
       "answer": 2,
-      "exp": "Total = 10.000 + 40.000 = 50.000. Rata-rata = 50.000 / 10 = Rp5.000/km."
+      "exp": "Total = 10.000 + 40.000 = 50.000. Rata-rata = $\\frac{50.000}{10}$ = Rp5.000/km."
     },
     {
       "id": "PM-6",
@@ -123,7 +123,7 @@ window.TO_DATA_PM = {
       "text": "Teks 2 — Mesin kedua memiliki kecepatan 1,5 kali mesin pertama. Waktu yang dibutuhkan mesin kedua untuk mencetak 360 modul adalah...",
       "options": ["1,5 jam", "2 jam", "2,5 jam", "3 jam", "3,5 jam"],
       "answer": 1,
-      "exp": "Kecepatan mesin kedua = 1,5 × 120 = 180/jam. Waktu = 360 / 180 = 2 jam."
+      "exp": "Kecepatan mesin kedua = 1,5 × 120 = 180/jam. Waktu = $\\frac{360}{180} = 2$ jam."
     },
     {
       "id": "PM-10",
@@ -145,7 +145,7 @@ window.TO_DATA_PM = {
       "text": "Teks 3 — Budi menabung Rp2.000.000 dengan bunga tunggal 6% per tahun. Besar bunga setelah 6 bulan adalah...",
       "options": ["Rp40.000", "Rp60.000", "Rp90.000", "Rp120.000", "Rp150.000"],
       "answer": 1,
-      "exp": "6/12 × 6% × 2.000.000 = 0,5 × 120.000 = Rp60.000."
+      "exp": "$\\frac{6}{12} \\times 6\\% \\times 2.000.000 = 0{,}5 \\times 120.000$ = Rp60.000."
     },
     {
       "id": "PM-12",
@@ -167,7 +167,7 @@ window.TO_DATA_PM = {
       "text": "Teks 3 — Jika Budi ingin bunga terkumpul minimal Rp300.000, lama menabung minimal adalah...",
       "options": ["18 bulan", "24 bulan", "30 bulan", "36 bulan", "40 bulan"],
       "answer": 2,
-      "exp": "10.000/bulan → 300.000 / 10.000 = 30 bulan."
+      "exp": "10.000/bulan → $\\frac{300.000}{10.000} = 30$ bulan."
     },
     {
       "id": "PM-14",

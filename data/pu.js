@@ -56,7 +56,7 @@ window.TO_DATA_PU = {
       "text": "Perhatikan barisan berikut:\n3, 7, 16, 35, 74, ..., ...\nDua bilangan selanjutnya adalah...",
       "options": ["148, 312", "148, 302", "153, 312", "153, 306", "153, 308"],
       "answer": 2,
-      "exp": "Aturan: U_(n+1) = 2·U_n + n (n = 1, 2, 3, ...).\n74 × 2 + 5 = 153; lalu 153 × 2 + 6 = 312.\nJawaban: C."
+      "exp": "Aturan: $U_{n+1} = 2\\cdot U_n + n$ ($n = 1, 2, 3, \\dots$).\n74 × 2 + 5 = 153; lalu 153 × 2 + 6 = 312.\nJawaban: C."
     },
     {
       "id": "PU-7",
@@ -65,7 +65,7 @@ window.TO_DATA_PU = {
       "text": "Perhatikan barisan berikut:\n7, 2, 5, -3, 8, ..., ...\nDua bilangan selanjutnya adalah...",
       "options": ["-5, 13", "-11, 17", "5, 13", "11, 19", "-11, 19"],
       "answer": 4,
-      "exp": "Aturan Fibonacci selisih: U_n = U_(n-2) - U_(n-1).\n5 - (-3) = 8; (-3) - 8 = -11; 8 - (-11) = 19.\nJawaban: E."
+      "exp": "Aturan Fibonacci selisih: $U_n = U_{n-2} - U_{n-1}$.\n5 - (-3) = 8; (-3) - 8 = -11; 8 - (-11) = 19.\nJawaban: E."
     },
     {
       "id": "PU-8",
@@ -74,7 +74,7 @@ window.TO_DATA_PU = {
       "text": "Jika suatu kolam diisi air melalui kran A, B, atau C saja, kolam akan penuh berturut-turut dalam 12 menit, 15 menit, atau 20 menit. Jika ketiga kran digunakan bersama-sama selama 2 menit, kolam akan terisi sebanyak...",
       "options": ["0,4 bagian", "0,5 bagian", "0,75 bagian", "0,8 bagian", "0,85 bagian"],
       "answer": 0,
-      "exp": "Laju per menit = 1/12 + 1/15 + 1/20 = 5/60 + 4/60 + 3/60 = 12/60 = 1/5.\nDalam 2 menit = 2 × (1/5) = 2/5 = 0,4 bagian.\nJawaban: A."
+      "exp": "Laju per menit = $\\frac{1}{12} + \\frac{1}{15} + \\frac{1}{20} = \\frac{5}{60} + \\frac{4}{60} + \\frac{3}{60} = \\frac{12}{60} = \\frac{1}{5}$.\nDalam 2 menit = $2 \\times \\frac{1}{5} = \\frac{2}{5} = 0{,}4$ bagian.\nJawaban: A."
     },
     {
       "id": "PU-9",
