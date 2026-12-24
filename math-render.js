@@ -29,10 +29,10 @@
         });
 
         var s = normalizeOperatorsEscaped(escapeHtml(raw));
-        s = s.replace(/\^(\{[^}]+\}|[0-9a-zA-Z+-]+)/g, function (_, exp) {
+        s = s.replace(/\^(\{[^}]+\}|[0-9a-zA-Z]+)/g, function (_, exp) {
             return '<sup>' + exp.replace(/[{}]/g, '') + '</sup>';
         });
-        s = s.replace(/_(\{[^}]+\}|[0-9a-zA-Z+-]+)/g, function (_, sub) {
+        s = s.replace(/_(\{[^}]+\}|[0-9a-zA-Z]+)/g, function (_, sub) {
             return '<sub>' + sub.replace(/[{}]/g, '') + '</sub>';
         });
         s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');

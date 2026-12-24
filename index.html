@@ -174,21 +174,6 @@
 
         <!-- ==================== 1. BERANDA ==================== -->
         <section id="start-screen" class="fade-in my-auto space-y-4">
-            <div id="resume-banner" class="hidden max-w-4xl mx-auto bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="text-xs sm:text-sm">
-                    <strong id="resume-title" class="font-extrabold">Sesi simulasi belum selesai ditemukan.</strong>
-                    <span id="resume-meta" class="block opacity-80"></span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.resumeSavedSession()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
-                        Lanjutkan Sesi
-                    </button>
-                    <button type="button" onclick="window.discardSavedSession()" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#1F3D2B]/30 dark:border-[#F4ECE1]/30 cursor-pointer">
-                        Buang
-                    </button>
-                </div>
-            </div>
-
             <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-10 shadow-sm max-w-4xl mx-auto transition-colors">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
                     <div class="md:col-span-7 text-center md:text-left space-y-4">
@@ -374,6 +359,7 @@
                         </div>
                         <div id="quiz-nav-grid" class="grid grid-cols-5 gap-2"></div>
                     </div>
+                    <button type="button" onclick="window.abandonSimulation()" class="w-full text-xs font-bold underline opacity-70 hover:opacity-100 cursor-pointer py-1">Batalkan simulasi &amp; mulai dari awal</button>
                 </aside>
             </div>
         </section>
@@ -724,7 +710,7 @@
                     var startNo = (blockNum - 1) * 5 + 1;
                     var endNo = Math.min(ph.questions.length, blockNum * 5);
                     var rawText = String((q && q.text) || '');
-                    var match = rawText.match(/^(Teks\s+\d+\s*[—-][^\n.]+)/i);
+                    var match = rawText.match(/^(Teks\s+\d+\s*[—-][^\n]+)/i);
                     return {
                         title: 'Teks Inti Blok ' + blockNum + ' (Soal ' + startNo + '–' + endNo + ')',
                         body: match ? match[1] : 'Gunakan informasi pada blok Teks ' + blockNum + ' untuk menjawab soal ini.'
@@ -857,7 +843,6 @@
                     state.qIdxInPhase = 0;
                     state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
                     saveSession();
-                    showToast((fromTimeout ? 'Waktu habis. ' : '') + 'Masuk ke ' + PHASES[state.phaseIdx].code);
                     renderQuiz();
                     startTimer();
                 } else {
@@ -1114,26 +1099,10 @@
                 state.timedOut = false; state.reviewFilter = 'all';
                 state.adviceReady = false; state.adviceLoading = false;
                 state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
-                document.getElementById('resume-banner').classList.add('hidden');
                 showScreen('quiz-screen');
                 renderQuiz();
                 saveSession();
                 startTimer();
-            };
-            window.resumeSavedSession = function () {
-                var saved = loadSession();
-                if (!saved) return;
-                clearAllTimers();
-                applySessionToState(saved);
-                document.getElementById('resume-banner').classList.add('hidden');
-                showScreen('quiz-screen');
-                renderQuiz();
-                startTimer();
-            };
-            window.discardSavedSession = function () {
-                clearSession();
-                document.getElementById('resume-banner').classList.add('hidden');
-                showToast('Sesi tersimpan dihapus.');
             };
             window.prevQuestion = function () {
                 if (state.qIdxInPhase > 0) { state.qIdxInPhase -= 1; saveSession(); renderQuiz(); }
@@ -1223,11 +1192,11 @@
                     if (state.aiCancelled) return;
                     state.aiAdviceText = text; state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
                     state.adviceSource = 'ai'; state.aiGenerating = false; state.adviceReady = true;
-                    renderResult(); showScreen('result-screen'); showToast('Saran AI siap!');
+                    renderResult(); showScreen('result-screen');
                 }).catch(function (err) {
                     if (state.aiCancelled) return;
                     state.aiGenerating = false;
-                    document.getElementById('loading-error-text').textContent = (err && err.message) ? err.message : 'Gagal memuat saran AI.';
+                    document.getElementById('loading-error-text').textContent = (err && err.name === 'AbortError') ? 'Waktu tunggu AI habis (60 detik). Coba lagi.' : ((err && err.message) ? err.message : 'Gagal memuat saran AI.');
                     document.getElementById('loading-error-box').classList.remove('hidden');
                 });
             };
@@ -1241,11 +1210,20 @@
             window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); };
             window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
             window.restartSimulation = function () { clearSession(); clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
+            window.abandonSimulation = function () {
+                if (!window.confirm('Batalkan simulasi ini? Semua jawaban yang sudah diisi akan hilang.')) return;
+                clearAllTimers();
+                clearSession();
+                state.view = 'start';
+                showScreen('start-screen');
+            };
             window.copySummary = function () {
                 var ok = ALL_QUESTIONS.filter(function (q, i) { return state.answers[i] === q.answer; }).length;
                 var txt = 'HASIL SIMULASI TO UTBK 2027 (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
-                try { navigator.clipboard.writeText(txt); } catch (e) {}
-                showToast('Ringkasan berhasil disalin!');
+                var done = function (okCopy) { showToast(okCopy ? 'Ringkasan berhasil disalin!' : 'Gagal menyalin. Coba lagi.'); };
+                try {
+                    navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+                } catch (e) { done(false); }
             };
 
             syncBadgeCounts();

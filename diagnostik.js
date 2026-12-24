@@ -162,10 +162,12 @@
       'Perlu Audit': 0
     };
     var slowCount = 0;
+    var unansweredCount = 0;
 
     (questions || []).forEach(function (q, idx) {
       var ideal = (idealMap && idealMap[q.subtes]) || 72;
       if ((Number(timeSpent && timeSpent[idx]) || 0) > ideal) slowCount += 1;
+      if (answers && (answers[idx] === null || answers[idx] === undefined)) unansweredCount += 1;
       if (answers && answers[idx] !== q.answer) {
         var tag = (errorTags && errorTags[idx]) || 'Perlu Audit';
         counts[tag] = (counts[tag] || 0) + 1;
@@ -173,6 +175,14 @@
     });
 
     var sections = [];
+    if (unansweredCount > 0) {
+      sections.push({
+        title: 'Belum dijawab (' + unansweredCount + ' soal)',
+        badgeCls: 'bg-[#B88F63] text-white',
+        panelCls: 'bg-[#C8A27A]/15 border-[#C8A27A]/60',
+        advice: 'Soal yang tidak dijawab tidak bisa dianalisis penyebab kesalahannya. Biasakan menjawab semua soal, meski dengan tebakan terbaik, lalu tandai penyebab kesalahannya saat mikrocek.'
+      });
+    }
     if (counts['Tidak Tahu Konsep'] > 0) {
       sections.push({
         title: 'Konsep (' + counts['Tidak Tahu Konsep'] + ' soal)',
