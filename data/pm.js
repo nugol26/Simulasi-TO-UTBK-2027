@@ -41,7 +41,7 @@ window.TO_DATA_PM = {
         "Rp40.000"
       ],
       "answer": 2,
-      "exp": "10.000 + 6 × 4.000 = 10.000 + 24.000 = Rp34.000.",
+      "exp": "$10.000 + 6 \\times 4.000 = 10.000 + 24.000 = 34.000$ → Rp34.000.",
       "type": "pg"
     },
     {
@@ -52,7 +52,7 @@ window.TO_DATA_PM = {
       "passage": "Layanan antar paket Nugol menerapkan biaya dasar Rp10.000 ditambah Rp4.000 per km (dibulatkan ke atas per km).",
       "text": "Jika seorang pelanggan membayar tepat Rp50.000 untuk satu pengiriman, jarak maksimum yang ditempuh adalah... Jawab dengan angka saja.",
       "answer": "10",
-      "exp": "10.000 + 4.000k <= 50.000 → 4.000k <= 40.000 → k <= 10 km.",
+      "exp": "$10.000 + 4.000k \\le 50.000 \\rightarrow 4.000k \\le 40.000 \\rightarrow k \\le 10$ km.",
       "type": "isian"
     },
     {
@@ -70,7 +70,7 @@ window.TO_DATA_PM = {
         "Rp32.000"
       ],
       "answer": 1,
-      "exp": "Biaya jarak = 5 × 4.000 = 20.000. Diskon 20% = 4.000 → sisa 16.000. Total = 10.000 + 16.000 = Rp26.000.",
+      "exp": "Biaya jarak = $5 \\times 4.000 = 20.000$. Diskon $20\\% = 4.000$ → sisa $16.000$. Total = $10.000 + 16.000 = 26.000$ (Rp26.000).",
       "type": "pg"
     },
     {
@@ -86,7 +86,7 @@ window.TO_DATA_PM = {
         "P = Q",
         "Tidak dapat ditentukan"
       ],
-      "exp": "Biaya 12 km = 10.000 + 4.000 × 12 = Rp58.000; biaya 4 km = 10.000 + 4.000 × 4 = Rp26.000. Selisih = Rp32.000 > Rp30.000. Jadi P > Q.",
+      "exp": "Biaya 12 km = $10.000 + 4.000 \\times 12 = 58.000$ (Rp58.000); biaya 4 km = $10.000 + 4.000 \\times 4 = 26.000$ (Rp26.000). Selisih = $58.000 - 26.000 = 32.000 > 30.000$. Jadi $P > Q$.",
       "type": "kuant",
       "answer": 0
     },
@@ -105,7 +105,7 @@ window.TO_DATA_PM = {
         "720"
       ],
       "answer": 2,
-      "exp": "120 × 5 = 600 modul.",
+      "exp": "$120 \\times 5 = 600$ modul.",
       "type": "pg"
     },
     {
@@ -123,7 +123,7 @@ window.TO_DATA_PM = {
         "5"
       ],
       "answer": 0,
-      "exp": "Kapasitas 1 mesin dalam 4 hari = 4 × 600 = 2.400 → 2.400 / 2.400 = 1 mesin.",
+      "exp": "Kapasitas 1 mesin dalam 4 hari = $4 \\times 600 = 2.400$ → $\\frac{2.400}{2.400} = 1$ mesin.",
       "type": "pg"
     },
     {
@@ -134,7 +134,7 @@ window.TO_DATA_PM = {
       "passage": "Sebuah mesin cetak memproduksi 120 modul per jam dengan jam operasional normal 5 jam sehari.",
       "text": "Jika 10% hasil cetak rusak dan harus dibuang, berapa modul layak pakai dari produksi 600 modul? Jawab dengan angka saja.",
       "answer": "540",
-      "exp": "Layak pakai = 0,9 × 600 = 540 modul.",
+      "exp": "Layak pakai = $0{,}9 \\times 600 = 540$ modul.",
       "type": "isian"
     },
     {
@@ -163,7 +163,7 @@ window.TO_DATA_PM = {
           "answer": true
         }
       ],
-      "exp": "Produksi per jam = 120; per hari (5 jam) = 600; 4 hari = 2.400; 3 jam = 360. Layak pakai dari 600 modul = 90% × 600 = 540, bukan 550."
+      "exp": "Produksi per jam = 120; per hari (5 jam) = 600; 4 hari = 2.400; 3 jam = 360. Layak pakai dari 600 modul = $90\\% \\times 600 = 540$, bukan 550."
     },
     {
       "id": "PM-9",
@@ -199,7 +199,7 @@ window.TO_DATA_PM = {
         "(1), (2), (3), dan (4)"
       ],
       "answer": 1,
-      "exp": "Bunga 6 bulan = 6% × 1/2 × 2.000.000 = 60.000 (benar). Bunga 1 tahun = 120.000 (benar). Saldo 2 tahun = 2.000.000 + 2 × 120.000 = 2.240.000 (benar). Bunga 3 tahun = 360.000, bukan 300.000 (salah). Jadi (1), (2), dan (3) benar."
+      "exp": "Bunga 6 bulan = $6\\% \\times \\frac{1}{2} \\times 2.000.000 = 60.000$ (benar). Bunga 1 tahun = 120.000 (benar). Saldo 2 tahun = $2.000.000 + 2 \\times 120.000 = 2.240.000$ (benar). Bunga 3 tahun = $360.000$, bukan 300.000 (salah). Jadi (1), (2), dan (3) benar."
     },
     {
       "id": "PM-11",
@@ -209,7 +209,7 @@ window.TO_DATA_PM = {
       "passage": "Budi menabung Rp2.000.000 dengan bunga tunggal 6% per tahun.",
       "text": "Jika Budi ingin bunga terkumpul minimal Rp300.000, lama menabung minimal adalah... Jawab dengan angka saja.",
       "answer": "30",
-      "exp": "10.000/bulan → $\\frac{300.000}{10.000} = 30$ bulan.",
+      "exp": "Rp10.000 per bulan → $\\frac{300.000}{10.000} = 30$ bulan.",
       "type": "isian"
     },
     {
@@ -227,7 +227,7 @@ window.TO_DATA_PM = {
         "Rp108.000"
       ],
       "answer": 2,
-      "exp": "0,8 × 120.000 = Rp96.000.",
+      "exp": "$0{,}8 \\times 120.000 = 96.000$ (Rp96.000).",
       "type": "pg"
     },
     {
@@ -245,7 +245,7 @@ window.TO_DATA_PM = {
         "10.30"
       ],
       "answer": 1,
-      "exp": "Waktu = 180 / 60 = 3 jam → 06.00 + 3 jam = 09.00.",
+      "exp": "Waktu = $\\frac{180}{60} = 3$ jam → $06.00 + 3 \\text{ jam} = 09.00$.",
       "type": "pg"
     },
     {
@@ -272,7 +272,7 @@ window.TO_DATA_PM = {
       "topic": "Teks 4 • Kecepatan & Jarak",
       "passageTitle": "Teks 4 (No. 13–16)",
       "passage": "Jarak Kota A ke Kota B adalah 180 km. Bus berangkat pukul 06.00 dengan kecepatan rata-rata 60 km/jam.",
-      "text": "Mobil menyusul dengan kecepatan 90 km/jam berangkat 1 jam setelah bus (tanpa istirahat). Mobil menyusul setelah menempuh jarak...\n<div class=\"my-2 rounded-xl border border-[#E2D5C3] bg-[#FAF6F0] p-2 overflow-x-auto\"><svg viewBox=\"0 0 420 130\" width=\"420\" class=\"h-auto\" role=\"img\" aria-label=\"Diagram penyusulan bus dan mobil\"><line x1=\"40\" y1=\"105\" x2=\"390\" y2=\"105\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"40\" y1=\"105\" x2=\"40\" y2=\"20\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><polyline points=\"40,105 280,25\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"3\"/><polyline points=\"120,105 280,25\" fill=\"none\" stroke=\"#C8A27A\" stroke-width=\"3\" stroke-dasharray=\"6 4\"/><circle cx=\"280\" cy=\"25\" r=\"5\" fill=\"#1F3D2B\"/><text x=\"46\" y=\"120\" font-size=\"13\" fill=\"#1F3D2B\">06.00</text><text x=\"116\" y=\"120\" font-size=\"13\" fill=\"#B88F63\">07.00</text><text x=\"265\" y=\"120\" font-size=\"13\" fill=\"#1F3D2B\">09.00 (180 km)</text><text x=\"292\" y=\"29\" font-size=\"13\" fill=\"#1F3D2B\">Titik susul</text></svg></div>",
+      "text": "Mobil menyusul dengan kecepatan 90 km/jam berangkat 1 jam setelah bus (tanpa istirahat). Mobil menyusul setelah menempuh jarak...\n<div class=\"my-2 rounded-xl border border-[#E2D5C3] bg-[#FAF6F0] p-2\"><svg viewBox=\"0 0 420 130\" class=\"h-auto\" role=\"img\" aria-label=\"Diagram penyusulan bus dan mobil\" style=\"width:100%;max-width:420px;height:auto;display:block\"><line x1=\"40\" y1=\"105\" x2=\"390\" y2=\"105\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"40\" y1=\"105\" x2=\"40\" y2=\"20\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><polyline points=\"40,105 280,25\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"3\"/><polyline points=\"120,105 280,25\" fill=\"none\" stroke=\"#C8A27A\" stroke-width=\"3\" stroke-dasharray=\"6 4\"/><circle cx=\"280\" cy=\"25\" r=\"5\" fill=\"#1F3D2B\"/><text x=\"46\" y=\"120\" font-size=\"15\" fill=\"#1F3D2B\">06.00</text><text x=\"116\" y=\"120\" font-size=\"15\" fill=\"#B88F63\">07.00</text><text x=\"265\" y=\"120\" font-size=\"15\" fill=\"#1F3D2B\">09.00 (180 km)</text><text x=\"292\" y=\"29\" font-size=\"15\" fill=\"#1F3D2B\">Titik susul</text></svg></div>",
       "options": [
         "120 km",
         "150 km",
@@ -281,7 +281,7 @@ window.TO_DATA_PM = {
         "240 km"
       ],
       "answer": 2,
-      "exp": "Selisih jarak awal = 60 km. Waktu susul = 60 / (90 - 60) = 2 jam → jarak = 90 × 2 = 180 km.",
+      "exp": "Selisih jarak awal = 60 km. Waktu susul = $\\frac{60}{90 - 60} = 2$ jam → jarak = $90 \\times 2 = 180$ km.",
       "type": "pg"
     },
     {
@@ -292,7 +292,7 @@ window.TO_DATA_PM = {
       "passage": "Jarak Kota A ke Kota B adalah 180 km. Bus berangkat pukul 06.00 dengan kecepatan rata-rata 60 km/jam.",
       "text": "Konsumsi BBM bus 1 liter untuk 12 km. Total BBM yang dibutuhkan untuk rute A–B adalah... Jawab dengan angka saja.",
       "answer": "15",
-      "exp": "180 / 12 = 15 liter.",
+      "exp": "$\\frac{180}{12} = 15$ liter.",
       "type": "isian"
     },
     {
@@ -310,7 +310,7 @@ window.TO_DATA_PM = {
         "92"
       ],
       "answer": 3,
-      "exp": "Total baru = 5 × 78 = 390; total lama = 4 × 75 = 300 → nilai susulan = 90.",
+      "exp": "Total baru = $5 \\times 78 = 390$; total lama = $4 \\times 75 = 300$ → nilai susulan = $390 - 300 = 90$.",
       "type": "pg"
     },
     {
@@ -319,7 +319,7 @@ window.TO_DATA_PM = {
       "topic": "Teks 5 • Statistika & Nilai",
       "passageTitle": "Teks 5 (No. 17–20)",
       "passage": "Nilai rata-rata 4 siswa pada kuis adalah 75. Setelah 1 siswa susulan ikut, rata-rata menjadi 78.",
-      "text": "Jangkauan 5 nilai tersebut adalah 20 dan nilai terendahnya 68. Nilai tertingginya adalah...\n<div class=\"my-2 rounded-xl border border-[#E2D5C3] bg-[#FAF6F0] p-2 overflow-x-auto\"><svg viewBox=\"0 0 420 90\" width=\"420\" class=\"h-auto\" role=\"img\" aria-label=\"Garis rentang nilai minimum ke maksimum\"><line x1=\"50\" y1=\"48\" x2=\"370\" y2=\"48\" stroke=\"#1F3D2B\" stroke-width=\"3\"/><circle cx=\"80\" cy=\"48\" r=\"6\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"80\" y1=\"48\" x2=\"330\" y2=\"48\" stroke=\"#C8A27A\" stroke-width=\"5\"/><circle cx=\"330\" cy=\"48\" r=\"6\" fill=\"#1F3D2B\"/><text x=\"65\" y=\"74\" font-size=\"14\" fill=\"#1F3D2B\">Min: 68</text><text x=\"180\" y=\"30\" font-size=\"14\" fill=\"#1F3D2B\">Rentang = 20</text><text x=\"305\" y=\"74\" font-size=\"14\" fill=\"#1F3D2B\">Max = ?</text></svg></div>",
+      "text": "Jangkauan 5 nilai tersebut adalah 20 dan nilai terendahnya 68. Nilai tertingginya adalah...\n<div class=\"my-2 rounded-xl border border-[#E2D5C3] bg-[#FAF6F0] p-2\"><svg viewBox=\"0 0 420 90\" class=\"h-auto\" role=\"img\" aria-label=\"Garis rentang nilai minimum ke maksimum\" style=\"width:100%;max-width:420px;height:auto;display:block\"><line x1=\"50\" y1=\"48\" x2=\"370\" y2=\"48\" stroke=\"#1F3D2B\" stroke-width=\"3\"/><circle cx=\"80\" cy=\"48\" r=\"6\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"80\" y1=\"48\" x2=\"330\" y2=\"48\" stroke=\"#C8A27A\" stroke-width=\"5\"/><circle cx=\"330\" cy=\"48\" r=\"6\" fill=\"#1F3D2B\"/><text x=\"65\" y=\"74\" font-size=\"16\" fill=\"#1F3D2B\">Min: 68</text><text x=\"180\" y=\"30\" font-size=\"16\" fill=\"#1F3D2B\">Rentang = 20</text><text x=\"305\" y=\"74\" font-size=\"16\" fill=\"#1F3D2B\">Max = ?</text></svg></div>",
       "options": [
         "84",
         "86",
@@ -328,7 +328,7 @@ window.TO_DATA_PM = {
         "92"
       ],
       "answer": 2,
-      "exp": "68 + 20 = 88.",
+      "exp": "$68 + 20 = 88$.",
       "type": "pg"
     },
     {
@@ -346,7 +346,7 @@ window.TO_DATA_PM = {
         "82"
       ],
       "answer": 2,
-      "exp": "78 + 2 = 80.",
+      "exp": "$78 + 2 = 80$.",
       "type": "pg"
     },
     {

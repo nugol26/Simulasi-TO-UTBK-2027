@@ -127,7 +127,7 @@ window.TO_DATA_PK = {
         "$\\frac{2}{5}$"
       ],
       "answer": 4,
-      "exp": "Total = 5 × 5 = 25. Pasangan dengan puluhan < satuan = C(5,2) = 10 → $\\frac{10}{25} = \\frac{2}{5}$.",
+      "exp": "$\\text{Total} = 5 \\times 5 = 25$. Pasangan dengan puluhan $<$ satuan = $\\binom{5}{2} = 10$ → $\\frac{10}{25} = \\frac{2}{5}$.",
       "type": "pg"
     },
     {
@@ -158,7 +158,7 @@ window.TO_DATA_PK = {
         "Tidak dapat ditentukan"
       ],
       "answer": 0,
-      "exp": "Total = 5 × 4 = 20, yang memenuhi = 10 → $P = \\frac{1}{2}$. Karena $\\frac{1}{3} < \\frac{1}{2} < \\frac{2}{3}$, maka $Q < P < 2Q$.",
+      "exp": "$\\text{Total} = 5 \\times 4 = 20$, yang memenuhi $= 10$ → $P = \\frac{1}{2}$. Karena $\\frac{1}{3} < \\frac{1}{2} < \\frac{2}{3}$, maka $Q < P < 2Q$.",
       "type": "kuant"
     },
     {
@@ -167,7 +167,7 @@ window.TO_DATA_PK = {
       "topic": "Teori Bilangan",
       "text": "Banyaknya bilangan dua digit yang bersisa 3 jika dibagi 7 adalah... Jawab dengan angka saja.",
       "answer": "13",
-      "exp": "10 <= 7k + 3 <= 99 → 1 <= k <= 13, jadi ada 13 bilangan.",
+      "exp": "$10 \\le 7k + 3 \\le 99$ → $1 \\le k \\le 13$, jadi ada 13 bilangan.",
       "type": "isian"
     },
     {
@@ -215,7 +215,7 @@ window.TO_DATA_PK = {
       "id": "PK-14",
       "subtes": "PK",
       "topic": "Geometri Lingkaran",
-      "text": "Perhatikan gambar lingkaran berpusat di O dengan luas 9π berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3] overflow-x-auto\"><svg viewBox=\"0 0 260 220\" width=\"260\" class=\"h-auto mx-auto\" role=\"img\" aria-label=\"Lingkaran pusat O dengan juring MON\"><path d=\"M 130 110 L 199.3 70 A 80 80 0 0 0 130 30 Z\" fill=\"#C8A27A\" fill-opacity=\"0.45\"/><circle cx=\"130\" cy=\"110\" r=\"80\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"110\" x2=\"130\" y2=\"30\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"130\" y1=\"110\" x2=\"199.3\" y2=\"70\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><circle cx=\"130\" cy=\"110\" r=\"3.5\" fill=\"#1F3D2B\"/><circle cx=\"130\" cy=\"30\" r=\"3.5\" fill=\"#1F3D2B\"/><circle cx=\"199.3\" cy=\"70\" r=\"3.5\" fill=\"#1F3D2B\"/><path d=\"M 130 85 A 25 25 0 0 1 151.6 97.5\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><text x=\"117\" y=\"122\" font-size=\"14\" font-weight=\"bold\" fill=\"#1F3D2B\">O</text><text x=\"125\" y=\"20\" font-size=\"14\" font-weight=\"bold\" fill=\"#1F3D2B\">M</text><text x=\"208\" y=\"74\" font-size=\"14\" font-weight=\"bold\" fill=\"#1F3D2B\">N</text><text x=\"176\" y=\"36\" font-size=\"13\" font-weight=\"bold\" fill=\"#1F3D2B\">busur = π</text></svg></div>\nTitik M dan N pada lingkaran sehingga panjang busur MN = π. Pernyataan yang benar:\n(1) Jari-jari = 3\n(2) Keliling = 6π\n(3) Luas juring MON = 3/2 π\n(4) Sudut MON = 60°",
+      "text": "Perhatikan gambar lingkaran berpusat di O dengan luas 9π berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3]\"><svg viewBox=\"0 0 260 220\" class=\"h-auto mx-auto\" role=\"img\" aria-label=\"Lingkaran pusat O dengan juring MON\" style=\"width:100%;max-width:260px;height:auto;display:block\"><path d=\"M 130 110 L 199.3 70 A 80 80 0 0 0 130 30 Z\" fill=\"#C8A27A\" fill-opacity=\"0.45\"/><circle cx=\"130\" cy=\"110\" r=\"80\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"110\" x2=\"130\" y2=\"30\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><line x1=\"130\" y1=\"110\" x2=\"199.3\" y2=\"70\" stroke=\"#1F3D2B\" stroke-width=\"2\"/><circle cx=\"130\" cy=\"110\" r=\"3.5\" fill=\"#1F3D2B\"/><circle cx=\"130\" cy=\"30\" r=\"3.5\" fill=\"#1F3D2B\"/><circle cx=\"199.3\" cy=\"70\" r=\"3.5\" fill=\"#1F3D2B\"/><path d=\"M 130 85 A 25 25 0 0 1 151.6 97.5\" fill=\"none\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><text x=\"117\" y=\"122\" font-size=\"16\" font-weight=\"bold\" fill=\"#1F3D2B\">O</text><text x=\"125\" y=\"20\" font-size=\"16\" font-weight=\"bold\" fill=\"#1F3D2B\">M</text><text x=\"208\" y=\"74\" font-size=\"16\" font-weight=\"bold\" fill=\"#1F3D2B\">N</text><text x=\"176\" y=\"36\" font-size=\"15\" font-weight=\"bold\" fill=\"#1F3D2B\">busur = π</text></svg></div>\nTitik M dan N pada lingkaran sehingga panjang busur MN = π. Pernyataan yang benar:\n(1) Jari-jari = 3\n(2) Keliling = 6π\n(3) Luas juring MON = 3/2 π\n(4) Sudut MON = 60°",
       "options": [
         "(1), (2), dan (3)",
         "(1) dan (3)",
@@ -240,14 +240,14 @@ window.TO_DATA_PK = {
         "4"
       ],
       "answer": 3,
-      "exp": "r = 4, luas = $16\\pi$, sudut = 45° benar; panjang busur = $\\frac{1}{8}(8\\pi) = \\pi$ (salah). Total 3 benar.",
+      "exp": "$r = 4$, luas = $16\\pi$, sudut = $45^\\circ$ (benar); panjang busur = $\\frac{1}{8}(8\\pi) = \\pi$ (salah). Total 3 benar.",
       "type": "pg"
     },
     {
       "id": "PK-16",
       "subtes": "PK",
       "topic": "Bangun Ruang (Kubus)",
-      "text": "Perhatikan kubus ABCD.EFGH dengan panjang rusuk 4 cm berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3] overflow-x-auto\"><svg viewBox=\"0 0 280 230\" width=\"280\" class=\"h-auto mx-auto\" role=\"img\" aria-label=\"Kubus ABCD.EFGH dengan titik K dan L\"><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"><line x1=\"55\" y1=\"190\" x2=\"105\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"105\" y2=\"43\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" opacity=\"0.75\"><line x1=\"55\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"105\" y1=\"43\" x2=\"175\" y2=\"85\"/><line x1=\"55\" y1=\"85\" x2=\"175\" y2=\"190\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"2\" fill=\"none\"><rect x=\"55\" y=\"85\" width=\"120\" height=\"105\"/><line x1=\"55\" y1=\"85\" x2=\"105\" y2=\"43\"/><line x1=\"175\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"175\" y1=\"190\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"43\" x2=\"225\" y2=\"43\"/><line x1=\"225\" y1=\"43\" x2=\"225\" y2=\"148\"/></g><line x1=\"85\" y1=\"111\" x2=\"140\" y2=\"64\" stroke=\"#C8A27A\" stroke-width=\"2.5\"/><circle cx=\"140\" cy=\"64\" r=\"4\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><circle cx=\"85\" cy=\"111\" r=\"4\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><g font-size=\"13\" font-weight=\"bold\" fill=\"#1F3D2B\"><text x=\"42\" y=\"198\">A</text><text x=\"176\" y=\"202\">B</text><text x=\"230\" y=\"152\">C</text><text x=\"92\" y=\"150\">D</text><text x=\"41\" y=\"86\">E</text><text x=\"184\" y=\"80\">F</text><text x=\"230\" y=\"44\">G</text><text x=\"93\" y=\"40\">H</text><text x=\"139\" y=\"54\">L</text><text x=\"72\" y=\"124\">K</text></g></svg></div>\nL adalah perpotongan diagonal EG dan FH. Titik K berada pada garis BE sehingga EK : KB = 1 : 3. Jarak KL adalah...",
+      "text": "Perhatikan kubus ABCD.EFGH dengan panjang rusuk 4 cm berikut:\n<div class=\"my-3 p-3 rounded-2xl bg-[#FAF6F0] text-[#1F3D2B] border border-[#E2D5C3]\"><svg viewBox=\"0 0 280 230\" class=\"h-auto mx-auto\" role=\"img\" aria-label=\"Kubus ABCD.EFGH dengan titik K dan L\" style=\"width:100%;max-width:280px;height:auto;display:block\"><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"><line x1=\"55\" y1=\"190\" x2=\"105\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"148\" x2=\"105\" y2=\"43\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"1.2\" opacity=\"0.75\"><line x1=\"55\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"105\" y1=\"43\" x2=\"175\" y2=\"85\"/><line x1=\"55\" y1=\"85\" x2=\"175\" y2=\"190\"/></g><g stroke=\"#1F3D2B\" stroke-width=\"2\" fill=\"none\"><rect x=\"55\" y=\"85\" width=\"120\" height=\"105\"/><line x1=\"55\" y1=\"85\" x2=\"105\" y2=\"43\"/><line x1=\"175\" y1=\"85\" x2=\"225\" y2=\"43\"/><line x1=\"175\" y1=\"190\" x2=\"225\" y2=\"148\"/><line x1=\"105\" y1=\"43\" x2=\"225\" y2=\"43\"/><line x1=\"225\" y1=\"43\" x2=\"225\" y2=\"148\"/></g><line x1=\"85\" y1=\"111\" x2=\"140\" y2=\"64\" stroke=\"#C8A27A\" stroke-width=\"2.5\"/><circle cx=\"140\" cy=\"64\" r=\"4\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><circle cx=\"85\" cy=\"111\" r=\"4\" fill=\"#C8A27A\" stroke=\"#1F3D2B\" stroke-width=\"1.5\"/><g font-size=\"15\" font-weight=\"bold\" fill=\"#1F3D2B\"><text x=\"42\" y=\"198\">A</text><text x=\"176\" y=\"202\">B</text><text x=\"230\" y=\"152\">C</text><text x=\"92\" y=\"150\">D</text><text x=\"41\" y=\"86\">E</text><text x=\"184\" y=\"80\">F</text><text x=\"230\" y=\"44\">G</text><text x=\"93\" y=\"40\">H</text><text x=\"139\" y=\"54\">L</text><text x=\"72\" y=\"124\">K</text></g></svg></div>\nL adalah perpotongan diagonal EG dan FH. Titik K berada pada garis BE sehingga EK : KB = 1 : 3. Jarak KL adalah...",
       "options": [
         "$\\sqrt{3}$",
         "$\\sqrt{6}$",
@@ -256,7 +256,7 @@ window.TO_DATA_PK = {
         "$4\\sqrt{2}$"
       ],
       "answer": 1,
-      "exp": "L(2,2,4) dan K(1,0,3) → $KL = \\sqrt{(2-1)^2 + (2-0)^2 + (4-3)^2} = \\sqrt{6}$.",
+      "exp": "$L(2,2,4)$ dan $K(1,0,3)$ → $KL = \\sqrt{(2-1)^2 + (2-0)^2 + (4-3)^2} = \\sqrt{6}$.",
       "type": "pg"
     },
     {
@@ -272,7 +272,7 @@ window.TO_DATA_PK = {
         "4"
       ],
       "answer": 4,
-      "exp": "Jumlah = 56 → x = 12. Urutan: 4,6,7,7,9,11,12 → median 7, modus 7, jangkauan 8. Semua 4 benar.",
+      "exp": "$\\text{Jumlah} = 56 \\rightarrow x = 12$. Urutan: $4, 6, 7, 7, 9, 11, 12$ → median 7, modus 7, jangkauan 8. Semua 4 benar.",
       "type": "pg"
     },
     {
@@ -281,7 +281,7 @@ window.TO_DATA_PK = {
       "topic": "SPLTV",
       "text": "Jika x + y = 3, y + z = 4, dan x + z = 5, maka nilai xyz adalah... Jawab dengan angka saja.",
       "answer": "6",
-      "exp": "x + y + z = 6 → x = 2, y = 1, z = 3 → xyz = 6.",
+      "exp": "$x + y + z = 6 \\rightarrow x = 2,\\ y = 1,\\ z = 3 \\rightarrow xyz = 6$.",
       "type": "isian"
     },
     {
