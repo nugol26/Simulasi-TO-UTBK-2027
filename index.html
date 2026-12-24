@@ -92,6 +92,12 @@
         @media (max-width: 640px) {
             input, select, textarea { font-size: 16px !important; }
         }
+        /* Rumus KaTeX memakai font yang sama dengan teks biasa agar variabel dan angka seragam */
+        .katex .mord, .katex .mbin, .katex .mrel, .katex .mopen, .katex .mclose, .katex .mpunct, .katex .mop {
+            font-family: Inter, sans-serif !important;
+            font-style: normal !important;
+            font-weight: 500;
+        }
         #quiz-q-text svg, #quiz-passage-body svg, #res-review-list svg {
             height: auto !important;
         }
@@ -121,7 +127,7 @@
 <body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
 
     <!-- Slide Icon Toggle Tema -->
-    <div id="theme-toggle-bar" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40">
+    <div id="theme-toggle-bar" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-40">
         <button
             id="btn-theme-toggle"
             type="button"
@@ -219,7 +225,7 @@
                         <div class="space-y-2.5 text-xs sm:text-sm">
                             <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
                                 <span class="font-semibold opacity-75">Total Waktu</span>
-                                <span class="font-extrabold">80 Menit 30 Detik</span>
+                                <span class="font-extrabold">70 Menit 30 Detik</span>
                             </div>
                             <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
                                 <span class="font-semibold opacity-75">Subtes</span>
@@ -294,13 +300,12 @@
                         <!-- Teks Inti Persisten untuk Blok 5 Soal (terutama PM) -->
                         <div id="quiz-passage-box" class="hidden rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/60 p-3.5 sm:p-4 space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span id="quiz-passage-title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">Teks Inti</span>
-                                <button id="btn-toggle-passage" type="button" class="text-[11px] font-bold underline opacity-80 cursor-pointer">Sembunyikan</button>
+                                <span id="quiz-passage-title" class="text-xs font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">Teks Inti</span>
                             </div>
-                            <div id="quiz-passage-body" class="text-xs sm:text-sm leading-relaxed text-[#1F3D2B] dark:text-[#F4ECE1] max-h-44 overflow-y-auto pr-1"></div>
+                            <div id="quiz-passage-body" class="text-base sm:text-lg leading-relaxed text-[#1F3D2B] dark:text-[#F4ECE1] max-h-60 overflow-y-auto pr-1"></div>
                         </div>
 
-                        <div id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></div>
+                        <div id="quiz-q-text" class="text-[15px] sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></div>
 
                         <div id="quiz-options" class="space-y-2.5"></div>
                     </div>
@@ -495,7 +500,7 @@
 
             var RAW_PHASES = [
                 window.TO_DATA_PU || { code: 'PU', name: 'Penalaran Umum', durationSec: 480, idealPerQuestionSec: 48, questions: [] },
-                window.TO_DATA_PK || { code: 'PK', name: 'Pengetahuan Kuantitatif', durationSec: 1800, idealPerQuestionSec: 90, questions: [] },
+                window.TO_DATA_PK || { code: 'PK', name: 'Pengetahuan Kuantitatif', durationSec: 1200, idealPerQuestionSec: 60, questions: [] },
                 window.TO_DATA_PM || { code: 'PM', name: 'Penalaran Matematika', durationSec: 2550, idealPerQuestionSec: 127, questions: [] }
             ];
 
@@ -710,7 +715,7 @@
                     return { title: q.passageTitle || 'Teks Inti', body: q.passage };
                 }
                 if (ph && ph.code === 'PM') {
-                    var blockNum = Math.floor(qIdxInPhase / 5) + 1;
+                    var blockNum = Math.floor(qIdxInPhase / 4) + 1;
                     var startNo = (blockNum - 1) * 5 + 1;
                     var endNo = Math.min(ph.questions.length, blockNum * 5);
                     var rawText = String((q && q.text) || '');
@@ -727,7 +732,6 @@
                 var box = document.getElementById('quiz-passage-box');
                 var titleEl = document.getElementById('quiz-passage-title');
                 var bodyEl = document.getElementById('quiz-passage-body');
-                var toggleBtn = document.getElementById('btn-toggle-passage');
                 if (!box || !bodyEl) return;
 
                 var info = getPassageForQuestion(ph, q, qIdxInPhase);
@@ -739,13 +743,68 @@
                 if (titleEl) titleEl.textContent = info.title;
                 bodyEl.innerHTML = fmtMath(info.body);
 
-                if (toggleBtn && !toggleBtn.dataset.bound) {
-                    toggleBtn.dataset.bound = '1';
-                    toggleBtn.addEventListener('click', function () {
-                        var hidden = bodyEl.classList.toggle('hidden');
-                        toggleBtn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan';
-                    });
+            }
+
+            function answerHtml(q, a, isKey) {
+                if (q.type === 'bs') {
+                    return (q.statements || []).map(function (st, i) {
+                        var v = isKey ? st.answer : (Array.isArray(a) ? a[i] : undefined);
+                        var lab = v === true ? 'Benar' : v === false ? 'Salah' : '-';
+                        return '<div>' + (i + 1) + '. ' + fmtMath(st.text) + ' &rarr; <b>' + lab + '</b></div>';
+                    }).join('');
                 }
+                if (a === null || a === undefined || String(a).trim() === '') return 'Tidak dijawab';
+                if (q.type === 'isian') return fmtMath(String(a));
+                return LETTERS[a] + '. ' + fmtMath(q.options[a]);
+            }
+
+            var TYPE_LABELS = { pg: 'Pilihan ganda', pgk: 'Pilihan ganda kompleks', kuant: 'Kuantitatif (bandingkan P dan Q)', bs: 'Benar / Salah per pernyataan', isian: 'Isian singkat' };
+            var TYPE_HINTS = {
+                pgk: 'Pilih satu jawaban yang memuat semua pernyataan yang benar.',
+                kuant: 'Pilih hubungan yang tepat antara P dan Q.',
+                bs: 'Tentukan Benar atau Salah untuk setiap pernyataan.',
+                isian: 'Ketik jawaban berupa angka, lalu tekan Enter atau klik di luar kotak.'
+            };
+
+            function renderAnswerArea(q, gIdx) {
+                var box = document.getElementById('quiz-options');
+                var type = q.type || 'pg';
+                var head = '<div class="flex flex-wrap items-center gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#1F3D2B]/10 dark:bg-[#C8A27A]/20 text-[#1F3D2B] dark:text-[#C8A27A]">' + (TYPE_LABELS[type] || TYPE_LABELS.pg) + '</span>' +
+                    (TYPE_HINTS[type] ? '<span class="text-[11px] font-semibold opacity-70">' + TYPE_HINTS[type] + '</span>' : '') + '</div>';
+                var a = state.answers[gIdx];
+                var body = '';
+                if (type === 'bs') {
+                    var rows = Array.isArray(a) ? a : [];
+                    body = '<div class="space-y-2">' + (q.statements || []).map(function (st, row) {
+                        var v = rows[row];
+                        var btn = function (val, label) {
+                            var on = v === val;
+                            return '<button type="button" data-action="bs-set" data-row="' + row + '" data-val="' + (val ? 1 : 0) + '" class="min-h-[40px] px-4 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' +
+                                (on ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + label + '</button>';
+                        };
+                        return '<div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1]/60 dark:bg-[#16291E]/70">' +
+                            '<div class="flex-1 text-[13px] sm:text-sm font-medium text-[#1F3D2B] dark:text-[#F4ECE1]">' + (row + 1) + '. ' + fmtMath(st.text) + '</div>' +
+                            '<div class="flex gap-2 shrink-0">' + btn(true, 'Benar') + btn(false, 'Salah') + '</div></div>';
+                    }).join('') + '</div>';
+                } else if (type === 'isian') {
+                    var val = typeof a === 'string' ? a : '';
+                    body = '<input id="isian-input" type="text" inputmode="decimal" autocomplete="off" value="' + esc(val) + '" placeholder="Ketik jawaban angka" class="w-full min-h-[48px] px-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#FAF6F0] dark:bg-[#16291E] text-base font-semibold text-[#1F3D2B] dark:text-[#F4ECE1] focus:outline-none focus:ring-2 focus:ring-[#C8A27A]">';
+                } else {
+                    body = (q.options || []).map(function (opt, idx) {
+                        var selected = a === idx;
+                        var boxCls = selected
+                            ? 'border-[#1F3D2B] dark:border-[#C8A27A] bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 ring-1 ring-[#1F3D2B] dark:ring-[#C8A27A]'
+                            : 'border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1]/60 dark:bg-[#16291E]/70 hover:border-[#C8A27A]';
+                        var badgeCls = selected
+                            ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E]'
+                            : 'bg-[#E2D5C3]/70 dark:bg-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1]';
+                        return '<button type="button" data-action="select-opt" data-idx="' + idx + '" class="w-full min-h-[48px] text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ' + boxCls + '">' +
+                            '<span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-extrabold ' + badgeCls + '">' + LETTERS[idx] + '</span>' +
+                            '<span class="text-[13px] sm:text-sm font-medium text-[#1F3D2B] dark:text-[#F4ECE1]">' + fmtMath(opt) + '</span>' +
+                        '</button>';
+                    }).join('');
+                }
+                box.innerHTML = head + '<div class="space-y-2 mt-2">' + body + '</div>';
             }
 
             function renderQuiz() {
@@ -754,7 +813,7 @@
                 if (!qList.length) { showToast('Bank soal ' + ph.code + ' masih kosong.'); return; }
                 var q = qList[state.qIdxInPhase];
                 var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
-                var answeredInPhase = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
+                var answeredInPhase = qList.filter(function (qq, i) { return TOAnswer.isAnswered(qq, state.answers[globalIdx(state.phaseIdx, i)]); }).length;
                 var pct = Math.round((answeredInPhase / qList.length) * 100);
                 var isLastQuestion = state.qIdxInPhase === qList.length - 1;
 
@@ -777,26 +836,14 @@
 
                 document.getElementById('quiz-nav-grid').innerHTML = qList.map(function (_, i) {
                     var active = i === state.qIdxInPhase;
-                    var done = state.answers[globalIdx(state.phaseIdx, i)] !== null;
+                    var done = TOAnswer.isAnswered(qList[i], state.answers[globalIdx(state.phaseIdx, i)]);
                     var cls = active ? 'bg-[#C8A27A] text-[#16291E] border-[#B88F63] shadow-sm ring-2 ring-[#C8A27A]/50'
                         : done ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1] border-[#1F3D2B] dark:border-emerald-500'
                         : 'bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]';
                     return '<button type="button" data-action="jump" data-idx="' + i + '" class="h-10 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' + cls + '">' + (i + 1) + '</button>';
                 }).join('');
 
-                document.getElementById('quiz-options').innerHTML = (q.options || []).map(function (opt, idx) {
-                    var selected = state.answers[gIdx] === idx;
-                    var boxCls = selected
-                        ? 'border-[#1F3D2B] dark:border-[#C8A27A] bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 ring-1 ring-[#1F3D2B] dark:ring-[#C8A27A]'
-                        : 'border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1]/60 dark:bg-[#16291E]/70 hover:border-[#C8A27A]';
-                    var badgeCls = selected
-                        ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E]'
-                        : 'bg-[#E2D5C3]/70 dark:bg-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1]';
-                    return '<button type="button" data-action="select-opt" data-idx="' + idx + '" class="w-full min-h-[48px] text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ' + boxCls + '">' +
-                        '<span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-extrabold ' + badgeCls + '">' + LETTERS[idx] + '</span>' +
-                        '<span class="text-[13px] sm:text-sm font-medium text-[#1F3D2B] dark:text-[#F4ECE1]">' + fmtMath(opt) + '</span>' +
-                    '</button>';
-                }).join('');
+                renderAnswerArea(q, gIdx);
 
                 document.getElementById('btn-prev').disabled = state.qIdxInPhase === 0;
                 document.getElementById('btn-next').classList.toggle('hidden', isLastQuestion);
@@ -813,6 +860,20 @@
                 var idx = Number(btn.getAttribute('data-idx'));
                 if (action === 'jump') { state.qIdxInPhase = idx; saveSession(); renderQuiz(true); }
                 else if (action === 'select-opt') { state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = idx; saveSession(); renderQuiz(true); }
+                else if (action === 'bs-set') {
+                    var gb = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                    var qb = ALL_QUESTIONS[gb];
+                    var arr = Array.isArray(state.answers[gb]) ? state.answers[gb].slice() : (qb.statements || []).map(function () { return null; });
+                    arr[Number(btn.getAttribute('data-row'))] = btn.getAttribute('data-val') === '1';
+                    state.answers[gb] = arr; saveSession(); renderQuiz(true);
+                }
+            });
+
+            document.getElementById('quiz-screen').addEventListener('change', function (e) {
+                if (!e.target || e.target.id !== 'isian-input') return;
+                var g = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                var t = e.target.value.trim();
+                state.answers[g] = t === '' ? null : t; saveSession(); renderQuiz(true);
             });
 
             document.getElementById('result-screen').addEventListener('click', function (e) {
@@ -859,7 +920,7 @@
                 if (nextIdx !== -1) {
                     state.phaseIdx = nextIdx;
                     state.qIdxInPhase = 0;
-                    state.remainingSec = PHASES[nextIdx].durationSec || 1800;
+                    state.remainingSec = PHASES[nextIdx].durationSec || 1200;
                     saveSession();
                     renderQuiz();
                     startTimer();
@@ -872,7 +933,7 @@
             function submitCurrentSubtes(fromTimeout) {
                 var ph = PHASES[state.phaseIdx];
                 var qList = ph.questions || [];
-                var answered = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
+                var answered = qList.filter(function (qq, i) { return TOAnswer.isAnswered(qq, state.answers[globalIdx(state.phaseIdx, i)]); }).length;
 
                 if (fromTimeout) {
                     executeSubmitSubtes(true);
@@ -952,6 +1013,9 @@
                 ], function () { renderResult(); showScreen('result-screen'); });
             }
 
+            function fmtScore(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+            function sumScore() { return ALL_QUESTIONS.reduce(function (sum, q, idx) { return sum + TOAnswer.score(q, state.answers[idx]); }, 0); }
+
             function getMotivationBanner(correctTotal, total) {
                 var acc = total ? Math.round((correctTotal / total) * 100) : 0;
                 if (acc <= 30) return { cls: 'bg-[#F4ECE1] dark:bg-[#16291E] border-[#C8A27A]/60', title: 'Mulai dari sini sudah berani', body: 'Kesalahan adalah peta belajar. Fokus 1–2 topik dulu secara konsisten.' };
@@ -963,9 +1027,9 @@
 
             function renderResult() {
                 var total = ALL_QUESTIONS.length;
-                var correctTotal = ALL_QUESTIONS.filter(function (q, idx) { return state.answers[idx] === q.answer; }).length;
+                var correctTotal = sumScore();
                 var wrongIndices = [];
-                for (var wi = 0; wi < total; wi++) { if (state.answers[wi] !== ALL_QUESTIONS[wi].answer) wrongIndices.push(wi); }
+                for (var wi = 0; wi < total; wi++) { if (!TOAnswer.isCorrect(ALL_QUESTIONS[wi], state.answers[wi])) wrongIndices.push(wi); }
                 var wrongCount = wrongIndices.length;
                 var validatedCount = wrongIndices.filter(function (idx) { return Boolean(state.errorTags[idx]); }).length;
                 var isFinal = wrongCount === 0 || validatedCount === wrongCount;
@@ -977,7 +1041,7 @@
                 var plan = diag.buildDynamicPlan(groups, correctTotal, total);
 
                 document.getElementById('res-timeout-badge').classList.toggle('hidden', !state.timedOut);
-                document.getElementById('res-score').textContent = correctTotal + '/' + total;
+                document.getElementById('res-score').textContent = fmtScore(correctTotal) + '/' + total;
                 document.getElementById('res-accuracy').textContent = accuracy + '%';
                 document.getElementById('res-time-used').textContent = formatMMSS(usedSec);
 
@@ -1048,7 +1112,7 @@
                     }).join('') + '</div>';
 
                 var filtered = ALL_QUESTIONS.map(function (q, idx) { return { q: q, idx: idx }; }).filter(function (entry) {
-                    var isWrong = state.answers[entry.idx] !== entry.q.answer;
+                    var isWrong = !TOAnswer.isCorrect(entry.q, state.answers[entry.idx]);
                     var hasTag = Boolean(state.errorTags[entry.idx]);
                     if (state.reviewFilter === 'pending') return isWrong && !hasTag;
                     if (state.reviewFilter === 'validated') return isWrong && hasTag;
@@ -1060,9 +1124,9 @@
                     : filtered.map(function (entry) {
                         var q = entry.q, idx = entry.idx;
                         var userAns = state.answers[idx];
-                        var isCorrect = userAns === q.answer;
-                        var userText = userAns === null ? 'Tidak dijawab' : LETTERS[userAns] + '. ' + fmtMath(q.options[userAns]);
-                        var keyText = LETTERS[q.answer] + '. ' + fmtMath(q.options[q.answer]);
+                        var isCorrect = TOAnswer.isCorrect(q, userAns);
+                        var userText = answerHtml(q, userAns, false);
+                        var keyText = answerHtml(q, q.answer, true);
                         var sig = diag.getTimeSignal(state.timeSpent[idx] || 0, IDEAL_MAP[q.subtes] || 72);
                         var chosenTag = state.errorTags[idx];
                         var microBlock = '';
@@ -1072,7 +1136,11 @@
                                 return '<button type="button" data-action="set-tag" data-idx="' + idx + '" data-tag="' + esc(tag) + '" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + esc(tag) + '</button>';
                             }).join('') + '</div>' + (chosenTag ? '<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">&#10003; Tercatat: ' + esc(chosenTag) + '</p>' : '<p class="text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Belum dipilih</p>') + '</div>';
                         }
-                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-extrabold">' + esc(q.id || ('No. ' + (idx + 1))) + '</span><span class="text-xs font-semibold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + esc(q.subtes) + ' &bull; ' + esc(q.topic) + '</span><span class="text-xs font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + (state.timeSpent[idx] || 0) + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + (isCorrect ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' : 'bg-rose-600 text-white') + '">' + (isCorrect ? 'Benar' : (chosenTag || 'Perlu Audit')) + '</span></div><div class="text-sm whitespace-pre-line leading-relaxed">' + fmtMath(q.text) + '</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-sm bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + fmtMath(q.exp) + '</div>' + microBlock + '</div>';
+                        // Teks bacaan (PM) ditampilkan di atas setiap pembahasan agar soal bisa dipahami tanpa membuka kembali halaman soal
+                        var passageBlock = q.passage
+                            ? '<div class="rounded-xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/60 p-3 space-y-1.5"><div class="text-xs font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">' + esc(q.passageTitle || 'Teks Inti') + '</div><div class="text-sm sm:text-base leading-relaxed text-[#1F3D2B] dark:text-[#F4ECE1]">' + fmtMath(q.passage) + '</div></div>'
+                            : '';
+                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-extrabold">' + esc(q.id || ('No. ' + (idx + 1))) + '</span><span class="text-xs font-semibold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + esc(q.subtes) + ' &bull; ' + esc(q.topic) + '</span><span class="text-xs font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + (state.timeSpent[idx] || 0) + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + (isCorrect ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' : 'bg-rose-600 text-white') + '">' + (isCorrect ? 'Benar' : (chosenTag || (TOAnswer.score(q, userAns) > 0 ? 'Sebagian benar' : 'Perlu Audit'))) + '</span></div>' + passageBlock + '<div class="text-[15px] sm:text-base font-medium whitespace-pre-line leading-relaxed">' + fmtMath(q.text) + '</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-sm sm:text-base bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + fmtMath(q.exp) + '</div>' + microBlock + '</div>';
                     }).join('');
 
                 var actionBox = document.getElementById('res-result-actions');
@@ -1137,7 +1205,7 @@
             window.setFilter = function (f) { state.reviewFilter = f; renderResult(); };
             window.jumpNextUnchecked = function () {
                 for (var i = 0; i < ALL_QUESTIONS.length; i++) {
-                    if (state.answers[i] !== ALL_QUESTIONS[i].answer && !state.errorTags[i]) {
+                    if (!TOAnswer.isCorrect(ALL_QUESTIONS[i], state.answers[i]) && !state.errorTags[i]) {
                         state.reviewFilter = 'all'; renderResult();
                         var el = document.getElementById('review-card-' + i);
                         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1155,6 +1223,10 @@
                     'Menyusun rekomendasi belajar'
                 ], function () { state.adviceLoading = false; state.adviceReady = true; renderResult(); showScreen('result-screen'); });
             };
+            function stopAITicker() {
+                if (state.aiTicker) { clearInterval(state.aiTicker); state.aiTicker = null; }
+            }
+
             window.generateAIAdvice = function () {
                 var keyEl = document.getElementById('ai-api-key-input');
                 var provEl = document.getElementById('ai-provider-select');
@@ -1166,23 +1238,41 @@
                 showScreen('loading-screen'); resetLoadingVisual();
                 document.getElementById('loading-title').textContent = 'AI sedang menyusun saran...';
                 document.getElementById('loading-phase-label').textContent = 'Menghubungi ' + (provider === 'openai' ? 'OpenAI' : 'Gemini') + ' (maks. 60 dtk)';
-                document.getElementById('loading-countdown').textContent = '60s';
-                document.getElementById('loading-progress-bar').style.width = '35%';
-                renderLoadingStepsList(['Menyiapkan ringkasan hasil & error tag', 'Menghubungi model ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'), 'Menyusun rekomendasi belajar 7 hari'], 1);
+                var aiSteps = ['Menyiapkan ringkasan hasil & error tag', 'Menghubungi model ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'), 'Menyusun rekomendasi belajar 7 hari'];
+                var aiStartedAt = Date.now();
+                var aiLastStep = -1;
+                var aiMessages = [
+                    'Mengirim ' + ALL_QUESTIONS.length + ' soal beserta jawabanmu ke AI...',
+                    'AI sedang membaca pola kesalahanmu...',
+                    'AI sedang menyusun rekomendasi 7 hari...',
+                    'Masih berjalan. Biasanya 10-30 detik, mohon tunggu...'
+                ];
+                var aiMaxSec = Math.round(AI_TIMEOUT_MS / 1000);
+                function aiTick() {
+                    var sec = Math.floor((Date.now() - aiStartedAt) / 1000);
+                    document.getElementById('loading-countdown').textContent = sec + ' / ' + aiMaxSec + ' dtk';
+                    document.getElementById('loading-progress-bar').style.width = Math.min(92, 35 + sec * 1.5) + '%';
+                    document.getElementById('loading-phase-label').textContent = aiMessages[Math.min(aiMessages.length - 1, Math.floor(sec / 8))];
+                    var step = sec < 3 ? 0 : (sec < 8 ? 1 : 2);
+                    if (step !== aiLastStep) { aiLastStep = step; renderLoadingStepsList(aiSteps, step); }
+                }
+                aiTick();
+                state.aiTicker = setInterval(aiTick, 1000);
                 document.getElementById('loading-cancel-wrap').classList.remove('hidden');
 
-                var correctTotal = ALL_QUESTIONS.filter(function (q, i) { return state.answers[i] === q.answer; }).length;
+                var correctTotal = sumScore();
                 var lines = [
                     'Kamu adalah tutor UTBK berpengalaman. Analisis hasil simulasi siswa berikut dan buat saran belajar yang spesifik, praktis, dan memotivasi, dalam Bahasa Indonesia.',
                     'Susun jawaban dalam Markdown dengan urutan: (1) Diagnosis singkat 3-5 kalimat: kekuatan utama dan pola kesalahan dominan (konsep, hitung/teliti, atau waktu). (2) Tiga topik prioritas beserta alasan berdasarkan data. (3) Rencana belajar 7 hari (Hari 1 sampai Hari 7), tiap hari berisi materi dan jumlah latihan yang konkret. (4) Satu tips strategi pengerjaan untuk PU, PK, dan PM.',
                     'Gunakan hanya data di bawah. Jangan mengarang soal atau angka baru. Jika menulis rumus, gunakan LaTeX di antara tanda dolar, misalnya $\\frac{a}{b}$ atau $\\sqrt{6}$.',
-                    'Skor: ' + correctTotal + '/' + ALL_QUESTIONS.length + '. Waktu ideal per soal: PU ' + IDEAL_MAP.PU + ' dtk, PK ' + IDEAL_MAP.PK + ' dtk, PM ' + IDEAL_MAP.PM + ' dtk.'
+                    'Skor: ' + fmtScore(correctTotal) + '/' + ALL_QUESTIONS.length + '. Waktu ideal per soal: PU ' + IDEAL_MAP.PU + ' dtk, PK ' + IDEAL_MAP.PK + ' dtk, PM ' + IDEAL_MAP.PM + ' dtk.'
                 ];
                 ALL_QUESTIONS.forEach(function (q, i) {
                     var a = state.answers[i];
-                    var detail = a === q.answer
+                    var sc = TOAnswer.score(q, a);
+                    var detail = TOAnswer.isCorrect(q, a)
                         ? 'BENAR'
-                        : 'SALAH. Jawaban siswa: ' + (a === null ? 'tidak dijawab' : q.options[a]) + '. Kunci: ' + q.options[q.answer] + '. Error tag: ' + (state.errorTags[i] || 'belum diisi');
+                        : (sc > 0 ? 'SEBAGIAN (skor ' + fmtScore(sc) + ' dari 1)' : 'SALAH') + '. Jawaban siswa: ' + TOAnswer.describe(q, a, false) + '. Kunci: ' + TOAnswer.describe(q, q.answer, true) + '. Error tag: ' + (state.errorTags[i] || 'belum diisi');
                     lines.push((i + 1) + '. [' + q.subtes + ' | ' + q.topic + '] ' + detail + ' · waktu ' + (state.timeSpent[i] || 0) + ' dtk');
                 });
                 var controller = new AbortController(); state.aiAbortController = controller;
@@ -1209,7 +1299,7 @@
                         return t;
                     });
 
-                job.finally(function () { clearTimeout(timer); }).then(function (text) {
+                job.finally(function () { clearTimeout(timer); stopAITicker(); }).then(function (text) {
                     if (state.aiCancelled) return;
                     state.aiAdviceText = text; state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
                     state.adviceSource = 'ai'; state.aiGenerating = false; state.adviceReady = true;
@@ -1222,7 +1312,7 @@
                 });
             };
             window.cancelAILoading = function () {
-                state.aiCancelled = true;
+                state.aiCancelled = true; stopAITicker();
                 if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
                 clearAllTimers(); state.aiGenerating = false; renderResult(); showScreen('result-screen');
             };
@@ -1239,7 +1329,7 @@
                 showScreen('start-screen');
             };
             window.copySummary = function () {
-                var ok = ALL_QUESTIONS.filter(function (q, i) { return state.answers[i] === q.answer; }).length;
+                var ok = fmtScore(sumScore());
                 var txt = 'HASIL SIMULASI TO UTBK 2027 (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
                 var done = function (okCopy) { showToast(okCopy ? 'Ringkasan berhasil disalin!' : 'Gagal menyalin. Coba lagi.'); };
                 try {

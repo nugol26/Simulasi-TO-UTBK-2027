@@ -1,6 +1,55 @@
 (function (global) {
   'use strict';
 
+  var TOAnswer = (function () {
+    var LETTER = ['A', 'B', 'C', 'D', 'E'];
+    function isAnswered(q, a) {
+      if (a === null || a === undefined) return false;
+      if (q && q.type === 'bs') return Array.isArray(a) && a.some(function (v) { return typeof v === 'boolean'; });
+      if (q && q.type === 'isian') return String(a).trim() !== '';
+      return true;
+    }
+    function normIsian(s) {
+      var t = String(s === null || s === undefined ? '' : s).trim().toLowerCase().replace(/rp/g, '').replace(/\s+/g, '');
+      if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');
+      t = t.replace(',', '.');
+      var n = Number(t);
+      return t !== '' && isFinite(n) ? String(n) : t;
+    }
+    function isCorrect(q, a) {
+      if (!q || !isAnswered(q, a)) return false;
+      if (q.type === 'bs') {
+        return Array.isArray(a) && (q.statements || []).every(function (st, i) { return a[i] === st.answer; });
+      }
+      if (q.type === 'isian') return normIsian(a) === normIsian(q.answer);
+      return a === q.answer;
+    }
+    // Teks ringkas untuk ringkasan AI/salin. isKey=true → kunci jawaban
+    function describe(q, a, isKey) {
+      if (q.type === 'bs') {
+        return (q.statements || []).map(function (st, i) {
+          var v = isKey ? st.answer : (Array.isArray(a) ? a[i] : undefined);
+          return '(' + (i + 1) + ') ' + (v === true ? 'Benar' : v === false ? 'Salah' : '-');
+        }).join('; ');
+      }
+      if (q.type === 'isian') return (a === null || a === undefined || String(a).trim() === '') ? 'tidak dijawab' : String(a);
+      if (a === null || a === undefined) return 'tidak dijawab';
+      return LETTER[a] + '. ' + q.options[a];
+    }
+    // Skor soal 0–1. Benar/Salah: proporsi pernyataan yang cocok dengan kunci (nilai parsial).
+    function score(q, a) {
+      if (q && q.type === 'bs') {
+        var st = q.statements || [];
+        if (!st.length || !Array.isArray(a)) return 0;
+        var ok = st.filter(function (x, i) { return a[i] === x.answer; }).length;
+        return ok / st.length;
+      }
+      return isCorrect(q, a) ? 1 : 0;
+    }
+    return { isAnswered: isAnswered, isCorrect: isCorrect, score: score, describe: describe, normIsian: normIsian };
+  })();
+  global.TOAnswer = TOAnswer;
+
   function getTimeSignal(spentSec, idealSec) {
     var spent = Number(spentSec) || 0;
     var ideal = Number(idealSec) || 72;
@@ -57,7 +106,7 @@
       var item = map[key];
       item.total += 1;
       item.totalTime += Number(timeSpent && timeSpent[idx]) || 0;
-      if (answers && answers[idx] === q.answer) {
+      if (answers && TOAnswer.isCorrect(q, answers[idx])) {
         item.correct += 1;
       } else if (errorTags && errorTags[idx]) {
         item.tags.push(errorTags[idx]);
@@ -167,8 +216,8 @@
     (questions || []).forEach(function (q, idx) {
       var ideal = (idealMap && idealMap[q.subtes]) || 72;
       if ((Number(timeSpent && timeSpent[idx]) || 0) > ideal) slowCount += 1;
-      if (answers && (answers[idx] === null || answers[idx] === undefined)) unansweredCount += 1;
-      if (answers && answers[idx] !== q.answer) {
+      if (answers && !TOAnswer.isAnswered(q, answers[idx])) unansweredCount += 1;
+      if (answers && !TOAnswer.isCorrect(q, answers[idx])) {
         var tag = (errorTags && errorTags[idx]) || 'Perlu Audit';
         counts[tag] = (counts[tag] || 0) + 1;
       }
