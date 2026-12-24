@@ -23,7 +23,7 @@
     function renderTex(tex) {
         if (global.katex && typeof global.katex.renderToString === 'function') {
             try {
-                return global.katex.renderToString(tex, { throwOnError: false, strict: 'ignore' });
+                return global.katex.renderToString('\\displaystyle ' + tex, { throwOnError: false, strict: 'ignore' });
             } catch (e) { /* jatuh ke teks mentah */ }
         }
         return '<code>' + escapeHtml(tex) + '</code>';
