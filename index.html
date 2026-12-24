@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1F3D2B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Simulasi TO UTBK 2027">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
+    <title>Simulasi TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['Inter', 'sans-serif'] },
+                    colors: {
+                        nugol: {
+                            DEFAULT: '#1F3D2B',
+                            hover: '#162C1F',
+                            darkbg: '#16291E',
+                            darkborder: '#2F523C',
+                            bone: '#F4ECE1',
+                            card: '#FAF6F0',
+                            border: '#E2D5C3',
+                            sand: '#C8A27A',
+                            'sand-hover': '#B88F63'
+                        }
+                    }
+                }
+            }
+        };
+
+        (function () {
+            var THEME_STORAGE = 'nugol_to_utbk_theme';
+            window.applyTheme = function (theme) {
+                var isDark = theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                var btn = document.getElementById('btn-theme-toggle');
+                var thumb = document.getElementById('theme-slide-thumb');
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (btn) btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+                if (thumb) {
+                    thumb.classList.toggle('translate-x-0', !isDark);
+                    thumb.classList.toggle('translate-x-[30px]', isDark);
+                }
+                if (meta) meta.setAttribute('content', isDark ? '#16291E' : '#1F3D2B');
+            };
+            window.toggleTheme = function () {
+                var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+                window.applyTheme(next);
+                try { localStorage.setItem(THEME_STORAGE, next); } catch (e) {}
+            };
+            try {
+                var saved = localStorage.getItem(THEME_STORAGE) || 'light';
+                if (saved === 'dark') document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        @font-face { font-family: 'Inter'; src: url('./fonts/Inter-Regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Inter'; src: url('./fonts/Inter-Medium.woff') format('woff'); font-weight: 500; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Inter'; src: url('./fonts/Inter-SemiBold.woff') format('woff'); font-weight: 600; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Inter'; src: url('./fonts/Inter-Bold.woff') format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Inter'; src: url('./fonts/Inter-ExtraBold.woff') format('woff'); font-weight: 800; font-style: normal; font-display: swap; }
+        .font-mono { font-variant-numeric: tabular-nums; }
+        sup, sub { font-size: 85%; line-height: 0; position: relative; vertical-align: baseline; }
+        sup { top: -0.5em; }
+        sub { bottom: -0.25em; }
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            min-height: 100dvh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-right: env(safe-area-inset-right);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+        }
+        button, a, select, input { touch-action: manipulation; }
+        @media (max-width: 640px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+        #quiz-q-text svg, #quiz-passage-body svg, #res-review-list svg {
+            height: auto !important;
+        }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .spin-slow { animation: spin 1.6s linear infinite; }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .hero-title {
+            font-size: clamp(1.55rem, 4.2vw, 2.5rem);
+            line-height: 1.15;
+        }
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast, #submit-modal { display: none !important; }
+            #result-screen { display: block !important; }
+            #res-category-cards, #res-advice-card { break-inside: avoid; }
+            main { max-width: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
+
+    <!-- Slide Icon Toggle Tema -->
+    <div id="theme-toggle-bar" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40">
+        <button
+            id="btn-theme-toggle"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Ganti tema"
+            onclick="window.toggleTheme()"
+            class="relative inline-flex items-center h-9 w-[68px] p-1 rounded-full bg-[#E2D5C3] dark:bg-[#2F523C] border border-[#C8A27A]/60 shadow-sm transition-colors duration-300 ease-in-out cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
+        >
+            <span class="relative z-10 w-7 h-7 flex items-center justify-center text-[#1F3D2B] dark:text-[#F4ECE1]/45 transition-colors duration-300" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+                </svg>
+            </span>
+            <span class="relative z-10 w-7 h-7 flex items-center justify-center text-[#1F3D2B]/45 dark:text-[#16291E] transition-colors duration-300" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                </svg>
+            </span>
+            <span
+                id="theme-slide-thumb"
+                class="pointer-events-none absolute top-1 left-1 w-7 h-7 rounded-full bg-[#FAF6F0] dark:bg-[#C8A27A] shadow-md transform transition-transform duration-300 ease-out translate-x-0 dark:translate-x-[30px]"
+            ></span>
+        </button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border border-[#C8A27A]/40 dark:border-[#1F3D2B]/20 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg whitespace-nowrap">
+        Ringkasan berhasil disalin!
+    </div>
+
+    <!-- Modal Konfirmasi Submit Subtes (pengganti window.confirm) -->
+    <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+        <div class="w-full max-w-md rounded-3xl bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] p-6 shadow-2xl space-y-4 fade-in">
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">Konfirmasi Pengumpulan</div>
+                <h3 id="submit-modal-title" class="text-lg font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Submit Subtes</h3>
+                <p id="submit-modal-desc" class="text-xs sm:text-sm text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 leading-relaxed whitespace-pre-line"></p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button id="submit-modal-cancel" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] cursor-pointer">
+                    Batal
+                </button>
+                <button id="submit-modal-confirm" type="button" class="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
+                    Ya, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:py-10 flex-1 flex flex-col">
+
+        <!-- ==================== 1. BERANDA ==================== -->
+        <section id="start-screen" class="fade-in my-auto space-y-4">
+            <div id="resume-banner" class="hidden max-w-4xl mx-auto bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm">
+                    <strong id="resume-title" class="font-extrabold">Sesi simulasi belum selesai ditemukan.</strong>
+                    <span id="resume-meta" class="block opacity-80"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.resumeSavedSession()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
+                        Lanjutkan Sesi
+                    </button>
+                    <button type="button" onclick="window.discardSavedSession()" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#1F3D2B]/30 dark:border-[#F4ECE1]/30 cursor-pointer">
+                        Buang
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-10 shadow-sm max-w-4xl mx-auto transition-colors">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+                    <div class="md:col-span-7 text-center md:text-left space-y-4">
+                        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/70 shadow-sm">
+                            <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Nugol - Nugas Online">
+                                <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
+                                <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
+                                <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
+                            </svg>
+                            <div class="text-left leading-tight">
+                                <span class="block text-sm sm:text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">Nugol - Nugas Online</span>
+                                <span class="block text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Platform Latihan UTBK</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <h1 class="hero-title font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">
+                                Simulasi TO UTBK 2027
+                            </h1>
+                            <p class="text-sm sm:text-base font-medium text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 max-w-xl mx-auto md:mx-0">
+                                Analisis Weakness &amp; Strongest &bull; Subtes berurutan <strong>PU</strong>, <strong>PK</strong>, dan <strong>PM</strong> — setiap subtes dikunci setelah disubmit.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+                            <span id="badge-pu" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
+                                PU &bull; 10 Soal (8:00)
+                            </span>
+                            <span id="badge-pk" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C8A27A]/20 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/60">
+                                PK &bull; 20 Soal (30:00)
+                            </span>
+                            <span id="badge-pm" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
+                                PM &bull; 25 Soal (42:30)
+                            </span>
+                        </div>
+                        <p id="data-health-note" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300"></p>
+                    </div>
+
+                    <div class="md:col-span-5 bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="space-y-2.5 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
+                                <span class="font-semibold opacity-75">Total Waktu</span>
+                                <span class="font-extrabold">80 Menit 30 Detik</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
+                                <span class="font-semibold opacity-75">Subtes</span>
+                                <span class="font-extrabold">PU &rarr; PK &rarr; PM</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold opacity-75">Evaluasi</span>
+                                <span class="font-extrabold text-[#B88F63] dark:text-[#C8A27A]">Sistem &amp; AI</span>
+                            </div>
+                        </div>
+
+                        <button
+                            id="btn-start"
+                            type="button"
+                            onclick="window.startSimulation()"
+                            class="w-full min-h-[48px] py-3.5 px-6 rounded-2xl text-base font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] active:scale-[0.99] shadow-lg transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
+                        >
+                            Mulai Simulasi
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. LAYAR SIMULASI ==================== -->
+        <section id="quiz-screen" class="hidden fade-in space-y-4 lg:space-y-0">
+            <header class="lg:hidden sticky top-2 z-20 bg-[#FAF6F0]/95 dark:bg-[#1F3D2B]/95 backdrop-blur border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 shadow-sm space-y-2.5 transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nugol">
+                            <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
+                            <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
+                            <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
+                        </svg>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="quiz-subtes-badge" class="text-[10px] font-bold bg-[#C8A27A]/25 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/40 px-1.5 py-0.5 rounded-md">PU</span>
+                                <span id="quiz-topic-label" class="text-xs font-semibold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 truncate">Topik</span>
+                            </div>
+                            <div id="quiz-progress-text" class="text-[11px] font-bold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5">0/10 Terjawab</div>
+                        </div>
+                    </div>
+
+                    <div id="quiz-timer-box" class="shrink-0 flex items-center gap-1.5 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-3 py-1.5 rounded-xl transition-colors">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="quiz-timer-text" class="font-mono text-sm font-extrabold tracking-wide">08:00</span>
+                    </div>
+                </div>
+                <div class="w-full h-1.5 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-[#C8A27A] rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </header>
+
+            <div class="lg:grid lg:grid-cols-12 lg:gap-6 items-start space-y-4 lg:space-y-0">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 sm:p-7 shadow-sm space-y-4 sm:space-y-5 transition-colors">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="quiz-q-number" class="text-xs font-extrabold text-[#F4ECE1] dark:text-[#16291E] bg-[#1F3D2B] dark:bg-[#C8A27A] px-2.5 py-1 rounded-lg">No. 1</span>
+                                <span id="quiz-ideal-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 border border-[#E2D5C3] dark:border-[#2F523C]">Ideal: 48 dtk</span>
+                                <span id="quiz-subtes-badge-desk" class="hidden lg:inline-flex text-[11px] font-bold bg-[#C8A27A]/25 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/40 px-2 py-0.5 rounded-md">PU</span>
+                                <span id="quiz-topic-label-desk" class="hidden lg:inline text-xs font-semibold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">Topik</span>
+                            </div>
+                            <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
+                        </div>
+
+                        <!-- Teks Inti Persisten untuk Blok 5 Soal (terutama PM) -->
+                        <div id="quiz-passage-box" class="hidden rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/60 p-3.5 sm:p-4 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="quiz-passage-title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">Teks Inti</span>
+                                <button id="btn-toggle-passage" type="button" class="text-[11px] font-bold underline opacity-80 cursor-pointer">Sembunyikan</button>
+                            </div>
+                            <div id="quiz-passage-body" class="text-xs sm:text-sm leading-relaxed text-[#1F3D2B] dark:text-[#F4ECE1] max-h-44 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <div id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></div>
+
+                        <div id="quiz-options" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Hanya Sebelumnya, Selanjutnya, dan Submit Subtes -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
+                        <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+                            &larr; Sebelumnya
+                        </button>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <button id="btn-next" type="button" onclick="window.nextQuestion()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
+                                Selanjutnya &rarr;
+                            </button>
+                            <button id="btn-finish" type="button" onclick="window.confirmSubmitSubtes()" class="hidden w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-[#F4ECE1] shadow-sm transition-all cursor-pointer">
+                                Submit Subtes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+                    <div class="hidden lg:block bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 shadow-sm space-y-4 transition-colors">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nugol">
+                                <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
+                                <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
+                                <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
+                            </svg>
+                            <div>
+                                <div class="text-sm font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] leading-tight">Simulasi TO UTBK</div>
+                                <div id="quiz-progress-text-desk" class="text-xs font-semibold text-[#B88F63] dark:text-[#C8A27A]">0/10 Terjawab</div>
+                            </div>
+                        </div>
+
+                        <div id="quiz-timer-box-desk" class="flex items-center justify-center gap-2 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-4 py-3 rounded-xl transition-colors">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="quiz-timer-text-desk" class="font-mono text-2xl font-extrabold tracking-wide">08:00</span>
+                        </div>
+
+                        <div class="w-full h-2.5 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar-desk" class="h-full bg-[#C8A27A] rounded-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+
+                        <button id="btn-submit-side" type="button" onclick="window.confirmSubmitSubtes()" class="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-[#F4ECE1] cursor-pointer">
+                            Submit Subtes
+                        </button>
+                    </div>
+
+                    <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3.5 sm:p-5 shadow-sm transition-colors">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Navigasi Nomor</span>
+                            <div class="flex items-center gap-2.5 text-[10px] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1F3D2B] dark:bg-emerald-500"></span>Terjawab</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#E2D5C3] dark:bg-[#2F523C]"></span>Belum</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#C8A27A]"></span>Aktif</span>
+                            </div>
+                        </div>
+                        <div id="quiz-nav-grid" class="grid grid-cols-5 gap-2"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ==================== 3. LAYAR LOADING ANALISIS ==================== -->
+        <section id="loading-screen" class="hidden fade-in my-auto">
+            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-10 shadow-sm max-w-xl mx-auto space-y-6 transition-colors">
+                <div class="flex flex-col items-center text-center space-y-3">
+                    <div id="loading-spinner-wrap" class="w-14 h-14 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/60 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-[#1F3D2B] dark:text-[#C8A27A] spin-slow" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V1C5.925 1 1 5.925 1 12h3z"></path>
+                        </svg>
+                    </div>
+                    <h2 id="loading-title" class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Mengecek Hasil Simulasi...</h2>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span id="loading-phase-label" class="text-[#1F3D2B] dark:text-[#C8A27A]">Tahap 1 • Pemeriksaan hasil</span>
+                        <span id="loading-countdown" class="font-mono text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-0.5 rounded-full shrink-0">5s</span>
+                    </div>
+                    <div class="w-full h-3 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
+                        <div id="loading-progress-bar" class="h-full bg-[#C8A27A] rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="loading-steps" class="space-y-2.5"></div>
+
+                <div id="loading-error-box" class="hidden border border-rose-300 bg-rose-50 dark:bg-rose-950/50 dark:border-rose-800 rounded-2xl p-4 space-y-3">
+                    <div class="text-xs sm:text-sm font-extrabold text-rose-900 dark:text-rose-200">Proses AI terhenti</div>
+                    <p id="loading-error-text" class="text-xs text-rose-800 dark:text-rose-300 leading-relaxed"></p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="window.retryAIAdvice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
+                            Coba Lagi
+                        </button>
+                        <button type="button" onclick="window.requestAdvice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] cursor-pointer">
+                            Pakai Saran Sistem
+                        </button>
+                        <button type="button" onclick="window.cancelAILoading()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#16291E] border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 hover:bg-rose-100 cursor-pointer">
+                            Kembali ke Hasil
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loading-cancel-wrap" class="hidden text-center">
+                    <button type="button" onclick="window.cancelAILoading()" class="text-xs font-bold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 hover:text-[#1F3D2B] dark:hover:text-[#F4ECE1] underline cursor-pointer">
+                        Batalkan &amp; kembali ke hasil
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. HALAMAN RESULT DINAMIS ==================== -->
+        <section id="result-screen" class="hidden fade-in space-y-5">
+            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-4 sm:p-7 shadow-sm space-y-4 sm:space-y-5 transition-colors">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span id="res-mode-badge" class="text-[11px] font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] px-2.5 py-0.5 rounded-full">Mode Analisis</span>
+                            <span id="res-timeout-badge" class="hidden text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">Waktu Habis</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Analisis Weakness &amp; Strongest</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.printResults()" class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">
+                            Cetak Hasil
+                        </button>
+                        <button type="button" onclick="window.copySummary()" class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] shadow-sm transition-all cursor-pointer">
+                            Salin Ringkasan
+                        </button>
+                        <button type="button" onclick="window.restartSimulation()" class="col-span-2 sm:col-span-1 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
+                            Ulangi Simulasi
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Skor</span>
+                        <div id="res-score" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5 whitespace-nowrap">0/0</div>
+                    </div>
+                    <div class="bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A]/50 rounded-2xl p-3 sm:p-4">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/80 dark:text-[#C8A27A]">Akurasi</span>
+                        <div id="res-accuracy" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-0.5 whitespace-nowrap">0%</div>
+                    </div>
+                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Waktu</span>
+                        <div id="res-time-used" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] font-mono mt-0.5 whitespace-nowrap">00:00</div>
+                    </div>
+                </div>
+
+                <div id="res-tag-summary" class="space-y-2"></div>
+            </div>
+
+            <div id="res-category-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div id="res-advice-card" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-4 sm:p-7 shadow-sm space-y-5 transition-colors"></div>
+
+            <div id="res-review-section" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl shadow-sm overflow-hidden transition-colors">
+                <div class="px-4 sm:px-6 py-4 border-b border-[#E2D5C3] dark:border-[#2F523C] space-y-3">
+                    <h3 class="text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Pembahasan &amp; Review Pasca-Mikrocek</h3>
+                    <div id="res-microcheck-bar" class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-3.5 space-y-2.5"></div>
+                </div>
+                <div id="res-review-list" class="divide-y divide-[#E2D5C3] dark:divide-[#2F523C]"></div>
+            </div>
+            <div id="res-result-actions" class="hidden"></div>
+        </section>
+
+    </main>
+
+    <!-- MODUL TERPISAH -->
+    <script src="./math-render.js?v=12"></script>
+    <script src="./diagnostik.js?v=12"></script>
+    <script src="./data/pu.js?v=12"></script>
+    <script src="./data/pk.js?v=12"></script>
+    <script src="./data/pm.js?v=12"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+            var ERROR_TAGS = ['Tidak Tahu Konsep', 'Salah Hitung', 'Kurang Teliti', 'Kehabisan Waktu'];
+            var AI_TIMEOUT_MS = 60000;
+            var AI_KEY_STORAGE = 'mini_to_ai_api_key';
+            var AI_PROVIDER_STORAGE = 'mini_to_ai_provider';
+            var SESSION_STORAGE = 'nugol_to_2027_session_v2';
+
+            var RAW_PHASES = [
+                window.TO_DATA_PU || { code: 'PU', name: 'Penalaran Umum', durationSec: 480, idealPerQuestionSec: 48, questions: [] },
+                window.TO_DATA_PK || { code: 'PK', name: 'Pengetahuan Kuantitatif', durationSec: 1800, idealPerQuestionSec: 90, questions: [] },
+                window.TO_DATA_PM || { code: 'PM', name: 'Penalaran Matematika', durationSec: 2550, idealPerQuestionSec: 127, questions: [] }
+            ];
+
+            var PHASES = RAW_PHASES.map(function (ph) {
+                return {
+                    code: ph.code,
+                    name: ph.name,
+                    durationSec: ph.durationSec || 600,
+                    idealPerQuestionSec: ph.idealPerQuestionSec || 72,
+                    questions: Array.isArray(ph.questions) ? ph.questions.slice() : []
+                };
+            });
+
+            var ALL_QUESTIONS = [];
+            var IDEAL_MAP = {};
+            var PHASE_OFFSETS = [];
+            PHASES.forEach(function (ph) {
+                IDEAL_MAP[ph.code] = ph.idealPerQuestionSec || 72;
+                PHASE_OFFSETS.push(ALL_QUESTIONS.length);
+                ph.questions.forEach(function (q) { ALL_QUESTIONS.push(q); });
+            });
+
+            var state = {
+                view: 'start',
+                phaseIdx: 0,
+                qIdxInPhase: 0,
+                submittedPhases: [false, false, false],
+                answers: new Array(ALL_QUESTIONS.length).fill(null),
+                errorTags: new Array(ALL_QUESTIONS.length).fill(null),
+                timeSpent: new Array(ALL_QUESTIONS.length).fill(0),
+                remainingSec: PHASES[0].durationSec || 480,
+                timerId: null,
+                loadingTimerId: null,
+                aiAbortController: null,
+                aiCancelled: false,
+                adviceReady: false,
+                adviceLoading: false,
+                reviewOnly: false,
+                timedOut: false,
+                reviewFilter: 'all',
+                aiAdviceText: '',
+                aiProviderUsed: '',
+                aiGenerating: false,
+                adviceSource: 'system',
+                pendingSubmitCallback: null,
+                deadline: 0,
+                lastTickAt: 0,
+                spentAcc: 0
+            };
+
+            function globalIdx(pIdx, qIdx) { return PHASE_OFFSETS[pIdx] + qIdx; }
+            function formatMMSS(sec) {
+                var s = Math.max(0, Math.floor(sec));
+                var m = Math.floor(s / 60), r = s % 60;
+                return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+            }
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                setTimeout(function () { el.classList.add('hidden'); }, 2200);
+            }
+            function showScreen(id, skipScroll) {
+                ['start-screen', 'quiz-screen', 'loading-screen', 'result-screen'].forEach(function (k) {
+                    var el = document.getElementById(k);
+                    if (el) el.classList.toggle('hidden', k !== id);
+                });
+                state.view = id === 'quiz-screen' ? 'quiz' : (id === 'result-screen' ? 'result' : (id === 'loading-screen' ? 'loading' : 'start'));
+                if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            function clearAllTimers() {
+                if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+                if (state.loadingTimerId) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; }
+            }
+            function fmtMath(s) { return window.formatMathHtml ? window.formatMathHtml(s, true) : String(s || ''); }
+            function fmtMd(s) { return window.formatMarkdownLite ? window.formatMarkdownLite(s) : String(s || ''); }
+            function esc(s) { return window.escapeHtml ? window.escapeHtml(s) : String(s || ''); }
+
+            function getDiagnostikSafe() {
+                var d = window.NugolDiagnostik || {};
+                return {
+                    getTimeSignal: typeof d.getTimeSignal === 'function' ? d.getTimeSignal : function () {
+                        return { label: 'Normal', hint: 'Normal', cls: 'border-[#E2D5C3]' };
+                    },
+                    buildTopicGroups: typeof d.buildTopicGroups === 'function' ? d.buildTopicGroups : function () {
+                        return { Strongest: [], Potential: [], Careless: [], Weakness: [], Audit: [] };
+                    },
+                    buildDynamicPlan: typeof d.buildDynamicPlan === 'function' ? d.buildDynamicPlan : function () {
+                        return { modeName: 'Diagnostik', badgeCls: 'bg-[#1F3D2B] text-[#F4ECE1]', headline: 'Ringkasan Mikrocek', segments: [] };
+                    },
+                    buildImprovementSummary: typeof d.buildImprovementSummary === 'function' ? d.buildImprovementSummary : function () {
+                        return [];
+                    }
+                };
+            }
+
+            function saveSession() {
+                if (state.view !== 'quiz') return;
+                try {
+                    localStorage.setItem(SESSION_STORAGE, JSON.stringify({
+                        phaseIdx: state.phaseIdx,
+                        qIdxInPhase: state.qIdxInPhase,
+                        submittedPhases: state.submittedPhases,
+                        answers: state.answers,
+                        errorTags: state.errorTags,
+                        timeSpent: state.timeSpent,
+                        remainingSec: state.remainingSec,
+                        updatedAt: Date.now()
+                    }));
+                } catch (e) {}
+            }
+            function loadSession() {
+                try {
+                    var raw = localStorage.getItem(SESSION_STORAGE);
+                    if (!raw) return null;
+                    var d = JSON.parse(raw);
+                    if (!d || !Array.isArray(d.answers) || d.answers.length !== ALL_QUESTIONS.length) return null;
+                    return d;
+                } catch (e) { return null; }
+            }
+            function clearSession() {
+                try { localStorage.removeItem(SESSION_STORAGE); } catch (e) {}
+            }
+
+            window.addEventListener('beforeunload', function () {
+                if (state.view === 'quiz') saveSession();
+            });
+
+            function syncBadgeCounts() {
+                var empty = [];
+                PHASES.forEach(function (ph) {
+                    var el = document.getElementById('badge-' + ph.code.toLowerCase());
+                    if (el) {
+                        var mins = Math.floor((ph.durationSec || 0) / 60);
+                        var secs = (ph.durationSec || 0) % 60;
+                        var dur = mins + ':' + (secs < 10 ? '0' : '') + secs;
+                        el.textContent = ph.code + ' \u2022 ' + ph.questions.length + ' Soal (' + dur + ')';
+                    }
+                    if (!ph.questions.length) empty.push(ph.code);
+                });
+                var note = document.getElementById('data-health-note');
+                if (note && empty.length) {
+                    note.classList.remove('hidden');
+                    note.textContent = 'Peringatan: berkas soal belum termuat lengkap untuk ' + empty.join(', ') + '.';
+                }
+            }
+
+            function updateTimerUI() {
+                var formatted = formatMMSS(state.remainingSec);
+                var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                var tText = document.getElementById('quiz-timer-text');
+                var tDesk = document.getElementById('quiz-timer-text-desk');
+                var qEl = document.getElementById('quiz-q-elapsed');
+                if (tText) tText.textContent = formatted;
+                if (tDesk) tDesk.textContent = formatted;
+                if (qEl) qEl.textContent = (state.timeSpent[gIdx] || 0) + ' dtk';
+
+                var boxM = document.getElementById('quiz-timer-box');
+                var boxD = document.getElementById('quiz-timer-box-desk');
+                var isDanger = state.remainingSec <= 60;
+                var isWarn = state.remainingSec <= 180;
+                var clsM = isDanger ? 'shrink-0 flex items-center gap-1.5 bg-rose-600 text-white px-3 py-1.5 rounded-xl animate-pulse'
+                    : isWarn ? 'shrink-0 flex items-center gap-1.5 bg-[#C8A27A] text-[#16291E] px-3 py-1.5 rounded-xl'
+                    : 'shrink-0 flex items-center gap-1.5 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-3 py-1.5 rounded-xl';
+                var clsD = isDanger ? 'flex items-center justify-center gap-2 bg-rose-600 text-white px-4 py-3 rounded-xl animate-pulse'
+                    : isWarn ? 'flex items-center justify-center gap-2 bg-[#C8A27A] text-[#16291E] px-4 py-3 rounded-xl'
+                    : 'flex items-center justify-center gap-2 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-4 py-3 rounded-xl';
+                if (boxM) boxM.className = clsM;
+                if (boxD) boxD.className = clsD;
+            }
+
+            // Waktu dihitung dari jam (Date.now), bukan dari jumlah tick,
+            // sehingga tetap akurat saat tab di latar belakang atau perangkat sleep.
+            function tickTimer() {
+                if (state.view !== 'quiz' || !state.deadline) return;
+                var now = Date.now();
+                var elapsed = (now - state.lastTickAt) / 1000;
+                state.lastTickAt = now;
+                state.spentAcc += elapsed;
+                var whole = Math.floor(state.spentAcc);
+                if (whole > 0) {
+                    var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                    state.timeSpent[gIdx] = (state.timeSpent[gIdx] || 0) + whole;
+                    state.spentAcc -= whole;
+                }
+                state.remainingSec = Math.max(0, Math.ceil((state.deadline - now) / 1000));
+                updateTimerUI();
+                if (state.remainingSec % 5 === 0) saveSession();
+                if (state.remainingSec <= 0) {
+                    state.remainingSec = 0;
+                    clearAllTimers();
+                    executeSubmitSubtes(true);
+                }
+            }
+
+            function startTimer() {
+                clearAllTimers();
+                state.deadline = Date.now() + (state.remainingSec * 1000);
+                state.lastTickAt = Date.now();
+                state.spentAcc = 0;
+                updateTimerUI();
+                state.timerId = setInterval(tickTimer, 1000);
+            }
+
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') tickTimer();
+            });
+
+            function getPassageForQuestion(ph, q, qIdxInPhase) {
+                if (q && q.passage) {
+                    return { title: q.passageTitle || 'Teks Inti', body: q.passage };
+                }
+                if (ph && ph.code === 'PM') {
+                    var blockNum = Math.floor(qIdxInPhase / 5) + 1;
+                    var startNo = (blockNum - 1) * 5 + 1;
+                    var endNo = Math.min(ph.questions.length, blockNum * 5);
+                    var rawText = String((q && q.text) || '');
+                    var match = rawText.match(/^(Teks\s+\d+\s*[—-][^\n.]+)/i);
+                    return {
+                        title: 'Teks Inti Blok ' + blockNum + ' (Soal ' + startNo + '–' + endNo + ')',
+                        body: match ? match[1] : 'Gunakan informasi pada blok Teks ' + blockNum + ' untuk menjawab soal ini.'
+                    };
+                }
+                return null;
+            }
+
+            function renderPassageBox(ph, q, qIdxInPhase) {
+                var box = document.getElementById('quiz-passage-box');
+                var titleEl = document.getElementById('quiz-passage-title');
+                var bodyEl = document.getElementById('quiz-passage-body');
+                var toggleBtn = document.getElementById('btn-toggle-passage');
+                if (!box || !bodyEl) return;
+
+                var info = getPassageForQuestion(ph, q, qIdxInPhase);
+                if (!info) {
+                    box.classList.add('hidden');
+                    return;
+                }
+                box.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = info.title;
+                bodyEl.innerHTML = fmtMath(info.body);
+
+                if (toggleBtn && !toggleBtn.dataset.bound) {
+                    toggleBtn.dataset.bound = '1';
+                    toggleBtn.addEventListener('click', function () {
+                        var hidden = bodyEl.classList.toggle('hidden');
+                        toggleBtn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan';
+                    });
+                }
+            }
+
+            function renderQuiz() {
+                var ph = PHASES[state.phaseIdx];
+                var qList = ph.questions || [];
+                if (!qList.length) { showToast('Bank soal ' + ph.code + ' masih kosong.'); return; }
+                var q = qList[state.qIdxInPhase];
+                var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                var answeredInPhase = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
+                var pct = Math.round((answeredInPhase / qList.length) * 100);
+                var isLastQuestion = state.qIdxInPhase === qList.length - 1;
+
+                document.getElementById('quiz-subtes-badge').textContent = ph.code;
+                document.getElementById('quiz-topic-label').textContent = q.topic || '';
+                document.getElementById('quiz-progress-text').textContent = answeredInPhase + '/' + qList.length + ' Terjawab';
+                document.getElementById('quiz-progress-bar').style.width = pct + '%';
+
+                document.getElementById('quiz-subtes-badge-desk').textContent = ph.code + ' · ' + ph.name;
+                document.getElementById('quiz-topic-label-desk').textContent = q.topic || '';
+                document.getElementById('quiz-progress-text-desk').textContent = answeredInPhase + '/' + qList.length + ' Terjawab';
+                document.getElementById('quiz-progress-bar-desk').style.width = pct + '%';
+
+                renderPassageBox(ph, q, state.qIdxInPhase);
+
+                document.getElementById('quiz-q-number').textContent = 'No. ' + (state.qIdxInPhase + 1);
+                document.getElementById('quiz-ideal-badge').textContent = 'Ideal: ' + (ph.idealPerQuestionSec || 72) + ' dtk';
+                document.getElementById('quiz-q-text').innerHTML = fmtMath(q.text);
+                document.getElementById('quiz-q-elapsed').textContent = (state.timeSpent[gIdx] || 0) + ' dtk';
+
+                document.getElementById('quiz-nav-grid').innerHTML = qList.map(function (_, i) {
+                    var active = i === state.qIdxInPhase;
+                    var done = state.answers[globalIdx(state.phaseIdx, i)] !== null;
+                    var cls = active ? 'bg-[#C8A27A] text-[#16291E] border-[#B88F63] shadow-sm ring-2 ring-[#C8A27A]/50'
+                        : done ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1] border-[#1F3D2B] dark:border-emerald-500'
+                        : 'bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]';
+                    return '<button type="button" data-action="jump" data-idx="' + i + '" class="h-10 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' + cls + '">' + (i + 1) + '</button>';
+                }).join('');
+
+                document.getElementById('quiz-options').innerHTML = (q.options || []).map(function (opt, idx) {
+                    var selected = state.answers[gIdx] === idx;
+                    var boxCls = selected
+                        ? 'border-[#1F3D2B] dark:border-[#C8A27A] bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 ring-1 ring-[#1F3D2B] dark:ring-[#C8A27A]'
+                        : 'border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1]/60 dark:bg-[#16291E]/70 hover:border-[#C8A27A]';
+                    var badgeCls = selected
+                        ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E]'
+                        : 'bg-[#E2D5C3]/70 dark:bg-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1]';
+                    return '<button type="button" data-action="select-opt" data-idx="' + idx + '" class="w-full min-h-[48px] text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ' + boxCls + '">' +
+                        '<span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-extrabold ' + badgeCls + '">' + LETTERS[idx] + '</span>' +
+                        '<span class="text-[13px] sm:text-sm font-medium text-[#1F3D2B] dark:text-[#F4ECE1]">' + fmtMath(opt) + '</span>' +
+                    '</button>';
+                }).join('');
+
+                document.getElementById('btn-prev').disabled = state.qIdxInPhase === 0;
+                document.getElementById('btn-next').classList.toggle('hidden', isLastQuestion);
+                var btnFinish = document.getElementById('btn-finish');
+                btnFinish.classList.toggle('hidden', !isLastQuestion);
+                btnFinish.textContent = 'Submit ' + ph.code;
+                document.getElementById('btn-submit-side').textContent = 'Submit ' + ph.code;
+            }
+
+            document.getElementById('quiz-screen').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                var action = btn.getAttribute('data-action');
+                var idx = Number(btn.getAttribute('data-idx'));
+                if (action === 'jump') { state.qIdxInPhase = idx; saveSession(); renderQuiz(true); }
+                else if (action === 'select-opt') { state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = idx; saveSession(); renderQuiz(true); }
+            });
+
+            document.getElementById('result-screen').addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                var action = btn.getAttribute('data-action');
+                if (action === 'set-tag') window.setErrorTag(Number(btn.getAttribute('data-idx')), btn.getAttribute('data-tag'));
+                else if (action === 'set-filter') window.setFilter(btn.getAttribute('data-filter'));
+            });
+
+            function closeSubmitModal() {
+                var modal = document.getElementById('submit-modal');
+                if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+                state.pendingSubmitCallback = null;
+            }
+
+            document.getElementById('submit-modal-cancel').addEventListener('click', closeSubmitModal);
+            document.getElementById('submit-modal-confirm').addEventListener('click', function () {
+                var cb = state.pendingSubmitCallback;
+                closeSubmitModal();
+                if (typeof cb === 'function') cb();
+            });
+
+            function executeSubmitSubtes(fromTimeout) {
+                var ph = PHASES[state.phaseIdx];
+                closeSubmitModal();
+                state.submittedPhases[state.phaseIdx] = true;
+                clearAllTimers();
+
+                if (state.phaseIdx < PHASES.length - 1) {
+                    state.phaseIdx += 1;
+                    state.qIdxInPhase = 0;
+                    state.remainingSec = PHASES[state.phaseIdx].durationSec || 1800;
+                    saveSession();
+                    showToast((fromTimeout ? 'Waktu habis. ' : '') + 'Masuk ke ' + PHASES[state.phaseIdx].code);
+                    renderQuiz();
+                    startTimer();
+                } else {
+                    if (fromTimeout) state.timedOut = true;
+                    startLoadingAnalysis();
+                }
+            }
+
+            function submitCurrentSubtes(fromTimeout) {
+                var ph = PHASES[state.phaseIdx];
+                var qList = ph.questions || [];
+                var answered = qList.filter(function (_, i) { return state.answers[globalIdx(state.phaseIdx, i)] !== null; }).length;
+
+                if (fromTimeout) {
+                    executeSubmitSubtes(true);
+                    return;
+                }
+
+                var sisa = qList.length - answered;
+                var desc = 'Kamu sudah menjawab ' + answered + '/' + qList.length + ' soal pada subtes ' + ph.code + '.';
+                if (sisa > 0) desc += '\nMasih ada ' + sisa + ' soal belum dijawab.';
+                desc += '\nSetelah disubmit, subtes ' + ph.code + ' tidak dapat dibuka kembali.';
+
+                document.getElementById('submit-modal-title').textContent = 'Submit ' + ph.code + ' — ' + (ph.name || '');
+                document.getElementById('submit-modal-desc').textContent = desc;
+                var phaseAtOpen = state.phaseIdx;
+                state.pendingSubmitCallback = function () {
+                    if (state.phaseIdx !== phaseAtOpen || state.submittedPhases[phaseAtOpen]) return;
+                    executeSubmitSubtes(false);
+                };
+
+                var modal = document.getElementById('submit-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function renderLoadingStepsList(steps, activeIdx) {
+                document.getElementById('loading-steps').innerHTML = steps.map(function (label, idx) {
+                    var done = idx < activeIdx, active = idx === activeIdx;
+                    var rowCls = done ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
+                        : active ? 'bg-[#C8A27A]/20 border-[#C8A27A] text-[#1F3D2B] dark:text-[#F4ECE1]'
+                        : 'bg-[#F4ECE1]/60 dark:bg-[#16291E]/60 border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B]/45 dark:text-[#F4ECE1]/45';
+                    var icon = done ? '&#10003;' : active ? '&#9679;' : (idx + 1);
+                    return '<div class="border rounded-xl px-4 py-3 flex items-center gap-3 text-xs sm:text-sm font-semibold transition-all ' + rowCls + '">' +
+                        '<span class="w-6 h-6 rounded-full bg-white/80 dark:bg-[#1F3D2B] flex items-center justify-center text-xs font-extrabold shrink-0">' + icon + '</span>' +
+                        '<span>' + label + '</span>' +
+                    '</div>';
+                }).join('');
+            }
+
+            function resetLoadingVisual() {
+                document.getElementById('loading-spinner-wrap').classList.remove('opacity-40');
+                var bar = document.getElementById('loading-progress-bar');
+                bar.classList.remove('bg-rose-500');
+                bar.classList.add('bg-[#C8A27A]');
+                document.getElementById('loading-error-box').classList.add('hidden');
+                document.getElementById('loading-cancel-wrap').classList.add('hidden');
+            }
+
+            function runLoadingStage(seconds, title, phaseLabel, steps, onComplete) {
+                clearAllTimers();
+                resetLoadingVisual();
+                showScreen('loading-screen');
+                document.getElementById('loading-title').textContent = title;
+                document.getElementById('loading-phase-label').textContent = phaseLabel;
+                document.getElementById('loading-countdown').textContent = seconds + 's';
+                document.getElementById('loading-progress-bar').style.width = '0%';
+                renderLoadingStepsList(steps, 0);
+                var left = seconds;
+                state.loadingTimerId = setInterval(function () {
+                    left -= 1;
+                    var elapsed = seconds - left;
+                    document.getElementById('loading-countdown').textContent = Math.max(0, left) + 's';
+                    document.getElementById('loading-progress-bar').style.width = Math.min(100, (elapsed / seconds) * 100) + '%';
+                    renderLoadingStepsList(steps, Math.min(steps.length - 1, Math.floor((elapsed / seconds) * steps.length)));
+                    if (left <= 0) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; onComplete(); }
+                }, 1000);
+            }
+
+            function startLoadingAnalysis() {
+                clearSession();
+                state.adviceReady = false; state.adviceLoading = false; state.reviewOnly = false;
+                state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
+                runLoadingStage(5, 'Mengecek Hasil Simulasi...', 'Tahap 1 • Pemeriksaan hasil', [
+                    'Memeriksa jawaban PU, PK, dan PM',
+                    'Menghitung skor serta akurasi total',
+                    'Mengevaluasi waktu pengerjaan tiap subtes',
+                    'Menyiapkan halaman mikrocek'
+                ], function () { renderResult(); showScreen('result-screen'); });
+            }
+
+            function getMotivationBanner(correctTotal, total) {
+                var acc = total ? Math.round((correctTotal / total) * 100) : 0;
+                if (acc <= 30) return { cls: 'bg-[#F4ECE1] dark:bg-[#16291E] border-[#C8A27A]/60', title: 'Mulai dari sini sudah berani', body: 'Kesalahan adalah peta belajar. Fokus 1–2 topik dulu secara konsisten.' };
+                if (acc <= 50) return { cls: 'bg-[#C8A27A]/15 border-[#C8A27A]/60', title: 'Fondasi sudah mulai terbentuk', body: 'Perbaiki area yang paling sering muncul di TO berikutnya.' };
+                if (acc <= 70) return { cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', title: 'Sudah bagus — tinggal rapikan yang bolong', body: 'Sisir ketelitian dan tempo agar skor naik.' };
+                if (acc < 100) return { cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', title: 'Hampir sempurna', body: 'Fokus ke detail soal yang masih salah atau lambat.' };
+                return { cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', title: 'Sempurna di simulasi ini', body: 'Pertahankan konsistensi dan naikkan level soal.' };
+            }
+
+            function renderResult() {
+                var total = ALL_QUESTIONS.length;
+                var correctTotal = ALL_QUESTIONS.filter(function (q, idx) { return state.answers[idx] === q.answer; }).length;
+                var wrongIndices = [];
+                for (var wi = 0; wi < total; wi++) { if (state.answers[wi] !== ALL_QUESTIONS[wi].answer) wrongIndices.push(wi); }
+                var wrongCount = wrongIndices.length;
+                var validatedCount = wrongIndices.filter(function (idx) { return Boolean(state.errorTags[idx]); }).length;
+                var isFinal = wrongCount === 0 || validatedCount === wrongCount;
+                var accuracy = total ? Math.round((correctTotal / total) * 100) : 0;
+                var usedSec = state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0);
+
+                var diag = getDiagnostikSafe();
+                var groups = diag.buildTopicGroups(ALL_QUESTIONS, state.answers, state.errorTags, state.timeSpent, IDEAL_MAP);
+                var plan = diag.buildDynamicPlan(groups, correctTotal, total);
+
+                document.getElementById('res-timeout-badge').classList.toggle('hidden', !state.timedOut);
+                document.getElementById('res-score').textContent = correctTotal + '/' + total;
+                document.getElementById('res-accuracy').textContent = accuracy + '%';
+                document.getElementById('res-time-used').textContent = formatMMSS(usedSec);
+
+                var modeBadge = document.getElementById('res-mode-badge');
+                modeBadge.textContent = plan.modeName + ' • ' + (isFinal ? 'Final' : 'Sementara');
+                modeBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ' + plan.badgeCls;
+
+                var tagCounts = { 'Perlu Audit': 0, 'Tidak Tahu Konsep': 0, 'Salah Hitung': 0, 'Kurang Teliti': 0, 'Kehabisan Waktu': 0 };
+                wrongIndices.forEach(function (idx) { var t = state.errorTags[idx] || 'Perlu Audit'; tagCounts[t] = (tagCounts[t] || 0) + 1; });
+
+                document.getElementById('res-tag-summary').innerHTML = wrongCount === 0
+                    ? '<div class="bg-[#C8A27A]/20 border border-[#C8A27A]/60 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#1F3D2B] dark:text-[#C8A27A]">Semua ' + total + ' soal terjawab benar (0 Error Tag).</div>'
+                    : '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + Object.keys(tagCounts).map(function (t) {
+                        return '<div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl px-3 py-2 flex items-center justify-between gap-2"><span class="text-[11px] font-semibold opacity-75 truncate">' + t + '</span><span class="text-xs font-extrabold text-[#1F3D2B] dark:text-[#C8A27A]">' + tagCounts[t] + '</span></div>';
+                    }).join('') + '</div>';
+
+                var weakAudit = groups.Weakness.concat(groups.Audit);
+                var cards = [
+                    { title: 'Strongest', list: groups.Strongest, cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', titleCls: 'text-[#1F3D2B] dark:text-emerald-200', badgeCls: 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' },
+                    { title: 'Potential', list: groups.Potential, cls: 'bg-[#C8A27A]/15 border-[#C8A27A]/60', titleCls: 'text-[#1F3D2B] dark:text-[#C8A27A]', badgeCls: 'bg-[#C8A27A] text-[#16291E]' },
+                    { title: 'Careless', list: groups.Careless, cls: 'bg-[#B88F63]/15 border-[#B88F63]/60', titleCls: 'text-[#1F3D2B] dark:text-[#F4ECE1]', badgeCls: 'bg-[#B88F63] text-white' },
+                    { title: 'Weakness / Perlu Audit', list: weakAudit, cls: 'bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800', titleCls: 'text-rose-800 dark:text-rose-200', badgeCls: 'bg-rose-600 text-white' }
+                ];
+                document.getElementById('res-category-cards').innerHTML = cards.map(function (c) {
+                    var body = c.list.length === 0 ? '<p class="text-xs opacity-60 italic">Kosong</p>'
+                        : c.list.map(function (item) {
+                            return '<div class="bg-[#FAF6F0]/90 dark:bg-[#16291E]/80 border border-[#E2D5C3]/70 dark:border-[#2F523C] rounded-xl px-3 py-2 text-xs space-y-0.5"><div class="flex items-center justify-between gap-2"><span class="font-bold truncate">' + item.subtes + ' &bull; ' + item.topic + '</span><span class="font-semibold opacity-70 shrink-0">' + item.avgTime + ' dtk</span></div><div class="text-[10px] font-semibold opacity-70">' + item.statusNote + '</div></div>';
+                        }).join('');
+                    return '<div class="border rounded-2xl p-4 space-y-2.5 ' + c.cls + '"><div class="flex items-center justify-between"><h3 class="text-sm font-extrabold ' + c.titleCls + '">' + c.title + '</h3><span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ' + c.badgeCls + '">' + c.list.length + '</span></div><div class="space-y-1.5">' + body + '</div></div>';
+                }).join('');
+
+                if (state.adviceReady) {
+                    var improveSections = diag.buildImprovementSummary(ALL_QUESTIONS, state.answers, state.errorTags, state.timeSpent, IDEAL_MAP);
+                    var improveHtml = improveSections.map(function (sec) {
+                        return '<div class="border rounded-2xl p-4 space-y-2 ' + sec.panelCls + '"><span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ' + sec.badgeCls + '">' + sec.title + '</span><p class="text-xs sm:text-sm font-medium leading-relaxed">' + sec.advice + '</p></div>';
+                    }).join('');
+                    var aiBlock = (state.adviceSource === 'ai' && state.aiAdviceText)
+                        ? '<div class="border border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/35 rounded-2xl p-4 sm:p-5 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-200">Saran AI' + (state.aiProviderUsed ? ' · ' + state.aiProviderUsed : '') + '</h4><button type="button" onclick="window.generateAIAdvice()" class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200 underline cursor-pointer">Generate ulang</button></div><div class="space-y-2 text-sm leading-relaxed">' + fmtMd(state.aiAdviceText) + '</div></div>'
+                        : '';
+                    var segBars = plan.segments.map(function (s) { return '<div class="' + s.barCls + ' h-full" style="width:' + s.pct + '%;"></div>'; }).join('');
+                    var segGrid = plan.segments.map(function (s) { return '<div class="border rounded-xl p-3 ' + s.cardCls + '"><div class="text-xs font-extrabold">' + s.pct + '% &bull; ' + s.label + '</div><p class="text-[11px] opacity-85 mt-0.5">' + s.detail + '</p></div>'; }).join('');
+                    var motiv = getMotivationBanner(correctTotal, total);
+                    document.getElementById('res-advice-card').innerHTML =
+                        '<div class="flex flex-wrap items-center justify-between gap-2"><div><span class="text-[11px] font-bold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">' + plan.modeName + (state.adviceSource === 'ai' ? ' · AI' : ' · Sistem') + '</span><h3 class="text-lg font-extrabold">' + plan.headline + '</h3></div><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]">FINAL</span></div>' +
+                        '<div class="border rounded-2xl p-4 ' + motiv.cls + '"><div class="text-sm font-extrabold">' + motiv.title + '</div><p class="text-xs sm:text-sm mt-1 opacity-95">' + motiv.body + '</p></div>' +
+                        '<div class="w-full h-4 rounded-full overflow-hidden flex bg-[#E2D5C3]/70 dark:bg-[#16291E]">' + segBars + '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">' + segGrid + '</div>' +
+                        (aiBlock ? (aiBlock + '<div class="space-y-3 pt-1"><h4 class="text-xs font-extrabold uppercase tracking-wider opacity-60">Ringkasan sistem (pendamping)</h4>' + improveHtml + '</div>')
+                            : ('<div class="space-y-3"><h4 class="text-xs font-extrabold uppercase tracking-wider opacity-60">Yang bisa kamu perbaiki</h4>' + improveHtml + '</div>'));
+                }
+
+                document.getElementById('res-category-cards').classList.toggle('hidden', !state.adviceReady || state.reviewOnly);
+                document.getElementById('res-advice-card').classList.toggle('hidden', !state.adviceReady || state.reviewOnly);
+                document.getElementById('res-review-section').classList.toggle('hidden', state.adviceReady && !state.reviewOnly);
+                document.getElementById('res-result-actions').classList.toggle('hidden', state.reviewOnly);
+
+                var pendingIndices = wrongIndices.filter(function (idx) { return !state.errorTags[idx]; });
+                var filters = [
+                    { key: 'all', label: 'Semua (' + total + ')' },
+                    { key: 'pending', label: 'Belum Mikrocek (' + pendingIndices.length + ')' },
+                    { key: 'validated', label: 'Sudah Tervalidasi (' + validatedCount + ')' }
+                ];
+                document.getElementById('res-microcheck-bar').innerHTML = state.reviewOnly
+                    ? '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold">Mode pembahasan</span><button type="button" onclick="window.backToFinalResults()" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Kembali ke Hasil</button></div>'
+                    : '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold">Status Validasi Mikrocek: <span class="text-[#B88F63] dark:text-[#C8A27A]">' + validatedCount + '/' + wrongCount + '</span></span>' + (pendingIndices.length > 0 ? '<button type="button" onclick="window.jumpNextUnchecked()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] cursor-pointer">Lompat ke Belum Mikrocek &rarr;</button>' : '') + '</div><div class="flex flex-wrap items-center gap-1.5">' + filters.map(function (f) {
+                        var active = state.reviewFilter === f.key;
+                        return '<button type="button" data-action="set-filter" data-filter="' + f.key + '" class="min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + f.label + '</button>';
+                    }).join('') + '</div>';
+
+                var filtered = ALL_QUESTIONS.map(function (q, idx) { return { q: q, idx: idx }; }).filter(function (entry) {
+                    var isWrong = state.answers[entry.idx] !== entry.q.answer;
+                    var hasTag = Boolean(state.errorTags[entry.idx]);
+                    if (state.reviewFilter === 'pending') return isWrong && !hasTag;
+                    if (state.reviewFilter === 'validated') return isWrong && hasTag;
+                    return true;
+                });
+
+                document.getElementById('res-review-list').innerHTML = filtered.length === 0
+                    ? '<div class="p-6 text-center text-xs font-semibold opacity-60">Tidak ada soal pada filter ini.</div>'
+                    : filtered.map(function (entry) {
+                        var q = entry.q, idx = entry.idx;
+                        var userAns = state.answers[idx];
+                        var isCorrect = userAns === q.answer;
+                        var userText = userAns === null ? 'Tidak dijawab' : LETTERS[userAns] + '. ' + fmtMath(q.options[userAns]);
+                        var keyText = LETTERS[q.answer] + '. ' + fmtMath(q.options[q.answer]);
+                        var sig = diag.getTimeSignal(state.timeSpent[idx] || 0, IDEAL_MAP[q.subtes] || 72);
+                        var chosenTag = state.errorTags[idx];
+                        var microBlock = '';
+                        if (!isCorrect && !state.reviewOnly) {
+                            microBlock = '<div class="border rounded-2xl p-3.5 space-y-2 ' + (chosenTag ? 'bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]' : 'bg-[#C8A27A]/15 border-[#C8A27A]/70') + '"><div class="text-[11px] font-bold opacity-75">Pilih penyebab kesalahan (mikrocek)</div><div class="flex flex-wrap items-center gap-1.5">' + ERROR_TAGS.map(function (tag) {
+                                var active = chosenTag === tag;
+                                return '<button type="button" data-action="set-tag" data-idx="' + idx + '" data-tag="' + esc(tag) + '" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + esc(tag) + '</button>';
+                            }).join('') + '</div>' + (chosenTag ? '<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">&#10003; Tercatat: ' + esc(chosenTag) + '</p>' : '<p class="text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Belum dipilih</p>') + '</div>';
+                        }
+                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-extrabold">' + esc(q.id || ('No. ' + (idx + 1))) + '</span><span class="text-xs font-semibold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + esc(q.subtes) + ' &bull; ' + esc(q.topic) + '</span><span class="text-xs font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + (state.timeSpent[idx] || 0) + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + (isCorrect ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' : 'bg-rose-600 text-white') + '">' + (isCorrect ? 'Benar' : (chosenTag || 'Perlu Audit')) + '</span></div><div class="text-sm whitespace-pre-line leading-relaxed">' + fmtMath(q.text) + '</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-sm bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + fmtMath(q.exp) + '</div>' + microBlock + '</div>';
+                    }).join('');
+
+                var actionBox = document.getElementById('res-result-actions');
+                if (state.reviewOnly) {
+                    actionBox.innerHTML = '';
+                } else if (state.adviceReady) {
+                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-80 font-semibold">Analisis selesai.</p><button type="button" onclick="window.openDiscussion()" class="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Cek Pembahasan</button></div>';
+                } else {
+                    var remaining = wrongCount - validatedCount;
+                    var aiDisabled = remaining > 0 || state.aiGenerating;
+                    var savedKey = '', savedProvider = 'gemini';
+                    try { savedKey = sessionStorage.getItem(AI_KEY_STORAGE) || ''; savedProvider = localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini'; } catch (e) {}
+                    actionBox.innerHTML = '<div class="rounded-3xl border-2 border-[#C8A27A] bg-[#FAF6F0] dark:bg-[#1F3D2B] p-4 sm:p-6 shadow-md space-y-4"><h3 class="text-base font-extrabold">Satu langkah lagi: pilih sumber saran</h3><p class="text-sm opacity-85">Selesaikan mikrocek, lalu pilih <strong>saran sistem</strong> atau <strong>generate AI langsung di halaman</strong>.</p><button type="button" onclick="window.requestAdvice()" ' + (aiDisabled ? 'disabled' : '') + ' class="w-full min-h-[48px] px-4 py-3 rounded-xl text-sm font-extrabold text-[#F4ECE1] dark:text-[#16291E] shadow-sm text-left cursor-pointer ' + (aiDisabled ? 'bg-[#E2D5C3] dark:bg-[#2F523C] text-[#1F3D2B]/40 cursor-not-allowed' : 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63]') + '"><div>Saran Sistem (tanpa API)</div><div class="text-[11px] font-semibold opacity-90 mt-0.5">Rangkuman otomatis berdasarkan tag mikrocek</div></button><div class="rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E] p-4 space-y-3 ' + (remaining > 0 ? 'opacity-50 pointer-events-none' : '') + '"><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-[11px] font-bold opacity-80 sm:col-span-1">Model AI<select id="ai-provider-select" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B]"><option value="gemini"' + (savedProvider === 'gemini' ? ' selected' : '') + '>Gemini (gratis)</option><option value="openai"' + (savedProvider === 'openai' ? ' selected' : '') + '>OpenAI (GPT)</option></select></label><label class="text-[11px] font-bold opacity-80 sm:col-span-2">API Key<input id="ai-api-key-input" type="password" autocomplete="off" placeholder="Tempel API key di sini" value="' + esc(savedKey) + '" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-mono bg-[#FAF6F0] dark:bg-[#1F3D2B]" /></label></div><p class="text-xs opacity-80 leading-relaxed">Pakai API key Gemini gratis milikmu sendiri. Buat di <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="underline font-bold">aistudio.google.com/app/apikey</a>. Kunci hanya disimpan selama tab ini terbuka.</p><button type="button" onclick="window.generateAIAdvice()" ' + (state.aiGenerating ? 'disabled' : '') + ' class="min-h-[42px] px-5 py-2 rounded-xl text-sm font-extrabold text-[#16291E] bg-[#C8A27A] hover:bg-[#B88F63] cursor-pointer">' + (state.aiGenerating ? 'Sedang generate...' : 'Generate Saran AI') + '</button></div></div>';
+                }
+            }
+
+            function applySessionToState(saved) {
+                var sub = Array.isArray(saved.submittedPhases) ? saved.submittedPhases.slice(0, 3) : [false, false, false];
+                while (sub.length < 3) sub.push(false);
+                var pIdx = Math.min(Math.max(0, Number(saved.phaseIdx) || 0), PHASES.length - 1);
+                while (pIdx < PHASES.length - 1 && sub[pIdx]) pIdx += 1;
+                var maxQ = Math.max(0, (PHASES[pIdx].questions || []).length - 1);
+                state.submittedPhases = sub;
+                state.phaseIdx = pIdx;
+                state.qIdxInPhase = Math.min(Math.max(0, Number(saved.qIdxInPhase) || 0), maxQ);
+                state.answers = saved.answers.slice();
+                state.errorTags = Array.isArray(saved.errorTags) ? saved.errorTags.slice() : new Array(ALL_QUESTIONS.length).fill(null);
+                state.timeSpent = Array.isArray(saved.timeSpent) ? saved.timeSpent.slice() : new Array(ALL_QUESTIONS.length).fill(0);
+                state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[pIdx].durationSec || 600);
+            }
+
+            window.startSimulation = function () {
+                if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
+                clearSession();
+                clearAllTimers();
+                state.phaseIdx = 0; state.qIdxInPhase = 0;
+                state.submittedPhases = [false, false, false];
+                state.answers = new Array(ALL_QUESTIONS.length).fill(null);
+                state.errorTags = new Array(ALL_QUESTIONS.length).fill(null);
+                state.timeSpent = new Array(ALL_QUESTIONS.length).fill(0);
+                state.remainingSec = PHASES[0].durationSec || 480;
+                state.timedOut = false; state.reviewFilter = 'all';
+                state.adviceReady = false; state.adviceLoading = false;
+                state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
+                document.getElementById('resume-banner').classList.add('hidden');
+                showScreen('quiz-screen');
+                renderQuiz();
+                saveSession();
+                startTimer();
+            };
+            window.resumeSavedSession = function () {
+                var saved = loadSession();
+                if (!saved) return;
+                clearAllTimers();
+                applySessionToState(saved);
+                document.getElementById('resume-banner').classList.add('hidden');
+                showScreen('quiz-screen');
+                renderQuiz();
+                startTimer();
+            };
+            window.discardSavedSession = function () {
+                clearSession();
+                document.getElementById('resume-banner').classList.add('hidden');
+                showToast('Sesi tersimpan dihapus.');
+            };
+            window.prevQuestion = function () {
+                if (state.qIdxInPhase > 0) { state.qIdxInPhase -= 1; saveSession(); renderQuiz(); }
+            };
+            window.nextQuestion = function () {
+                var qList = PHASES[state.phaseIdx].questions || [];
+                if (state.qIdxInPhase < qList.length - 1) { state.qIdxInPhase += 1; saveSession(); renderQuiz(); }
+            };
+            window.confirmSubmitSubtes = function () { submitCurrentSubtes(false); };
+            window.setErrorTag = function (idx, tag) { state.errorTags[idx] = (state.errorTags[idx] === tag) ? null : tag; renderResult(); };
+            window.setFilter = function (f) { state.reviewFilter = f; renderResult(); };
+            window.jumpNextUnchecked = function () {
+                for (var i = 0; i < ALL_QUESTIONS.length; i++) {
+                    if (state.answers[i] !== ALL_QUESTIONS[i].answer && !state.errorTags[i]) {
+                        state.reviewFilter = 'all'; renderResult();
+                        var el = document.getElementById('review-card-' + i);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        break;
+                    }
+                }
+            };
+            window.requestAdvice = function () {
+                if (state.adviceLoading) return;
+                state.adviceSource = 'system'; state.adviceLoading = true;
+                runLoadingStage(6, 'Menyusun Saran Belajar...', 'Tahap 2 • Analisis mikrocek', [
+                    'Menggabungkan hasil PU, PK, dan PM',
+                    'Memetakan pola kesalahan dominan',
+                    'Menentukan prioritas materi',
+                    'Menyusun rekomendasi belajar'
+                ], function () { state.adviceLoading = false; state.adviceReady = true; renderResult(); showScreen('result-screen'); });
+            };
+            window.generateAIAdvice = function () {
+                var keyEl = document.getElementById('ai-api-key-input');
+                var provEl = document.getElementById('ai-provider-select');
+                var apiKey = keyEl ? keyEl.value.trim() : (sessionStorage.getItem(AI_KEY_STORAGE) || '');
+                var provider = provEl ? provEl.value : (localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini');
+                if (!apiKey) { showToast('Isi API key dulu.'); return; }
+                try { sessionStorage.setItem(AI_KEY_STORAGE, apiKey); localStorage.setItem(AI_PROVIDER_STORAGE, provider); } catch (e) {}
+                clearAllTimers(); state.aiCancelled = false; state.aiGenerating = true;
+                showScreen('loading-screen'); resetLoadingVisual();
+                document.getElementById('loading-title').textContent = 'AI sedang menyusun saran...';
+                document.getElementById('loading-phase-label').textContent = 'Menghubungi ' + (provider === 'openai' ? 'OpenAI' : 'Gemini') + ' (maks. 60 dtk)';
+                document.getElementById('loading-countdown').textContent = '60s';
+                document.getElementById('loading-progress-bar').style.width = '35%';
+                renderLoadingStepsList(['Menyiapkan ringkasan hasil & error tag', 'Menghubungi model ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'), 'Menyusun rekomendasi belajar 7 hari'], 1);
+                document.getElementById('loading-cancel-wrap').classList.remove('hidden');
+
+                var correctTotal = ALL_QUESTIONS.filter(function (q, i) { return state.answers[i] === q.answer; }).length;
+                var lines = [
+                    'Kamu adalah tutor UTBK berpengalaman. Analisis hasil simulasi siswa berikut dan buat saran belajar yang spesifik, praktis, dan memotivasi, dalam Bahasa Indonesia.',
+                    'Susun jawaban dalam Markdown dengan urutan: (1) Diagnosis singkat 3-5 kalimat: kekuatan utama dan pola kesalahan dominan (konsep, hitung/teliti, atau waktu). (2) Tiga topik prioritas beserta alasan berdasarkan data. (3) Rencana belajar 7 hari (Hari 1 sampai Hari 7), tiap hari berisi materi dan jumlah latihan yang konkret. (4) Satu tips strategi pengerjaan untuk PU, PK, dan PM.',
+                    'Gunakan hanya data di bawah. Jangan mengarang soal atau angka baru.',
+                    'Skor: ' + correctTotal + '/' + ALL_QUESTIONS.length + '. Waktu ideal per soal: PU ' + IDEAL_MAP.PU + ' dtk, PK ' + IDEAL_MAP.PK + ' dtk, PM ' + IDEAL_MAP.PM + ' dtk.'
+                ];
+                ALL_QUESTIONS.forEach(function (q, i) {
+                    var a = state.answers[i];
+                    var detail = a === q.answer
+                        ? 'BENAR'
+                        : 'SALAH. Jawaban siswa: ' + (a === null ? 'tidak dijawab' : q.options[a]) + '. Kunci: ' + q.options[q.answer] + '. Error tag: ' + (state.errorTags[i] || 'belum diisi');
+                    lines.push((i + 1) + '. [' + q.subtes + ' | ' + q.topic + '] ' + detail + ' · waktu ' + (state.timeSpent[i] || 0) + ' dtk');
+                });
+                var controller = new AbortController(); state.aiAbortController = controller;
+                var timer = setTimeout(function () { controller.abort(); }, AI_TIMEOUT_MS);
+
+                var job = provider === 'openai'
+                    ? fetch('https://api.openai.com/v1/chat/completions', {
+                        method: 'POST', signal: controller.signal,
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+                        body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.6, messages: [{ role: 'user', content: lines.join('\n') }] })
+                    }).then(function (r) { return r.json(); }).then(function (d) {
+                        var t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+                        if (!t) throw new Error((d.error && d.error.message) || 'Respons OpenAI kosong.');
+                        return t;
+                    })
+                    : fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+                        method: 'POST', signal: controller.signal,
+                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: lines.join('\n') }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 4096 } })
+                    }).then(function (r) { return r.json(); }).then(function (d) {
+                        var t = d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts
+                            ? d.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
+                        if (!t) throw new Error((d.error && d.error.message) || 'Respons Gemini kosong.');
+                        return t;
+                    });
+
+                job.finally(function () { clearTimeout(timer); }).then(function (text) {
+                    if (state.aiCancelled) return;
+                    state.aiAdviceText = text; state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
+                    state.adviceSource = 'ai'; state.aiGenerating = false; state.adviceReady = true;
+                    renderResult(); showScreen('result-screen'); showToast('Saran AI siap!');
+                }).catch(function (err) {
+                    if (state.aiCancelled) return;
+                    state.aiGenerating = false;
+                    document.getElementById('loading-error-text').textContent = (err && err.message) ? err.message : 'Gagal memuat saran AI.';
+                    document.getElementById('loading-error-box').classList.remove('hidden');
+                });
+            };
+            window.cancelAILoading = function () {
+                state.aiCancelled = true;
+                if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
+                clearAllTimers(); state.aiGenerating = false; renderResult(); showScreen('result-screen');
+            };
+            window.retryAIAdvice = function () { window.generateAIAdvice(); };
+            window.openDiscussion = function () { state.reviewOnly = true; state.reviewFilter = 'all'; renderResult(); };
+            window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); };
+            window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
+            window.restartSimulation = function () { clearSession(); clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
+            window.copySummary = function () {
+                var ok = ALL_QUESTIONS.filter(function (q, i) { return state.answers[i] === q.answer; }).length;
+                var txt = 'HASIL SIMULASI TO UTBK 2027 (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
+                try { navigator.clipboard.writeText(txt); } catch (e) {}
+                showToast('Ringkasan berhasil disalin!');
+            };
+
+            syncBadgeCounts();
+            var saved = loadSession();
+            if (saved && ALL_QUESTIONS.length) {
+                applySessionToState(saved);
+                showScreen('quiz-screen', true);
+                renderQuiz();
+                startTimer();
+            }
+        })();
+    </script>
+</body>
+</html>
