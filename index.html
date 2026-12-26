@@ -23,6 +23,10 @@
         function keMasuk() { location.replace(HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href)); }
         if (!window.supabase) { keMasuk(); return; }
         var authSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        // Tombol Keluar: hapus sesi, lalu kembali ke halaman login.
+        window.keluarSimulasi = function () {
+            authSb.auth.signOut().then(function () { location.replace(HALAMAN_MASUK); }).catch(function () { location.replace(HALAMAN_MASUK); });
+        };
         authSb.auth.getSession().then(function (res) {
             if (res.data && res.data.session) { lolos(); } else { keMasuk(); }
         }).catch(keMasuk);
@@ -134,7 +138,7 @@
         }
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast, #submit-modal { display: none !important; }
+            #theme-toggle-bar, #keluar-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast, #submit-modal { display: none !important; }
             #result-screen { display: block !important; }
             #res-category-cards, #res-advice-card { break-inside: avoid; }
             main { max-width: none !important; padding: 0 !important; }
@@ -142,6 +146,16 @@
     </style>
 </head>
 <body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
+
+    <!-- Tombol Keluar -->
+    <div id="keluar-bar" class="absolute top-3 right-[96px] sm:top-4 sm:right-[108px] z-40">
+        <button
+            id="btn-keluar"
+            type="button"
+            onclick="window.keluarSimulasi()"
+            class="h-9 px-3 rounded-full text-sm font-semibold bg-[#E2D5C3] text-[#1F3D2B] dark:bg-[#2F523C] dark:text-[#F4ECE1] border border-[#C8A27A]/60 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
+        >Keluar</button>
+    </div>
 
     <!-- Slide Icon Toggle Tema -->
     <div id="theme-toggle-bar" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-40">
