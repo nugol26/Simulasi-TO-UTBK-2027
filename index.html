@@ -21,14 +21,81 @@
         var HALAMAN_MASUK = 'https://nugol26.github.io/login-otp-utbk/';
         function lolos() { document.documentElement.classList.remove('auth-pending'); }
         function keMasuk() { location.replace(HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href)); }
+        var TO_ID = 'TO-1';
         if (!window.supabase) { keMasuk(); return; }
         var authSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         // Tombol Keluar: hapus sesi, lalu kembali ke halaman login.
         window.keluarSimulasi = function () {
             authSb.auth.signOut().then(function () { location.replace(HALAMAN_MASUK); }).catch(function () { location.replace(HALAMAN_MASUK); });
         };
+
+        // Panggil Edge Function submit-tryout dengan sesi login pengguna.
+        window.panggilFungsi = function (body) {
+            return authSb.auth.getSession().then(function (r) {
+                var token = r.data && r.data.session && r.data.session.access_token;
+                if (!token) throw { code: 'belum_login' };
+                return fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_PUBLISHABLE_KEY },
+                    body: JSON.stringify(body)
+                });
+            }).then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (j) {
+                    if (!res.ok) throw { code: j.error || 'gagal', status: res.status };
+                    return j;
+                });
+            });
+        };
+
+        // Muat soal TO dari database. Kunci jawaban tidak diambil di sini.
+        function muatSoal() {
+            return Promise.all([
+                authSb.from('soal').select('id, subtes, nomor, tipe, konten').eq('tryout_id', TO_ID).order('nomor'),
+                authSb.from('tryout_subtes').select('kode, durasi_detik, urutan').eq('tryout_id', TO_ID).order('urutan')
+            ]).then(function (r) {
+                if (r[0].error || r[1].error) throw new Error('gagal_muat');
+                var namaSubtes = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
+                ['PU', 'PK', 'PM'].forEach(function (kode) {
+                    var sub = r[1].data.filter(function (x) { return x.kode === kode; })[0];
+                    var qs = r[0].data.filter(function (x) { return x.subtes === kode; }).map(function (x) {
+                        var k = x.konten || {};
+                        var q = { id: x.id, subtes: x.subtes, type: x.tipe, topic: k.topic, text: k.text };
+                        if (k.options) q.options = k.options;
+                        if (k.passage) q.passage = k.passage;
+                        if (k.passageTitle) q.passageTitle = k.passageTitle;
+                        if (k.statements) q.statements = k.statements.map(function (s) { return { text: s.text }; });
+                        return q;
+                    });
+                    window['TO_DATA_' + kode] = {
+                        code: kode,
+                        name: namaSubtes[kode],
+                        durationSec: sub ? sub.durasi_detik : 600,
+                        idealPerQuestionSec: (sub && qs.length) ? Math.floor(sub.durasi_detik / qs.length) : 72,
+                        questions: qs
+                    };
+                });
+            });
+        }
+
+        function siapkanHalaman(fn) {
+            if (document.readyState !== 'loading') fn();
+            else document.addEventListener('DOMContentLoaded', fn);
+        }
+
         authSb.auth.getSession().then(function (res) {
-            if (res.data && res.data.session) { lolos(); } else { keMasuk(); }
+            if (!(res.data && res.data.session)) { keMasuk(); return; }
+            return muatSoal().then(function () {
+                lolos();
+                siapkanHalaman(function () {
+                    if (typeof window.__startApp === 'function') window.__startApp();
+                });
+            }).catch(function () {
+                lolos();
+                siapkanHalaman(function () {
+                    var b = document.getElementById('btn-start');
+                    if (b) { b.disabled = true; b.textContent = 'Soal belum bisa dimuat. Muat ulang halaman.'; }
+                });
+            });
         }).catch(keMasuk);
     })();
     </script>
@@ -520,12 +587,9 @@
     <script src="./katex/katex.min.js?v=13"></script>
     <script src="./math-render.js?v=14"></script>
     <script src="./diagnostik.js?v=13"></script>
-    <script src="./data/pu.js?v=13"></script>
-    <script src="./data/pk.js?v=13"></script>
-    <script src="./data/pm.js?v=13"></script>
 
     <script>
-        (function () {
+        window.__startApp = function () {
             'use strict';
 
             var LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -1038,16 +1102,60 @@
                 }, 1000);
             }
 
+            // Kunci dan pembahasan dari server hanya diisi setelah submit.
+            function applyHasil(hasil) {
+                var byId = {};
+                (hasil.soal || []).forEach(function (s) { byId[s.id] = s; });
+                ALL_QUESTIONS.forEach(function (q) {
+                    var s = byId[q.id];
+                    if (!s) return;
+                    if (q.type === 'bs') {
+                        var kun = Array.isArray(s.kunci) ? s.kunci : [];
+                        (q.statements || []).forEach(function (st, i) { st.answer = kun[i]; });
+                    } else {
+                        q.answer = s.kunci;
+                    }
+                    q.exp = s.pembahasan || '';
+                });
+            }
+
+            // Kirim semua jawaban ke server. Server menilai dan menyimpan hasilnya.
+            function kirimKeServer() {
+                var jawaban = {};
+                ALL_QUESTIONS.forEach(function (q, i) { jawaban[q.id] = state.answers[i]; });
+                return window.panggilFungsi({ aksi: 'submit', tryout_id: TO_ID, jawaban: jawaban }).then(function (res) {
+                    if (!res.hasil) throw { code: 'hasil_kosong' };
+                    applyHasil(res.hasil);
+                    return res;
+                });
+            }
+
+            function pesanGagalKirim(code) {
+                if (code === 'tidak_aktif') return 'Akses Anda sudah tidak aktif.';
+                return 'Jawaban belum berhasil dikirim.';
+            }
+
             function startLoadingAnalysis() {
-                clearSession();
                 state.adviceReady = false; state.adviceLoading = false; state.reviewOnly = false;
                 state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
+                var kirim = kirimKeServer();
                 runLoadingStage(5, 'Mengecek Hasil Simulasi...', 'Tahap 1 • Pemeriksaan hasil', [
                     'Memeriksa jawaban PU, PK, dan PM',
                     'Menghitung skor serta akurasi total',
                     'Mengevaluasi waktu pengerjaan tiap subtes',
                     'Menyiapkan halaman mikrocek'
-                ], function () { renderResult(); showScreen('result-screen'); });
+                ], function () {
+                    kirim.then(function () {
+                        clearSession();
+                        renderResult();
+                        showScreen('result-screen');
+                    }).catch(function (e) {
+                        document.getElementById('loading-title').textContent = 'Hasil belum tersimpan';
+                        document.getElementById('loading-error-text').textContent =
+                            pesanGagalKirim(e && e.code) + ' Jawabanmu masih tersimpan di perangkat ini. Muat ulang halaman untuk mencoba lagi.';
+                        document.getElementById('loading-error-box').classList.remove('hidden');
+                    });
+                });
             }
 
             function fmtScore(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
@@ -1209,10 +1317,30 @@
                 state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[pIdx].durationSec || 600);
             }
 
-            window.startSimulation = function () {
+            function pesanGagalMulai(code) {
+                if (code === 'sudah_selesai') return 'Anda sudah menyelesaikan TO ini.';
+                if (code === 'tidak_dibuka') return 'TO ini belum dibuka.';
+                if (code === 'tidak_aktif') return 'Akses Anda sudah tidak aktif.';
+                return 'Gagal memulai TO. Coba lagi.';
+            }
+
+            window.startSimulation = async function () {
                 if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
                 var firstIdx = nextPlayablePhase(0);
                 if (firstIdx === -1) { showToast('Bank soal belum termuat.'); return; }
+
+                // Percobaan dibuat di server. Waktu dihitung server, bukan browser.
+                var mulai;
+                try {
+                    mulai = await window.panggilFungsi({ aksi: 'mulai', tryout_id: TO_ID });
+                } catch (e) {
+                    showToast(pesanGagalMulai(e && e.code));
+                    return;
+                }
+                // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
+                var baru = (Date.now() - new Date(mulai.mulai_at).getTime()) < 60000;
+                if (!baru) { showToast('Percobaan ini sudah dimulai sebelumnya. Hubungi admin jika perlu bantuan.'); return; }
+
                 clearSession();
                 clearAllTimers();
                 state.phaseIdx = firstIdx; state.qIdxInPhase = 0;
@@ -1382,7 +1510,7 @@
                 renderQuiz();
                 startTimer();
             }
-        })();
+        };
     </script>
 </body>
 </html>
