@@ -1346,7 +1346,7 @@
                 try {
                     mulai = await window.panggilFungsi({ aksi: 'mulai', tryout_id: TO_ID });
                 } catch (e) {
-                    showToast(pesanGagalMulai(e && e.code));
+                    showToast(pesanGagalMulai(e && e.code) + ' [' + ((e && (e.message || e.code)) || 'tidak ada detail') + ']');
                     return;
                 }
                 // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
