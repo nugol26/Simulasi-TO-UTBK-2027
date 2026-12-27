@@ -153,8 +153,14 @@
             id="btn-keluar"
             type="button"
             onclick="window.keluarSimulasi()"
-            class="h-9 px-3 rounded-full text-sm font-semibold bg-[#E2D5C3] text-[#1F3D2B] dark:bg-[#2F523C] dark:text-[#F4ECE1] border border-[#C8A27A]/60 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
-        >Keluar</button>
+            aria-label="Keluar dari simulasi"
+            class="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-full text-sm font-semibold bg-[#FAF6F0] text-[#1F3D2B] dark:bg-[#1F3D2B] dark:text-[#F4ECE1] border border-[#C8A27A]/60 shadow-sm hover:bg-[#E2D5C3] dark:hover:bg-[#2F523C] transition-colors duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l-5-5 5-5M5 12h11"></path>
+            </svg>
+            Keluar
+        </button>
     </div>
 
     <!-- Slide Icon Toggle Tema -->
@@ -210,7 +216,7 @@
         </div>
     </div>
 
-    <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:py-10 flex-1 flex flex-col">
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:pt-16 sm:pb-10 flex-1 flex flex-col">
 
         <!-- ==================== 1. BERANDA ==================== -->
         <section id="start-screen" class="fade-in my-auto space-y-4">
