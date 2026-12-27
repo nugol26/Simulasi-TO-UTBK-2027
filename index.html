@@ -21,7 +21,7 @@
         var HALAMAN_MASUK = 'https://nugol26.github.io/login-otp-utbk/';
         function lolos() { document.documentElement.classList.remove('auth-pending'); }
         function keMasuk() { location.replace(HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href)); }
-        var TO_ID = 'TO-1';
+        window.TO_ID = 'TO-1';
         if (!window.supabase) { keMasuk(); return; }
         var authSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         // Tombol Keluar: hapus sesi, lalu kembali ke halaman login.
