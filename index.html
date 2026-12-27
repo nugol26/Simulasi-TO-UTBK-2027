@@ -1333,7 +1333,7 @@
                 if (code === 'sudah_selesai') return 'Anda sudah menyelesaikan TO ini.';
                 if (code === 'tidak_dibuka') return 'TO ini belum dibuka.';
                 if (code === 'tidak_aktif') return 'Akses Anda sudah tidak aktif.';
-                return 'Gagal memulai TO. Coba lagi.';
+                return 'Gagal memulai TO. Kode: ' + (code || 'jaringan') + '. Coba lagi.';
             }
 
             window.startSimulation = async function () {
