@@ -977,6 +977,18 @@
                 state.answers[g] = t === '' ? null : t; saveSession(); renderQuiz(true);
             });
 
+            // Enter pada kolom isian: simpan jawaban, lalu lanjut ke soal berikutnya.
+            document.getElementById('quiz-screen').addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' || !e.target || e.target.id !== 'isian-input') return;
+                e.preventDefault();
+                var g = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                var t = e.target.value.trim();
+                state.answers[g] = t === '' ? null : t; saveSession();
+                var qList = PHASES[state.phaseIdx].questions || [];
+                if (state.qIdxInPhase < qList.length - 1) { window.nextQuestion(); }
+                else { renderQuiz(true); }
+            });
+
             document.getElementById('result-screen').addEventListener('click', function (e) {
                 var btn = e.target.closest('button[data-action]');
                 if (!btn) return;
@@ -1505,10 +1517,20 @@
             syncBadgeCounts();
             var saved = loadSession();
             if (saved && ALL_QUESTIONS.length) {
-                applySessionToState(saved);
-                showScreen('quiz-screen', true);
-                renderQuiz();
-                startTimer();
+                // Sesi lokal hanya dipulihkan kalau percobaan di server masih berjalan dan belum habis.
+                window.panggilFungsi({ aksi: 'cek', tryout_id: TO_ID }).then(function (m) {
+                    var mulaiServer = new Date(m.mulai_at).getTime();
+                    var sisa = Math.floor((new Date(m.deadline_at).getTime() - Date.now()) / 1000);
+                    // Sesi lokal yang lebih lama dari percobaan server dianggap sisa uji lama.
+                    if (mulaiServer > (Number(saved.updatedAt) || 0) + 5000 || sisa <= 0) { clearSession(); return; }
+                    applySessionToState(saved);
+                    state.remainingSec = Math.min(state.remainingSec, sisa);
+                    showScreen('quiz-screen', true);
+                    renderQuiz();
+                    startTimer();
+                }).catch(function (e) {
+                    if (e && (e.code === 'belum_mulai' || e.code === 'sudah_selesai' || e.code === 'tidak_aktif')) clearSession();
+                });
             }
         };
     </script>
