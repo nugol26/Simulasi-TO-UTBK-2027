@@ -87,9 +87,6 @@
             authSb.auth.getSession().then(function (r) {
                 var u = r.data && r.data.session && r.data.session.user;
                 if (idt && u) idt.textContent = 'Email: ' + (u.email || '-');
-                return authSb.from('peserta').select('nomor_peserta').maybeSingle();
-            }).then(function (r) {
-                if (idt && r && r.data && r.data.nomor_peserta) idt.textContent += '  ·  Nomor peserta: ' + r.data.nomor_peserta;
             }).catch(function () {});
 
             daftar.addEventListener('click', function (e) {
@@ -99,6 +96,7 @@
 
             window.panggilFungsi({ aksi: 'siswa_daftar_to' }).then(function (j) {
                 var list = j.tryouts || [];
+                if (idt && j.nomor_peserta) idt.textContent += '  ·  Nomor peserta: ' + j.nomor_peserta;
                 if (!list.length) { info.textContent = 'Belum ada TO yang dibuka. Tunggu pengumuman dari admin.'; return; }
                 info.textContent = 'Pilih TO. Setelah dimulai, satu TO hanya bisa dikerjakan sekali.';
                 daftar.innerHTML = list.map(kartuTO).join('');
@@ -374,9 +372,6 @@
                 </div>
                 <p id="beranda-info" class="text-sm font-medium opacity-80">Memuat daftar TO...</p>
                 <div id="beranda-daftar" class="grid gap-3"></div>
-                <div class="pt-2">
-                    <button type="button" onclick="window.keluarSimulasi()" class="text-sm font-bold underline text-[#1F3D2B] dark:text-[#F4ECE1] cursor-pointer">Keluar</button>
-                </div>
             </div>
         </section>
 
