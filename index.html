@@ -52,13 +52,24 @@
             });
         };
 
+        // Tampilkan judul TO dari database di judul halaman dan heading.
+        function pasangJudul() {
+            var j = window.TO_NAMA;
+            if (!j) return;
+            document.title = j + ' | Nugol';
+            document.querySelectorAll('[data-judul-to]').forEach(function (el) { el.textContent = j; });
+        }
+
         // Muat soal TO dari database. Kunci jawaban tidak diambil di sini.
         function muatSoal() {
             return Promise.all([
                 authSb.from('soal').select('id, subtes, nomor, tipe, konten').eq('tryout_id', TO_ID).order('nomor'),
-                authSb.from('tryout_subtes').select('kode, durasi_detik, urutan').eq('tryout_id', TO_ID).order('urutan')
+                authSb.from('tryout_subtes').select('kode, durasi_detik, urutan').eq('tryout_id', TO_ID).order('urutan'),
+                authSb.from('tryouts').select('nama').eq('id', TO_ID).maybeSingle()
             ]).then(function (r) {
                 if (r[0].error || r[1].error) throw new Error('gagal_muat');
+                // Judul TO dari database (kolom nama di admin). Kosong = pakai judul bawaan.
+                window.TO_NAMA = (!r[2].error && r[2].data && r[2].data.nama) ? r[2].data.nama : '';
                 var namaSubtes = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
                 ['PU', 'PK', 'PM'].forEach(function (kode) {
                     var sub = r[1].data.filter(function (x) { return x.kode === kode; })[0];
@@ -97,6 +108,7 @@
             return muatSoal().then(function () {
                 lolos();
                 siapkanHalaman(function () {
+                    pasangJudul();
                     if (typeof window.__startApp === 'function') window.__startApp();
                 });
             }).catch(function () {
@@ -301,7 +313,7 @@
                         </div>
 
                         <div class="space-y-2.5">
-                            <h1 class="hero-title font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">
+                            <h1 data-judul-to class="hero-title font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">
                                 Simulasi TO UTBK 2027
                             </h1>
                             <p class="text-sm sm:text-base font-medium text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 max-w-xl mx-auto md:mx-0">
@@ -1544,7 +1556,7 @@
             window.restartSimulation = function () { clearSession(); clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
             window.copySummary = function () {
                 var ok = fmtScore(sumScore());
-                var txt = 'HASIL SIMULASI TO UTBK 2027 (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
+                var txt = 'HASIL ' + (window.TO_NAMA || 'SIMULASI TO UTBK 2027').toUpperCase() + ' (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
                 var done = function (okCopy) { showToast(okCopy ? 'Ringkasan berhasil disalin!' : 'Gagal menyalin. Coba lagi.'); };
                 try {
                     navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
