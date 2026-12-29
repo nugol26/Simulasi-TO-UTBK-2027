@@ -1504,25 +1504,37 @@
               if (state.cetakBerjalan) return;
               state.cetakBerjalan = true;
               btn.disabled = true;
-              btn.textContent = 'Menyimpan...';
+              btn.textContent = 'Merangkum';
+              btn.classList.add('opacity-50', 'cursor-wait');
               var wrap = document.getElementById('cetak-progress');
               var bar = document.getElementById('cetak-progress-bar');
               wrap.classList.remove('hidden');
               bar.classList.add('berjalan');
-              window.panggilFungsi({ aksi: 'siswa_simpan_hasil', tryout_id: TO_ID }).then(function () {
+              var mikrocekKirim = {};
+              ALL_QUESTIONS.forEach(function (q, idx) {
+                  if (state.errorTags[idx]) mikrocekKirim[q.id] = state.errorTags[idx];
+              });
+              window.panggilFungsi({
+                  aksi: 'siswa_simpan_hasil',
+                  tryout_id: TO_ID,
+                  mikrocek: mikrocekKirim,
+                  saran_sumber: state.adviceSource === 'ai' ? 'ai' : 'sistem'
+              }).then(function () {
                   state.cetakBerjalan = false;
                   state.cetakSelesai = true;
                   bar.classList.remove('berjalan');
                   bar.style.transform = 'none';
                   bar.style.width = '100%';
                   btn.disabled = false;
-                  btn.textContent = 'Lihat Hasil';
+                  btn.textContent = 'Lihat Rangkuman';
+                  btn.classList.remove('opacity-50', 'cursor-wait');
               }).catch(function () {
                   state.cetakBerjalan = false;
                   bar.classList.remove('berjalan');
                   wrap.classList.add('hidden');
                   btn.disabled = false;
                   btn.textContent = 'Cetak Hasil';
+                  btn.classList.remove('opacity-50', 'cursor-wait');
                   alert('Hasil belum tersimpan. Silakan tekan Cetak Hasil lagi.');
               });
             };
