@@ -213,6 +213,11 @@
             font-size: clamp(1.55rem, 4.2vw, 2.5rem);
             line-height: 1.15;
         }
+        @keyframes cetak-geser-kiri {
+            from { transform: translateX(300%); }
+            to { transform: translateX(-100%); }
+        }
+        #cetak-progress-bar.berjalan { animation: cetak-geser-kiri 1.1s linear infinite; }
         @media print {
             body { background: #fff !important; color: #000 !important; }
             #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #res-cetak-wrap, #toast, #submit-modal { display: none !important; }
@@ -387,11 +392,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span id="quiz-q-number" class="text-xs font-extrabold text-[#F4ECE1] dark:text-[#16291E] bg-[#1F3D2B] dark:bg-[#C8A27A] px-2.5 py-1 rounded-lg">No. 1</span>
-                                <span id="quiz-ideal-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 border border-[#E2D5C3] dark:border-[#2F523C]">Ideal: 48 dtk</span>
+                                <span id="quiz-ideal-badge" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 border border-[#E2D5C3] dark:border-[#2F523C]">Ideal: 48 dtk</span>
                                 <span id="quiz-subtes-badge-desk" class="hidden lg:inline-flex text-[11px] font-bold bg-[#C8A27A]/25 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/40 px-2 py-0.5 rounded-md">PU</span>
                                 <span id="quiz-topic-label-desk" class="hidden lg:inline text-xs font-semibold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">Topik</span>
                             </div>
-                            <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
+                            <span id="quiz-q-elapsed" class="hidden text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
                         </div>
 
                         <!-- Teks Inti Persisten untuk Blok 5 Soal (terutama PM) -->
@@ -530,11 +535,6 @@
                         <h2 class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Analisis Weakness &amp; Strongest</h2>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                        <a href="https://nugol26.github.io/Siswa-TO-UTBK-2027/" class="min-h-[42px] inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] shadow-sm transition-all">
-                            Kembali ke halaman siswa
-                        </a>
-                    </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 sm:gap-3">
@@ -566,7 +566,10 @@
                 <div id="res-review-list" class="divide-y divide-[#E2D5C3] dark:divide-[#2F523C]"></div>
             </div>
             <div id="res-result-actions" class="hidden"></div>
-            <div id="res-cetak-wrap" class="flex justify-end pt-2">
+            <div id="res-cetak-wrap" class="flex items-center justify-end gap-3 pt-2">
+                <div id="cetak-progress" class="hidden w-40 sm:w-56 h-2.5 overflow-hidden rounded-full bg-[#E2D5C3] dark:bg-[#2F523C]" aria-hidden="true">
+                    <div id="cetak-progress-bar" class="h-full w-1/3 rounded-full bg-[#C8A27A]"></div>
+                </div>
                 <button id="btn-cetak-hasil" type="button" onclick="window.cetakHasil()" class="min-h-[48px] px-6 py-3 rounded-xl text-sm font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">Cetak Hasil</button>
             </div>
         </section>
@@ -969,7 +972,13 @@
 
             // Enter pada kolom isian: simpan jawaban, lalu lanjut ke soal berikutnya.
             document.getElementById('quiz-screen').addEventListener('keydown', function (e) {
-                if (e.key !== 'Enter' || !e.target || e.target.id !== 'isian-input') return;
+                if (e.key !== 'Enter' || !e.target) return;
+                if (e.target.id !== 'isian-input') {
+                    var gx = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                    var qx = ALL_QUESTIONS[gx];
+                    if (qx && TOAnswer.isAnswered(qx, state.answers[gx])) { e.preventDefault(); window.nextQuestion(); }
+                    return;
+                }
                 e.preventDefault();
                 var g = globalIdx(state.phaseIdx, state.qIdxInPhase);
                 var t = e.target.value.trim();
@@ -1492,26 +1501,25 @@
               if (state.cetakBerjalan) return;
               state.cetakBerjalan = true;
               btn.disabled = true;
-              clearAllTimers();
-              resetLoadingVisual();
-              showScreen('loading-screen');
-              document.getElementById('loading-title').textContent = 'Sedang Menyusun Result Final';
-              document.getElementById('loading-phase-label').textContent = 'Menyimpan hasil terbaru';
-              document.getElementById('loading-countdown').textContent = 'Menunggu server';
-              document.getElementById('loading-progress-bar').style.width = '70%';
-              renderLoadingStepsList(['Menyimpan hasil terbaru', 'Menghapus hasil percobaan sebelumnya', 'Menyiapkan beranda'], 1);
+              btn.textContent = 'Menyimpan...';
+              var wrap = document.getElementById('cetak-progress');
+              var bar = document.getElementById('cetak-progress-bar');
+              wrap.classList.remove('hidden');
+              bar.classList.add('berjalan');
               window.panggilFungsi({ aksi: 'siswa_simpan_hasil', tryout_id: TO_ID }).then(function () {
                   state.cetakBerjalan = false;
                   state.cetakSelesai = true;
-                  document.getElementById('loading-progress-bar').style.width = '100%';
-                  document.getElementById('loading-countdown').textContent = 'Selesai';
-                  showScreen('result-screen');
+                  bar.classList.remove('berjalan');
+                  bar.style.transform = 'none';
+                  bar.style.width = '100%';
                   btn.disabled = false;
                   btn.textContent = 'Lihat Hasil';
               }).catch(function () {
                   state.cetakBerjalan = false;
-                  showScreen('result-screen');
+                  bar.classList.remove('berjalan');
+                  wrap.classList.add('hidden');
                   btn.disabled = false;
+                  btn.textContent = 'Cetak Hasil';
                   alert('Hasil belum tersimpan. Silakan tekan Cetak Hasil lagi.');
               });
             };
