@@ -18,19 +18,22 @@
     (function () {
         var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
         var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zu2X57faYlOdC4TEDC0q6A_mKgHK51o';
-        var HALAMAN_MASUK = 'https://nugol26.github.io/login-otp-utbk/';
+        var HALAMAN_MASUK = 'https://nugol26.github.io/Siswa-TO-UTBK-2027/';
         function lolos() { document.documentElement.classList.remove('auth-pending'); }
         function keMasuk() { location.replace(HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href)); }
         // TO dipilih dari beranda lewat ?to=TO-x. Tanpa parameter = tampil beranda.
         var TO_PARAM = new URLSearchParams(location.search).get('to') || '';
         window.TO_ID = /^[A-Za-z0-9-]{1,30}$/.test(TO_PARAM) ? TO_PARAM : '';
         if (!window.supabase) { keMasuk(); return; }
+        // Pengaman: kalau pengecekan login atau pemuatan soal macet, jangan biarkan layar kosong.
+        setTimeout(function () {
+            if (document.documentElement.classList.contains('auth-pending')) {
+                lolos();
+                document.body.insertAdjacentHTML('afterbegin', '<div style="padding:24px;text-align:center;font-family:sans-serif;color:#1F3D2B"><p>Halaman belum bisa dimuat. <a href="' + HALAMAN_MASUK + '" style="text-decoration:underline">Buka menu siswa</a>, lalu pilih TO lagi.</p></div>');
+            }
+        }, 12000);
         var authSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         // Tombol Keluar: hapus sesi, lalu kembali ke halaman login.
-        window.keluarSimulasi = function () {
-            authSb.auth.signOut().then(function () { location.replace(HALAMAN_MASUK); }).catch(function () { location.replace(HALAMAN_MASUK); });
-        };
-
         // Panggil Edge Function submit-tryout dengan sesi login pengguna.
         window.panggilFungsi = function (body) {
             return authSb.auth.getSession().then(function (r) {
@@ -47,285 +50,6 @@
                     return j;
                 });
             });
-        };
-
-        // ---- Beranda: daftar TO milik siswa ----
-        function esc(s) {
-            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-            });
-        }
-        function mmss(d) { var m = Math.floor((d || 0) / 60), s = (d || 0) % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
-        function kartuTO(t) {
-            var subtes = t.subtes || [];
-            var total = subtes.reduce(function (a, x) { return a + (x.durasi_detik || 0); }, 0);
-            var rincian = subtes.map(function (x) { return esc(x.kode) + ' ' + mmss(x.durasi_detik); }).join(' &middot; ');
-            var label, kelas, attr = 'data-to';
-            if (t.percobaan === 'berjalan') { label = 'Lanjutkan'; kelas = 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E]'; }
-            else if (t.percobaan === 'selesai') { label = 'Lihat hasil'; attr = 'data-hasil'; kelas = 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E]'; }
-            else { label = 'Mulai'; kelas = 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E]'; }
-            var tombol = label
-                ? '<button type="button" ' + attr + '="' + esc(t.id) + '" class="shrink-0 min-h-[44px] px-5 py-2.5 rounded-2xl text-sm font-extrabold transition-all cursor-pointer ' + kelas + '">' + label + '</button>'
-                : '<span class="shrink-0 px-4 py-2 rounded-2xl text-xs font-bold bg-[#E2D5C3] dark:bg-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1]">Sudah dikerjakan</span>';
-            return '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C]">' +
-                '<div class="space-y-1">' +
-                '<p class="text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">' + esc(t.nama) + '</p>' +
-                '<p class="text-xs font-semibold opacity-75">' + esc(t.id) + ' &middot; Total ' + mmss(total) + ' (menit:detik)</p>' +
-                '<p class="text-xs opacity-75">' + rincian + '</p>' +
-                '</div>' + tombol + '</div>';
-        }
-        // ---- Hasil TO yang sudah selesai (dari server) ----
-        var NAMA_SUBTES = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
-        function kodeHuruf(i) { return typeof i === 'number' ? String.fromCharCode(65 + i) : '—'; }
-        function fmtJawab(tipe, v) {
-            if (v === null || v === undefined || v === '') return '—';
-            if (tipe === 'isian') return esc(v);
-            if (tipe === 'bs' && Array.isArray(v)) {
-                return v.map(function (b, i) { return (i + 1) + '. ' + (b === true ? 'Benar' : b === false ? 'Salah' : '—'); }).join(' · ');
-            }
-            if (Array.isArray(v)) return v.length ? v.map(kodeHuruf).join(', ') : '—';
-            return kodeHuruf(v);
-        }
-        function statusSoal(s) {
-            if (!s.dijawab) return ['Kosong', 'bg-slate-200 text-slate-700'];
-            if (s.skor >= 1) return ['Benar', 'bg-[#1F3D2B] text-[#F4ECE1]'];
-            if (s.skor > 0) return ['Sebagian', 'bg-amber-200 text-amber-900'];
-            return ['Salah', 'bg-rose-600 text-white'];
-        }
-        // ---- Kerjakan ulang soal yang salah dari TO siswa sendiri (tanpa timer, tidak mengubah skor) ----
-        var hasilTid = '', ulangQueue = [], ulangIdx = 0, ulangKode = '', ulangJawab = null, ulangBs = [], ulangHasil = null, ulangIsianVal = '';
-        function pilihSel(b) {
-            Array.prototype.forEach.call(b.parentNode.children, function (c) {
-                if (c.hasAttribute('data-idx')) c.className = tabClass(c === b) + ' block w-full text-left';
-                else c.className = tabClass(c === b);
-            });
-        }
-        function tampilSalahIsi(pesan) {
-            var info = document.getElementById('hasil-info');
-            if (info) info.textContent = pesan;
-        }
-        window.hasilKlik = function (e) {
-            var b = e.target.closest('button');
-            if (!b) return;
-            if (b.hasAttribute('data-ulang')) { window.mulaiUlang(b.getAttribute('data-ulang')); return; }
-            if (b.hasAttribute('data-idx')) { ulangJawab = Number(b.getAttribute('data-idx')); pilihSel(b); return; }
-            if (b.hasAttribute('data-bs')) { ulangBs[Number(b.getAttribute('data-bs'))] = b.getAttribute('data-v') === 'true'; pilihSel(b); return; }
-            if (b.id === 'ulang-cek') { cekUlang(); return; }
-            if (b.id === 'ulang-lanjut') {
-                ulangIdx++; ulangJawab = null; ulangBs = []; ulangHasil = null; ulangIsianVal = '';
-                if (ulangIdx < ulangQueue.length) renderUlang(); else selesaiUlang();
-                return;
-            }
-            if (b.id === 'ulang-kembali') window.pilihTabHasil(ulangKode);
-        };
-        window.mulaiUlang = function (kode) {
-            ulangKode = kode; ulangIdx = 0; ulangJawab = null; ulangBs = []; ulangHasil = null; ulangIsianVal = '';
-            document.getElementById('hasil-isi').innerHTML = '<p class="text-sm opacity-75">Memuat soal...</p>';
-            window.panggilFungsi({ aksi: 'siswa_ulang_daftar', tryout_id: hasilTid }).then(function (j) {
-                ulangQueue = (j.soal || []).filter(function (s) { return s.subtes === kode; });
-                if (!ulangQueue.length) {
-                    document.getElementById('hasil-isi').innerHTML = '<p class="text-sm">Tidak ada soal salah di subtes ini.</p>';
-                    return;
-                }
-                renderUlang();
-            }).catch(function () { tampilSalahIsi('Soal kerjakan ulang belum bisa dimuat.'); });
-        };
-        function renderUlang() {
-            var s = ulangQueue[ulangIdx];
-            var k = s.konten || {};
-            var fm = function (t) { return window.formatMathHtml ? window.formatMathHtml(t || '', true) : esc(t || ''); };
-            var kepala = '<div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-extrabold">Kerjakan ulang ' + esc(ulangKode) + ' · soal ' + (ulangIdx + 1) + ' dari ' + ulangQueue.length + '</p><button type="button" id="ulang-kembali" class="text-sm font-bold underline cursor-pointer">Kembali ke ringkasan</button></div>';
-            var passage = k.passage ? '<div class="text-sm whitespace-pre-line leading-relaxed p-3 rounded-xl bg-[#F4ECE1] dark:bg-[#16291E]">' + (k.passageTitle ? '<strong>' + esc(k.passageTitle) + '</strong>\n' : '') + fm(k.passage) + '</div>' : '';
-            var teks = '<div class="text-sm sm:text-base whitespace-pre-line leading-relaxed">' + fm(k.text) + '</div>';
-            var pilihan = '';
-            if (s.tipe === 'bs') {
-                pilihan = (k.statements || []).map(function (st, i) {
-                    var v = ulangBs[i];
-                    return '<div class="flex flex-wrap items-center justify-between gap-2 text-sm"><span>' + (i + 1) + '. ' + fm(st.text) + '</span><span class="flex gap-1">' +
-                        '<button type="button" data-bs="' + i + '" data-v="true" class="' + tabClass(v === true) + '">Benar</button>' +
-                        '<button type="button" data-bs="' + i + '" data-v="false" class="' + tabClass(v === false) + '">Salah</button></span></div>';
-                }).join('');
-            } else if (s.tipe === 'isian') {
-                pilihan = '<input id="ulang-isian" type="text" inputmode="decimal" placeholder="Tulis angka saja" value="' + esc(ulangIsianVal) + '" class="w-full rounded-xl border border-[#E2D5C3] dark:border-[#2F523C] px-3 py-2 text-sm bg-[#FAF6F0] dark:bg-[#16291E]">';
-            } else {
-                pilihan = (k.options || []).map(function (o, i) {
-                    return '<button type="button" data-idx="' + i + '" class="' + tabClass(ulangJawab === i) + ' block w-full text-left">' + String.fromCharCode(65 + i) + '. ' + fm(o) + '</button>';
-                }).join('');
-            }
-            var aksi;
-            if (ulangHasil) {
-                aksi = '<div class="p-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E] space-y-2">' +
-                    '<p class="text-sm font-extrabold">' + (ulangHasil.benar ? 'Benar' : 'Belum tepat') + '</p>' +
-                    '<p class="text-sm"><strong>Kunci:</strong> ' + fmtJawab(s.tipe, ulangHasil.kunci) + '</p>' +
-                    '<div class="text-sm whitespace-pre-line leading-relaxed"><strong>Pembahasan:</strong>\n' + fm(ulangHasil.pembahasan || 'Belum ada pembahasan.') + '</div></div>' +
-                    '<button type="button" id="ulang-lanjut" class="' + tabClass(true) + ' self-start">' + (ulangIdx + 1 < ulangQueue.length ? 'Soal berikutnya' : 'Selesai') + '</button>';
-            } else {
-                aksi = '<button type="button" id="ulang-cek" class="' + tabClass(true) + ' self-start">Cek jawaban</button>';
-            }
-            document.getElementById('hasil-isi').innerHTML = '<div class="space-y-3">' + kepala + passage + teks + '<div class="space-y-2">' + pilihan + '</div>' + aksi + '</div>';
-        }
-        function cekUlang() {
-            var s = ulangQueue[ulangIdx];
-            var n = (s.konten && s.konten.statements) ? s.konten.statements.length : 0;
-            var jawab = null, err = '';
-            if (s.tipe === 'bs') {
-                for (var i = 0; i < n; i++) if (typeof ulangBs[i] !== 'boolean') err = 'Isi Benar atau Salah untuk setiap pernyataan.';
-                jawab = ulangBs.slice(0, n);
-            } else if (s.tipe === 'isian') {
-                var el = document.getElementById('ulang-isian');
-                ulangIsianVal = el ? el.value : '';
-                jawab = ulangIsianVal.trim();
-                if (!jawab) err = 'Tulis jawabanmu dulu.';
-            } else {
-                jawab = ulangJawab;
-                if (jawab === null) err = 'Pilih jawaban dulu.';
-            }
-            if (err) { tampilSalahIsi(err); return; }
-            window.panggilFungsi({ aksi: 'siswa_ulang_cek', tryout_id: hasilTid, soal_id: s.id, jawaban: jawab }).then(function (j) {
-                ulangHasil = j;
-                renderUlang();
-            }).catch(function () { tampilSalahIsi('Jawaban belum bisa diperiksa. Coba lagi.'); });
-        }
-        function selesaiUlang() {
-            document.getElementById('hasil-isi').innerHTML = '<div class="space-y-3"><p class="text-sm font-extrabold">Selesai mengerjakan ulang ' + esc(ulangKode) + '.</p>' +
-                '<p class="text-sm opacity-80">Skor TO tidak berubah. Latihan ini hanya untuk memperdalam materi.</p>' +
-                '<button type="button" id="ulang-kembali" class="' + tabClass(true) + ' self-start">Kembali ke ringkasan</button></div>';
-        }
-
-        window.bukaHasil = function (tid) {
-            hasilTid = tid;
-            document.getElementById('hasil-isi').onclick = window.hasilKlik;
-            var bera = document.getElementById('beranda-screen');
-            var sec = document.getElementById('hasil-screen');
-            var info = document.getElementById('hasil-info');
-            bera.classList.add('hidden');
-            sec.classList.remove('hidden');
-            info.textContent = 'Memuat hasil...';
-            document.getElementById('hasil-tabs').innerHTML = '';
-            document.getElementById('hasil-isi').innerHTML = '';
-            window.panggilFungsi({ aksi: 'siswa_hasil', tryout_id: tid }).then(function (j) {
-                hasilCache = j.hasil || { soal: [], subtes: {} };
-                info.textContent = 'Hasil ' + tid + '. Pilih subtes untuk melihat ringkasan dan pembahasan.';
-                document.getElementById('hasil-tabs').innerHTML = ['PU', 'PK', 'PM'].map(function (k) {
-                    return '<button type="button" data-kode="' + k + '" onclick="window.pilihTabHasil(\'' + k + '\')"></button>';
-                }).join('');
-                ['PU', 'PK', 'PM'].forEach(function (k) {
-                    var b = document.querySelector('#hasil-tabs button[data-kode="' + k + '"]');
-                    if (b) b.textContent = k + ' · ' + NAMA_SUBTES[k];
-                });
-                window.pilihTabHasil('PU');
-            }).catch(function (e) {
-                info.textContent = 'Hasil belum bisa dimuat (' + esc((e && e.code) || 'gagal') + ').';
-            });
-        };
-
-        var hasilCache = null;
-        function tabClass(aktif) {
-            return 'min-h-[40px] px-4 py-2 rounded-xl text-sm font-extrabold cursor-pointer border ' +
-                (aktif ? 'bg-[#1F3D2B] text-[#F4ECE1] border-[#1F3D2B] dark:bg-[#C8A27A] dark:text-[#16291E] dark:border-[#C8A27A]'
-                       : 'bg-[#F4ECE1] text-[#1F3D2B] border-[#E2D5C3] dark:bg-[#16291E] dark:text-[#F4ECE1] dark:border-[#2F523C]');
-        }
-        function statBox(label, nilai) {
-            return '<div class="p-3 rounded-xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E]">' +
-                '<p class="text-[11px] font-bold opacity-75">' + label + '</p><p class="text-lg font-extrabold">' + nilai + '</p></div>';
-        }
-        function renderHasilTab(kode) {
-            var sub = (hasilCache.subtes || {})[kode] || { benar: 0, total: 0, skor: 0 };
-            var soal = (hasilCache.soal || []).filter(function (s) { return s.subtes === kode; });
-            var kosong = soal.filter(function (s) { return !s.dijawab; }).length;
-            var waktu = soal.reduce(function (a, s) { return a + (s.waktu || 0); }, 0);
-            var salah = soal.filter(function (s) { return s.skor < 1; });
-            var salahDijawab = salah.filter(function (s) { return s.dijawab; });
-            var hitung = {};
-            salahDijawab.forEach(function (s) { var t = s.topic || 'umum'; hitung[t] = (hitung[t] || 0) + 1; });
-            var topikTop = Object.keys(hitung).sort(function (a, b) { return hitung[b] - hitung[a]; })[0];
-            var pool = salahDijawab.length ? salahDijawab : salah;
-            var saran = pool.length
-                ? 'Coba ulang ' + Math.min(2, pool.length) + ' soal ini: ' + pool.slice(0, 2).map(function (s) { return s.id; }).join(', ') +
-                  (topikTop ? '. Topik yang paling sering salah: ' + topikTop + '.' : '.')
-                : 'Tidak ada soal salah di subtes ini.';
-            var daftar = salah.map(function (s) {
-                var st = statusSoal(s);
-                return '<details class="p-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#FAF6F0] dark:bg-[#16291E]">' +
-                    '<summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2">' +
-                    '<span class="text-sm font-extrabold">' + esc(s.id) + (s.topic ? ' · ' + esc(s.topic) : '') + '</span>' +
-                    '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + st[1] + '">' + st[0] + '</span></summary>' +
-                    '<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">' +
-                    '<div class="rounded-xl px-3 py-2 border border-[#E2D5C3] dark:border-[#2F523C]"><strong>Jawabanmu:</strong> ' + fmtJawab(s.tipe, s.jawaban) + '</div>' +
-                    '<div class="rounded-xl px-3 py-2 border border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + fmtJawab(s.tipe, s.kunci) + '</div></div>' +
-                    '<p class="text-xs opacity-75 mt-2">Waktu: ' + mmss(s.waktu || 0) + '</p>' +
-                    '<div class="mt-3 text-sm whitespace-pre-line leading-relaxed"><strong>Pembahasan:</strong>\n' +
-                    (window.formatMathHtml ? window.formatMathHtml(s.pembahasan || 'Belum ada pembahasan.', true) : esc(s.pembahasan || 'Belum ada pembahasan.')) +
-                    '</div></details>';
-            }).join('');
-            return '<div class="space-y-3">' +
-                (salah.length ? '<button type="button" data-ulang="' + esc(kode) + '" class="' + tabClass(false) + ' self-start">Kerjakan ulang soal salah ' + esc(kode) + ' (' + salah.length + ')</button>' : '') +
-                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
-                statBox('Benar', (sub.benar || 0) + ' / ' + (sub.total || 0)) +
-                statBox('Kosong', kosong) +
-                statBox('Waktu', mmss(waktu)) +
-                statBox('Skor', Math.round((sub.skor || 0) * 100) / 100) + '</div>' +
-                '<div class="p-4 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C]">' +
-                '<p class="text-xs font-bold opacity-75">Saran</p><p class="text-sm font-semibold">' + esc(saran) + '</p></div>' +
-                (daftar || '<p class="text-sm opacity-75">Semua soal di subtes ini benar.</p>') +
-                '</div>';
-        }
-        window.pilihTabHasil = function (kode) {
-            if (!hasilCache) return;
-            document.getElementById('hasil-isi').innerHTML = renderHasilTab(kode);
-            document.querySelectorAll('#hasil-tabs button').forEach(function (b) {
-                b.className = tabClass(b.getAttribute('data-kode') === kode);
-            });
-        };
-        window.kembaliBeranda = function () {
-            document.getElementById('hasil-screen').classList.add('hidden');
-            document.getElementById('beranda-screen').classList.remove('hidden');
-        };
-
-        window.tampilkanBeranda = function () {
-            var sec = document.getElementById('beranda-screen');
-            var start = document.getElementById('start-screen');
-            var info = document.getElementById('beranda-info');
-            var daftar = document.getElementById('beranda-daftar');
-            var idt = document.getElementById('beranda-identitas');
-            if (!sec || !daftar) return;
-            if (start) start.classList.add('hidden');
-            sec.classList.remove('hidden');
-
-            authSb.auth.getSession().then(function (r) {
-                var u = r.data && r.data.session && r.data.session.user;
-                if (idt && u) idt.textContent = 'Email: ' + (u.email || '-');
-            }).catch(function () {});
-
-            daftar.addEventListener('click', function (e) {
-                var h = e.target.closest('button[data-hasil]');
-                if (h) { window.bukaHasil(h.getAttribute('data-hasil')); return; }
-                var b = e.target.closest('button[data-to]');
-                if (b) location.href = location.pathname + '?to=' + encodeURIComponent(b.getAttribute('data-to'));
-            });
-
-            window.panggilFungsi({ aksi: 'siswa_daftar_to' }).then(function (j) {
-                var list = j.tryouts || [];
-                if (idt && j.nomor_peserta) idt.textContent += '  ·  Nomor peserta: ' + j.nomor_peserta;
-                if (!list.length) { info.textContent = 'Belum ada TO yang dibuka. Tunggu pengumuman dari admin.'; return; }
-                info.textContent = 'Pilih TO. Setelah dimulai, satu TO hanya bisa dikerjakan sekali.';
-                daftar.innerHTML = list.map(kartuTO).join('');
-            }).catch(function (e) {
-                info.textContent = (e && e.code === 'tidak_aktif')
-                    ? 'Akun Anda belum aktif. Hubungi admin.'
-                    : 'Daftar TO gagal dimuat. Muat ulang halaman.';
-            });
-
-            // Logout otomatis setelah 30 menit tidak ada aktivitas (khusus beranda).
-            var batas = null;
-            function reset() {
-                clearTimeout(batas);
-                batas = setTimeout(function () { window.keluarSimulasi(); }, 30 * 60 * 1000);
-            }
-            ['click', 'keydown', 'touchstart', 'mousemove'].forEach(function (ev) {
-                document.addEventListener(ev, reset, { passive: true });
-            });
-            reset();
         };
 
         // Muat soal TO dari database. Kunci jawaban tidak diambil di sini.
@@ -366,9 +90,8 @@
         authSb.auth.getSession().then(function (res) {
             if (!(res.data && res.data.session)) { keMasuk(); return; }
             if (!window.TO_ID) {
-                // Tanpa ?to=: tampilkan beranda daftar TO. App simulasi belum dijalankan.
-                lolos();
-                siapkanHalaman(function () { window.tampilkanBeranda(); });
+                // Tanpa ?to=: pilih TO dari menu siswa di halaman login.
+                location.replace(HALAMAN_MASUK);
                 return;
             }
             return muatSoal().then(function () {
@@ -492,7 +215,7 @@
         }
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            #theme-toggle-bar, #keluar-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #res-cetak-wrap, #toast, #submit-modal { display: none !important; }
+            #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #res-cetak-wrap, #toast, #submit-modal { display: none !important; }
             #result-screen { display: block !important; }
             #res-category-cards, #res-advice-card { break-inside: avoid; }
             main { max-width: none !important; padding: 0 !important; }
@@ -501,24 +224,8 @@
 </head>
 <body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
 
-    <!-- Tombol Keluar -->
-    <div id="keluar-bar" class="absolute top-3 right-[96px] sm:top-4 sm:right-[108px] z-40">
-        <button
-            id="btn-keluar"
-            type="button"
-            onclick="window.keluarSimulasi()"
-            aria-label="Keluar dari simulasi"
-            class="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-full text-sm font-semibold bg-[#FAF6F0] text-[#1F3D2B] dark:bg-[#1F3D2B] dark:text-[#F4ECE1] border border-[#C8A27A]/60 shadow-sm hover:bg-[#E2D5C3] dark:hover:bg-[#2F523C] transition-colors duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
-        >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l-5-5 5-5M5 12h11"></path>
-            </svg>
-            Keluar
-        </button>
-    </div>
-
     <!-- Slide Icon Toggle Tema -->
-    <div id="theme-toggle-bar" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-40">
+    <div id="theme-toggle-bar" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40">
         <button
             id="btn-theme-toggle"
             type="button"
@@ -572,33 +279,7 @@
 
     <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:pt-16 sm:pb-10 flex-1 flex flex-col">
 
-        <!-- ==================== 1. BERANDA ==================== -->
-        <!-- ==================== 0. BERANDA DAFTAR TO ==================== -->
-        <section id="beranda-screen" class="hidden fade-in my-auto space-y-4 max-w-4xl w-full mx-auto">
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-                <div class="space-y-1">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">Daftar Tryout</h1>
-                    <p id="beranda-identitas" class="text-xs font-semibold opacity-75"></p>
-                </div>
-                <p id="beranda-info" class="text-sm font-medium opacity-80">Memuat daftar TO...</p>
-                <div id="beranda-daftar" class="grid gap-3"></div>
-            </div>
-        </section>
-
-        <section id="hasil-screen" class="hidden fade-in my-auto space-y-4 max-w-4xl w-full mx-auto">
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">Hasil Tryout</h1>
-                    <button type="button" onclick="window.kembaliBeranda()" class="text-sm font-bold underline text-[#1F3D2B] dark:text-[#F4ECE1] cursor-pointer">&larr; Daftar TO</button>
-                </div>
-                <p id="hasil-info" class="text-sm font-medium opacity-80"></p>
-                <div id="hasil-tabs" class="flex flex-wrap gap-2"></div>
-                <div id="hasil-isi" class="space-y-3"></div>
-            </div>
-        </section>
-
         <section id="start-screen" class="fade-in my-auto space-y-4">
-            <a href="./" class="text-sm font-bold underline text-[#1F3D2B] dark:text-[#F4ECE1]">&larr; Daftar TO</a>
             <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-10 shadow-sm max-w-4xl mx-auto transition-colors">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
                     <div class="md:col-span-7 text-center md:text-left space-y-4">
@@ -850,7 +531,7 @@
                     </div>
 
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                        <a href="./" class="min-h-[42px] inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] shadow-sm transition-all">
+                        <a href="https://nugol26.github.io/Siswa-TO-UTBK-2027/" class="min-h-[42px] inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] shadow-sm transition-all">
                             Kembali ke halaman siswa
                         </a>
                     </div>
@@ -1807,7 +1488,7 @@
             window.retryAIAdvice = function () { window.generateAIAdvice(); };
             window.cetakHasil = function () {
               var btn = document.getElementById('btn-cetak-hasil');
-              if (state.cetakSelesai) { window.location.href = './'; return; }
+              if (state.cetakSelesai) { window.location.href = 'https://nugol26.github.io/Siswa-TO-UTBK-2027/'; return; }
               if (state.cetakBerjalan) return;
               state.cetakBerjalan = true;
               btn.disabled = true;
