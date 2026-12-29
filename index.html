@@ -92,65 +92,191 @@
             if (s.skor > 0) return ['Sebagian', 'bg-amber-200 text-amber-900'];
             return ['Salah', 'bg-rose-600 text-white'];
         }
+        // ---- Kerjakan ulang soal yang salah dari TO siswa sendiri (tanpa timer, tidak mengubah skor) ----
+        var hasilTid = '', ulangQueue = [], ulangIdx = 0, ulangKode = '', ulangJawab = null, ulangBs = [], ulangHasil = null, ulangIsianVal = '';
+        function pilihSel(b) {
+            Array.prototype.forEach.call(b.parentNode.children, function (c) {
+                if (c.hasAttribute('data-idx')) c.className = tabClass(c === b) + ' block w-full text-left';
+                else c.className = tabClass(c === b);
+            });
+        }
+        function tampilSalahIsi(pesan) {
+            var info = document.getElementById('hasil-info');
+            if (info) info.textContent = pesan;
+        }
+        window.hasilKlik = function (e) {
+            var b = e.target.closest('button');
+            if (!b) return;
+            if (b.hasAttribute('data-ulang')) { window.mulaiUlang(b.getAttribute('data-ulang')); return; }
+            if (b.hasAttribute('data-idx')) { ulangJawab = Number(b.getAttribute('data-idx')); pilihSel(b); return; }
+            if (b.hasAttribute('data-bs')) { ulangBs[Number(b.getAttribute('data-bs'))] = b.getAttribute('data-v') === 'true'; pilihSel(b); return; }
+            if (b.id === 'ulang-cek') { cekUlang(); return; }
+            if (b.id === 'ulang-lanjut') {
+                ulangIdx++; ulangJawab = null; ulangBs = []; ulangHasil = null; ulangIsianVal = '';
+                if (ulangIdx < ulangQueue.length) renderUlang(); else selesaiUlang();
+                return;
+            }
+            if (b.id === 'ulang-kembali') window.pilihTabHasil(ulangKode);
+        };
+        window.mulaiUlang = function (kode) {
+            ulangKode = kode; ulangIdx = 0; ulangJawab = null; ulangBs = []; ulangHasil = null; ulangIsianVal = '';
+            document.getElementById('hasil-isi').innerHTML = '<p class="text-sm opacity-75">Memuat soal...</p>';
+            window.panggilFungsi({ aksi: 'siswa_ulang_daftar', tryout_id: hasilTid }).then(function (j) {
+                ulangQueue = (j.soal || []).filter(function (s) { return s.subtes === kode; });
+                if (!ulangQueue.length) {
+                    document.getElementById('hasil-isi').innerHTML = '<p class="text-sm">Tidak ada soal salah di subtes ini.</p>';
+                    return;
+                }
+                renderUlang();
+            }).catch(function () { tampilSalahIsi('Soal kerjakan ulang belum bisa dimuat.'); });
+        };
+        function renderUlang() {
+            var s = ulangQueue[ulangIdx];
+            var k = s.konten || {};
+            var fm = function (t) { return window.formatMathHtml ? window.formatMathHtml(t || '', true) : esc(t || ''); };
+            var kepala = '<div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-extrabold">Kerjakan ulang ' + esc(ulangKode) + ' · soal ' + (ulangIdx + 1) + ' dari ' + ulangQueue.length + '</p><button type="button" id="ulang-kembali" class="text-sm font-bold underline cursor-pointer">Kembali ke ringkasan</button></div>';
+            var passage = k.passage ? '<div class="text-sm whitespace-pre-line leading-relaxed p-3 rounded-xl bg-[#F4ECE1] dark:bg-[#16291E]">' + (k.passageTitle ? '<strong>' + esc(k.passageTitle) + '</strong>\n' : '') + fm(k.passage) + '</div>' : '';
+            var teks = '<div class="text-sm sm:text-base whitespace-pre-line leading-relaxed">' + fm(k.text) + '</div>';
+            var pilihan = '';
+            if (s.tipe === 'bs') {
+                pilihan = (k.statements || []).map(function (st, i) {
+                    var v = ulangBs[i];
+                    return '<div class="flex flex-wrap items-center justify-between gap-2 text-sm"><span>' + (i + 1) + '. ' + fm(st.text) + '</span><span class="flex gap-1">' +
+                        '<button type="button" data-bs="' + i + '" data-v="true" class="' + tabClass(v === true) + '">Benar</button>' +
+                        '<button type="button" data-bs="' + i + '" data-v="false" class="' + tabClass(v === false) + '">Salah</button></span></div>';
+                }).join('');
+            } else if (s.tipe === 'isian') {
+                pilihan = '<input id="ulang-isian" type="text" inputmode="decimal" placeholder="Tulis angka saja" value="' + esc(ulangIsianVal) + '" class="w-full rounded-xl border border-[#E2D5C3] dark:border-[#2F523C] px-3 py-2 text-sm bg-[#FAF6F0] dark:bg-[#16291E]">';
+            } else {
+                pilihan = (k.options || []).map(function (o, i) {
+                    return '<button type="button" data-idx="' + i + '" class="' + tabClass(ulangJawab === i) + ' block w-full text-left">' + String.fromCharCode(65 + i) + '. ' + fm(o) + '</button>';
+                }).join('');
+            }
+            var aksi;
+            if (ulangHasil) {
+                aksi = '<div class="p-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E] space-y-2">' +
+                    '<p class="text-sm font-extrabold">' + (ulangHasil.benar ? 'Benar' : 'Belum tepat') + '</p>' +
+                    '<p class="text-sm"><strong>Kunci:</strong> ' + fmtJawab(s.tipe, ulangHasil.kunci) + '</p>' +
+                    '<div class="text-sm whitespace-pre-line leading-relaxed"><strong>Pembahasan:</strong>\n' + fm(ulangHasil.pembahasan || 'Belum ada pembahasan.') + '</div></div>' +
+                    '<button type="button" id="ulang-lanjut" class="' + tabClass(true) + ' self-start">' + (ulangIdx + 1 < ulangQueue.length ? 'Soal berikutnya' : 'Selesai') + '</button>';
+            } else {
+                aksi = '<button type="button" id="ulang-cek" class="' + tabClass(true) + ' self-start">Cek jawaban</button>';
+            }
+            document.getElementById('hasil-isi').innerHTML = '<div class="space-y-3">' + kepala + passage + teks + '<div class="space-y-2">' + pilihan + '</div>' + aksi + '</div>';
+        }
+        function cekUlang() {
+            var s = ulangQueue[ulangIdx];
+            var n = (s.konten && s.konten.statements) ? s.konten.statements.length : 0;
+            var jawab = null, err = '';
+            if (s.tipe === 'bs') {
+                for (var i = 0; i < n; i++) if (typeof ulangBs[i] !== 'boolean') err = 'Isi Benar atau Salah untuk setiap pernyataan.';
+                jawab = ulangBs.slice(0, n);
+            } else if (s.tipe === 'isian') {
+                var el = document.getElementById('ulang-isian');
+                ulangIsianVal = el ? el.value : '';
+                jawab = ulangIsianVal.trim();
+                if (!jawab) err = 'Tulis jawabanmu dulu.';
+            } else {
+                jawab = ulangJawab;
+                if (jawab === null) err = 'Pilih jawaban dulu.';
+            }
+            if (err) { tampilSalahIsi(err); return; }
+            window.panggilFungsi({ aksi: 'siswa_ulang_cek', tryout_id: hasilTid, soal_id: s.id, jawaban: jawab }).then(function (j) {
+                ulangHasil = j;
+                renderUlang();
+            }).catch(function () { tampilSalahIsi('Jawaban belum bisa diperiksa. Coba lagi.'); });
+        }
+        function selesaiUlang() {
+            document.getElementById('hasil-isi').innerHTML = '<div class="space-y-3"><p class="text-sm font-extrabold">Selesai mengerjakan ulang ' + esc(ulangKode) + '.</p>' +
+                '<p class="text-sm opacity-80">Skor TO tidak berubah. Latihan ini hanya untuk memperdalam materi.</p>' +
+                '<button type="button" id="ulang-kembali" class="' + tabClass(true) + ' self-start">Kembali ke ringkasan</button></div>';
+        }
+
         window.bukaHasil = function (tid) {
+            hasilTid = tid;
+            document.getElementById('hasil-isi').onclick = window.hasilKlik;
             var bera = document.getElementById('beranda-screen');
             var sec = document.getElementById('hasil-screen');
             var info = document.getElementById('hasil-info');
-            var ringkas = document.getElementById('hasil-subtes');
-            var isi = document.getElementById('hasil-isi');
             bera.classList.add('hidden');
             sec.classList.remove('hidden');
             info.textContent = 'Memuat hasil...';
-            ringkas.innerHTML = '';
-            isi.innerHTML = '';
+            document.getElementById('hasil-tabs').innerHTML = '';
+            document.getElementById('hasil-isi').innerHTML = '';
             window.panggilFungsi({ aksi: 'siswa_hasil', tryout_id: tid }).then(function (j) {
-                var h = j.hasil || {};
-                var sub = h.subtes || {};
-                info.textContent = 'Hasil ' + tid + '. Buka pembahasan per soal di bawah.';
-                document.getElementById('hasil-saran').innerHTML = sarananSistem(h);
-                ringkas.innerHTML = Object.keys(sub).map(function (k) {
-                    var x = sub[k];
-                    return '<div class="p-4 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] space-y-1">' +
-                        '<p class="text-xs font-bold opacity-75">' + esc(k) + ' · ' + esc(NAMA_SUBTES[k] || '') + '</p>' +
-                        '<p class="text-xl font-extrabold">' + x.benar + ' / ' + x.total + ' benar</p>' +
-                        '<p class="text-xs opacity-75">Skor ' + Math.round(x.skor * 100) / 100 + '</p></div>';
+                hasilCache = j.hasil || { soal: [], subtes: {} };
+                info.textContent = 'Hasil ' + tid + '. Pilih subtes untuk melihat ringkasan dan pembahasan.';
+                document.getElementById('hasil-tabs').innerHTML = ['PU', 'PK', 'PM'].map(function (k) {
+                    return '<button type="button" data-kode="' + k + '" onclick="window.pilihTabHasil(\'' + k + '\')"></button>';
                 }).join('');
-                isi.innerHTML = (h.soal || []).map(function (s) {
-                    var st = statusSoal(s);
-                    return '<details class="p-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#FAF6F0] dark:bg-[#16291E]">' +
-                        '<summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2">' +
-                        '<span class="text-sm font-extrabold">' + esc(s.id) + '</span>' +
-                        '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + st[1] + '">' + st[0] + '</span></summary>' +
-                        '<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">' +
-                        '<div class="rounded-xl px-3 py-2 border border-[#E2D5C3] dark:border-[#2F523C]"><strong>Jawabanmu:</strong> ' + fmtJawab(s.tipe, s.jawaban) + '</div>' +
-                        '<div class="rounded-xl px-3 py-2 border border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + fmtJawab(s.tipe, s.kunci) + '</div></div>' +
-                        '<div class="mt-3 text-sm whitespace-pre-line leading-relaxed"><strong>Pembahasan:</strong>\n' + (window.formatMathHtml ? window.formatMathHtml(s.pembahasan || 'Belum ada pembahasan.', true) : esc(s.pembahasan || 'Belum ada pembahasan.')) + '</div>' +
-                        '</details>';
-                }).join('');
+                ['PU', 'PK', 'PM'].forEach(function (k) {
+                    var b = document.querySelector('#hasil-tabs button[data-kode="' + k + '"]');
+                    if (b) b.textContent = k + ' · ' + NAMA_SUBTES[k];
+                });
+                window.pilihTabHasil('PU');
             }).catch(function (e) {
                 info.textContent = 'Hasil belum bisa dimuat (' + esc((e && e.code) || 'gagal') + ').';
             });
         };
-        function sarananSistem(h) {
-            var sub = h.subtes || {};
-            var soal = h.soal || [];
-            var baris = [];
-            Object.keys(sub).forEach(function (k) {
-                var x = sub[k];
-                var pct = x.total ? x.benar / x.total : 0;
-                var kosong = soal.filter(function (s) { return s.subtes === k && !s.dijawab; }).length;
-                var salah = soal.filter(function (s) { return s.subtes === k && s.dijawab && s.skor < 1; }).map(function (s) { return s.id; });
-                var status = pct >= 0.8 ? 'Kuat' : pct >= 0.5 ? 'Cukup' : 'Perlu diperkuat';
-                var catatan = [];
-                if (kosong > 0) catatan.push(kosong + ' soal kosong. Usahakan menjawab semua, karena tidak ada pengurangan.');
-                if (salah.length) catatan.push('Soal salah: ' + salah.slice(0, 10).join(', ') + (salah.length > 10 ? ' dan lainnya.' : '.'));
-                baris.push('<div class="p-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] space-y-1">' +
-                    '<p class="text-sm font-extrabold">' + esc(k) + ' · ' + status + '</p>' +
-                    '<p class="text-xs opacity-80">' + (catatan.join(' ') || 'Tidak ada catatan khusus.') + '</p></div>');
-            });
-            return '<p class="text-xs font-bold opacity-75">Saran Sistem (tanpa AI)</p>' + baris.join('');
-        }
 
+        var hasilCache = null;
+        function tabClass(aktif) {
+            return 'min-h-[40px] px-4 py-2 rounded-xl text-sm font-extrabold cursor-pointer border ' +
+                (aktif ? 'bg-[#1F3D2B] text-[#F4ECE1] border-[#1F3D2B] dark:bg-[#C8A27A] dark:text-[#16291E] dark:border-[#C8A27A]'
+                       : 'bg-[#F4ECE1] text-[#1F3D2B] border-[#E2D5C3] dark:bg-[#16291E] dark:text-[#F4ECE1] dark:border-[#2F523C]');
+        }
+        function statBox(label, nilai) {
+            return '<div class="p-3 rounded-xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E]">' +
+                '<p class="text-[11px] font-bold opacity-75">' + label + '</p><p class="text-lg font-extrabold">' + nilai + '</p></div>';
+        }
+        function renderHasilTab(kode) {
+            var sub = (hasilCache.subtes || {})[kode] || { benar: 0, total: 0, skor: 0 };
+            var soal = (hasilCache.soal || []).filter(function (s) { return s.subtes === kode; });
+            var kosong = soal.filter(function (s) { return !s.dijawab; }).length;
+            var waktu = soal.reduce(function (a, s) { return a + (s.waktu || 0); }, 0);
+            var salah = soal.filter(function (s) { return s.skor < 1; });
+            var salahDijawab = salah.filter(function (s) { return s.dijawab; });
+            var hitung = {};
+            salahDijawab.forEach(function (s) { var t = s.topic || 'umum'; hitung[t] = (hitung[t] || 0) + 1; });
+            var topikTop = Object.keys(hitung).sort(function (a, b) { return hitung[b] - hitung[a]; })[0];
+            var pool = salahDijawab.length ? salahDijawab : salah;
+            var saran = pool.length
+                ? 'Coba ulang ' + Math.min(2, pool.length) + ' soal ini: ' + pool.slice(0, 2).map(function (s) { return s.id; }).join(', ') +
+                  (topikTop ? '. Topik yang paling sering salah: ' + topikTop + '.' : '.')
+                : 'Tidak ada soal salah di subtes ini.';
+            var daftar = salah.map(function (s) {
+                var st = statusSoal(s);
+                return '<details class="p-4 rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#FAF6F0] dark:bg-[#16291E]">' +
+                    '<summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2">' +
+                    '<span class="text-sm font-extrabold">' + esc(s.id) + (s.topic ? ' · ' + esc(s.topic) : '') + '</span>' +
+                    '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + st[1] + '">' + st[0] + '</span></summary>' +
+                    '<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">' +
+                    '<div class="rounded-xl px-3 py-2 border border-[#E2D5C3] dark:border-[#2F523C]"><strong>Jawabanmu:</strong> ' + fmtJawab(s.tipe, s.jawaban) + '</div>' +
+                    '<div class="rounded-xl px-3 py-2 border border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + fmtJawab(s.tipe, s.kunci) + '</div></div>' +
+                    '<p class="text-xs opacity-75 mt-2">Waktu: ' + mmss(s.waktu || 0) + '</p>' +
+                    '<div class="mt-3 text-sm whitespace-pre-line leading-relaxed"><strong>Pembahasan:</strong>\n' +
+                    (window.formatMathHtml ? window.formatMathHtml(s.pembahasan || 'Belum ada pembahasan.', true) : esc(s.pembahasan || 'Belum ada pembahasan.')) +
+                    '</div></details>';
+            }).join('');
+            return '<div class="space-y-3">' +
+                (salah.length ? '<button type="button" data-ulang="' + esc(kode) + '" class="' + tabClass(false) + ' self-start">Kerjakan ulang soal salah ' + esc(kode) + ' (' + salah.length + ')</button>' : '') +
+                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+                statBox('Benar', (sub.benar || 0) + ' / ' + (sub.total || 0)) +
+                statBox('Kosong', kosong) +
+                statBox('Waktu', mmss(waktu)) +
+                statBox('Skor', Math.round((sub.skor || 0) * 100) / 100) + '</div>' +
+                '<div class="p-4 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C]">' +
+                '<p class="text-xs font-bold opacity-75">Saran</p><p class="text-sm font-semibold">' + esc(saran) + '</p></div>' +
+                (daftar || '<p class="text-sm opacity-75">Semua soal di subtes ini benar.</p>') +
+                '</div>';
+        }
+        window.pilihTabHasil = function (kode) {
+            if (!hasilCache) return;
+            document.getElementById('hasil-isi').innerHTML = renderHasilTab(kode);
+            document.querySelectorAll('#hasil-tabs button').forEach(function (b) {
+                b.className = tabClass(b.getAttribute('data-kode') === kode);
+            });
+        };
         window.kembaliBeranda = function () {
             document.getElementById('hasil-screen').classList.add('hidden');
             document.getElementById('beranda-screen').classList.remove('hidden');
@@ -366,7 +492,7 @@
         }
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            #theme-toggle-bar, #keluar-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast, #submit-modal { display: none !important; }
+            #theme-toggle-bar, #keluar-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #res-cetak-wrap, #toast, #submit-modal { display: none !important; }
             #result-screen { display: block !important; }
             #res-category-cards, #res-advice-card { break-inside: avoid; }
             main { max-width: none !important; padding: 0 !important; }
@@ -466,8 +592,7 @@
                     <button type="button" onclick="window.kembaliBeranda()" class="text-sm font-bold underline text-[#1F3D2B] dark:text-[#F4ECE1] cursor-pointer">&larr; Daftar TO</button>
                 </div>
                 <p id="hasil-info" class="text-sm font-medium opacity-80"></p>
-                <div id="hasil-subtes" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-                <div id="hasil-saran" class="space-y-3"></div>
+                <div id="hasil-tabs" class="flex flex-wrap gap-2"></div>
                 <div id="hasil-isi" class="space-y-3"></div>
             </div>
         </section>
@@ -725,15 +850,9 @@
                     </div>
 
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                        <button type="button" onclick="window.printResults()" class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">
-                            Cetak Hasil
-                        </button>
-                        <button type="button" onclick="window.copySummary()" class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] shadow-sm transition-all cursor-pointer">
-                            Salin Ringkasan
-                        </button>
-                        <button type="button" onclick="window.restartSimulation()" class="col-span-2 sm:col-span-1 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
-                            Ulangi Simulasi
-                        </button>
+                        <a href="./" class="min-h-[42px] inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] shadow-sm transition-all">
+                            Kembali ke halaman siswa
+                        </a>
                     </div>
                 </div>
 
@@ -766,6 +885,9 @@
                 <div id="res-review-list" class="divide-y divide-[#E2D5C3] dark:divide-[#2F523C]"></div>
             </div>
             <div id="res-result-actions" class="hidden"></div>
+            <div id="res-cetak-wrap" class="flex justify-end pt-2">
+                <button id="btn-cetak-hasil" type="button" onclick="window.cetakHasil()" class="min-h-[48px] px-6 py-3 rounded-xl text-sm font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">Cetak Hasil</button>
+            </div>
         </section>
 
     </main>
@@ -1322,7 +1444,9 @@
             function kirimKeServer() {
                 var jawaban = {};
                 ALL_QUESTIONS.forEach(function (q, i) { jawaban[q.id] = state.answers[i]; });
-                return window.panggilFungsi({ aksi: 'submit', tryout_id: TO_ID, jawaban: jawaban }).then(function (res) {
+                var waktu = {};
+                ALL_QUESTIONS.forEach(function (q, i) { waktu[q.id] = Math.round((state.timeSpent && state.timeSpent[i]) || 0); });
+                return window.panggilFungsi({ aksi: 'submit', tryout_id: TO_ID, jawaban: jawaban, waktu: waktu }).then(function (res) {
                     if (!res.hasil) throw { code: 'hasil_kosong' };
                     applyHasil(res.hasil);
                     return res;
@@ -1491,7 +1615,7 @@
                 if (state.reviewOnly) {
                     actionBox.innerHTML = '';
                 } else if (state.adviceReady) {
-                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-80 font-semibold">Analisis selesai.</p><button type="button" onclick="window.openDiscussion()" class="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Cek Pembahasan</button></div>';
+                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-80 font-semibold">Analisis selesai.</p><span class="text-xs font-bold opacity-70">Pembahasan sudah tampil di bawah.</span></div>';
                 } else {
                     var remaining = wrongCount - validatedCount;
                     var aiDisabled = remaining > 0 || state.aiGenerating;
@@ -1681,6 +1805,36 @@
                 clearAllTimers(); state.aiGenerating = false; renderResult(); showScreen('result-screen');
             };
             window.retryAIAdvice = function () { window.generateAIAdvice(); };
+            window.cetakHasil = function () {
+              var btn = document.getElementById('btn-cetak-hasil');
+              if (state.cetakSelesai) { window.location.href = './'; return; }
+              if (state.cetakBerjalan) return;
+              state.cetakBerjalan = true;
+              btn.disabled = true;
+              clearAllTimers();
+              resetLoadingVisual();
+              showScreen('loading-screen');
+              document.getElementById('loading-title').textContent = 'Sedang Menyusun Result Final';
+              document.getElementById('loading-phase-label').textContent = 'Menyimpan hasil terbaru';
+              document.getElementById('loading-countdown').textContent = 'Menunggu server';
+              document.getElementById('loading-progress-bar').style.width = '70%';
+              renderLoadingStepsList(['Menyimpan hasil terbaru', 'Menghapus hasil percobaan sebelumnya', 'Menyiapkan beranda'], 1);
+              window.panggilFungsi({ aksi: 'siswa_simpan_hasil', tryout_id: TO_ID }).then(function () {
+                  state.cetakBerjalan = false;
+                  state.cetakSelesai = true;
+                  document.getElementById('loading-progress-bar').style.width = '100%';
+                  document.getElementById('loading-countdown').textContent = 'Selesai';
+                  showScreen('result-screen');
+                  btn.disabled = false;
+                  btn.textContent = 'Lihat Hasil';
+              }).catch(function () {
+                  state.cetakBerjalan = false;
+                  showScreen('result-screen');
+                  btn.disabled = false;
+                  alert('Hasil belum tersimpan. Silakan tekan Cetak Hasil lagi.');
+              });
+            };
+
             window.openDiscussion = function () { state.reviewOnly = true; state.reviewFilter = 'all'; renderResult(); };
             window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); };
             window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
