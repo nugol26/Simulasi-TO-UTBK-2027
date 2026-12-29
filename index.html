@@ -971,8 +971,9 @@
             });
 
             // Enter pada kolom isian: simpan jawaban, lalu lanjut ke soal berikutnya.
-            document.getElementById('quiz-screen').addEventListener('keydown', function (e) {
+            document.addEventListener('keydown', function (e) {
                 if (e.key !== 'Enter' || !e.target) return;
+                if (document.getElementById('quiz-screen').classList.contains('hidden')) return;
                 if (e.target.id !== 'isian-input') {
                     var gx = globalIdx(state.phaseIdx, state.qIdxInPhase);
                     var qx = ALL_QUESTIONS[gx];
@@ -1184,6 +1185,8 @@
             }
 
             function renderResult() {
+                var wrapCetak = document.getElementById('res-cetak-wrap');
+                if (wrapCetak) wrapCetak.classList.toggle('hidden', !state.adviceReady);
                 var total = ALL_QUESTIONS.length;
                 var correctTotal = sumScore();
                 var wrongIndices = [];
