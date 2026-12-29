@@ -469,7 +469,6 @@
                         </div>
                         <div id="quiz-nav-grid" class="grid grid-cols-5 gap-2"></div>
                     </div>
-                    <button type="button" onclick="window.abandonSimulation()" class="w-full text-xs font-bold underline opacity-70 hover:opacity-100 cursor-pointer py-1">Batalkan simulasi &amp; mulai dari awal</button>
                 </aside>
             </div>
         </section>
@@ -1543,13 +1542,6 @@
             window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); };
             window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
             window.restartSimulation = function () { clearSession(); clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
-            window.abandonSimulation = function () {
-                if (!window.confirm('Batalkan simulasi ini? Semua jawaban yang sudah diisi akan hilang.')) return;
-                clearAllTimers();
-                clearSession();
-                state.view = 'start';
-                showScreen('start-screen');
-            };
             window.copySummary = function () {
                 var ok = fmtScore(sumScore());
                 var txt = 'HASIL SIMULASI TO UTBK 2027 (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
