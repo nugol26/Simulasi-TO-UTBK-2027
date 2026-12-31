@@ -31,6 +31,18 @@
         }
         if (EMBED) window.addEventListener('storage', function (e) { if (e.key === 'nugol_to_utbk_theme' && window.applyTheme) window.applyTheme(e.newValue === 'dark' ? 'dark' : 'light'); });
         if (EMBED) window.addEventListener('load', function () { kirimTinggi(); if ('ResizeObserver' in window) new ResizeObserver(kirimTinggi).observe(document.body); });
+        // Aktivitas siswa di dalam kartu dikabarkan ke menu (maks. sekali per 30 detik), supaya logout otomatis tidak terpicu saat mengerjakan.
+        if (EMBED && window.parent !== window) {
+            var terakhirAktif = 0;
+            ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (ev) {
+                window.addEventListener(ev, function () {
+                    var kini = Date.now();
+                    if (kini - terakhirAktif < 30000) return;
+                    terakhirAktif = kini;
+                    window.parent.postMessage({ aktivitas: 1 }, 'https://nugol26.github.io');
+                }, { passive: true });
+            });
+        }
         // TO dipilih dari beranda lewat ?to=TO-x. Tanpa parameter = tampil beranda.
         var TO_PARAM = new URLSearchParams(location.search).get('to') || '';
         window.TO_ID = /^[A-Za-z0-9-]{1,30}$/.test(TO_PARAM) ? TO_PARAM : '';
@@ -1266,6 +1278,28 @@
                 return 'Jawaban belum berhasil dikirim.';
             }
 
+            // Centang yang digambar pelan-pelan, lalu judulnya berganti jadi "Jawaban tersimpan".
+            function tampilCentangSelesai() {
+                if (!document.getElementById('gaya-centang')) {
+                    document.head.insertAdjacentHTML('beforeend',
+                        '<style id="gaya-centang">' +
+                        '@keyframes lingkarCentang{to{stroke-dashoffset:0}}' +
+                        '@keyframes garisCentang{to{stroke-dashoffset:0}}' +
+                        '.centang-svg{color:#1F3D2B}html.dark .centang-svg{color:#C8A27A}' +
+                        '.centang-lingkar{stroke-dasharray:151;stroke-dashoffset:151;animation:lingkarCentang .6s ease-out forwards}' +
+                        '.centang-garis{stroke-dasharray:40;stroke-dashoffset:40;animation:garisCentang .4s .55s ease-out forwards}' +
+                        '</style>');
+                }
+                var wrap = document.getElementById('loading-spinner-wrap');
+                if (wrap) {
+                    wrap.innerHTML = '<svg class="centang-svg" viewBox="0 0 52 52" width="40" height="40" aria-hidden="true">' +
+                        '<circle class="centang-lingkar" cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/>' +
+                        '<path class="centang-garis" d="M15 27 L23 35 L38 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                }
+                document.getElementById('loading-title').textContent = 'Jawaban tersimpan';
+                document.getElementById('loading-phase-label').textContent = 'Selesai';
+            }
+
             function startLoadingAnalysis() {
                 state.adviceReady = false; state.adviceLoading = false; state.reviewOnly = false;
                 state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
@@ -1276,9 +1310,18 @@
                     'Menyimpan waktu pengerjaan',
                     'Menyelesaikan percobaan'
                 ], function () {
+                    // Semua tahap ditandai selesai. Centang baru dianimasikan setelah server membalas.
+                    var langkah = [
+                        'Memastikan semua jawaban tercatat',
+                        'Mengunci jawaban untuk penilaian',
+                        'Menyimpan waktu pengerjaan',
+                        'Menyelesaikan percobaan'
+                    ];
+                    renderLoadingStepsList(langkah, langkah.length);
                     kirim.then(function (res) {
                         clearSession();
-                        tampilkanPopupSelesai(res && res.rilis_at);
+                        tampilCentangSelesai();
+                        setTimeout(function () { tampilkanPopupSelesai(res && res.rilis_at); }, 1800);
                     }).catch(function (e) {
                         document.getElementById('loading-title').textContent = 'Hasil belum tersimpan';
                         document.getElementById('loading-error-text').textContent =
