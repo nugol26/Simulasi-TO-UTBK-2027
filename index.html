@@ -13,14 +13,23 @@
     <title>Simulasi TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
     <style>html.auth-pending body { visibility: hidden; }</style>
     <script>document.documentElement.classList.add('auth-pending');</script>
+    <script>(function () { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed'); })();</script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
     (function () {
         var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
         var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zu2X57faYlOdC4TEDC0q6A_mKgHK51o';
         var HALAMAN_MASUK = 'https://nugol26.github.io/Siswa-TO-UTBK-2027/';
+        var EMBED = document.documentElement.classList.contains('embed');
         function lolos() { document.documentElement.classList.remove('auth-pending'); }
-        function keMasuk() { location.replace(HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href)); }
+        function keMasuk() { var t = HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href.replace(/[?&]embed=1/, '')); (EMBED ? window.top : window).location.replace(t); }
+        // Di dalam menu siswa (iframe): kirim tinggi konten ke halaman induk.
+        function kirimTinggi() {
+            if (!EMBED || window.parent === window) return;
+            window.parent.postMessage({ tinggiSimulasi: document.documentElement.scrollHeight, to: window.TO_ID }, 'https://nugol26.github.io');
+        }
+        if (EMBED) window.addEventListener('storage', function (e) { if (e.key === 'nugol_to_utbk_theme' && window.applyTheme) window.applyTheme(e.newValue === 'dark' ? 'dark' : 'light'); });
+        if (EMBED) window.addEventListener('load', function () { kirimTinggi(); if ('ResizeObserver' in window) new ResizeObserver(kirimTinggi).observe(document.body); });
         // TO dipilih dari beranda lewat ?to=TO-x. Tanpa parameter = tampil beranda.
         var TO_PARAM = new URLSearchParams(location.search).get('to') || '';
         window.TO_ID = /^[A-Za-z0-9-]{1,30}$/.test(TO_PARAM) ? TO_PARAM : '';
@@ -54,10 +63,38 @@
 
         // Tampilkan judul TO dari database di judul halaman dan heading.
         function pasangJudul() {
-            var j = window.TO_NAMA;
-            if (!j) return;
-            document.title = j + ' | Nugol';
-            document.querySelectorAll('[data-judul-to]').forEach(function (el) { el.textContent = j; });
+            var P = new URLSearchParams(location.search);
+            var j = window.TO_NAMA || P.get('judul') || '';
+            if (j) {
+                document.title = j + ' | Nugol';
+                document.querySelectorAll('[data-judul-to]').forEach(function (el) { el.textContent = j; });
+            }
+            var sub = window.TO_SUBTES || [];
+            var total = sub.reduce(function (acc, x) { return acc + (x.durasi_detik || 0); }, 0) || parseInt(P.get('total') || '0', 10);
+            var it = document.getElementById('info-total');
+            if (it && total) it.textContent = Math.floor(total / 60) + ' Menit ' + (total % 60) + ' Detik';
+            var iu = document.getElementById('info-urutan');
+            var urutanTeks = sub.length ? sub.map(function (x) { return x.kode; }).join(' → ') : (P.get('urutan') || '').split(',').filter(Boolean).join(' → ');
+            if (iu && urutanTeks) iu.textContent = urutanTeks;
+            var st = window.TO_STATUS || P.get('st') || '';
+            var tutup = !!st && st !== 'dibuka';
+            window.TO_DITUTUP = tutup;
+            var pill = document.getElementById('status-to');
+            if (pill && st) {
+                pill.classList.remove('hidden');
+                pill.textContent = tutup ? 'Ditutup' : 'Dibuka';
+                pill.className = 'px-3 py-1 rounded-full text-[11px] font-bold ' + (tutup
+                    ? 'bg-rose-600/15 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
+                    : 'bg-[#1F3D2B]/15 text-[#1F3D2B] dark:bg-[#C8A27A]/20 dark:text-[#C8A27A]');
+            }
+            if (tutup) {
+                ['badge-pu', 'badge-pk', 'badge-pm', 'data-health-note'].forEach(function (id) {
+                    var el = document.getElementById(id); if (el) el.classList.add('hidden');
+                });
+                var bt = document.getElementById('btn-start');
+                if (bt) { bt.disabled = true; bt.textContent = 'TO ditutup'; }
+            }
+            kirimTinggi();
         }
 
         // Muat soal TO dari database. Kunci jawaban tidak diambil di sini.
@@ -65,11 +102,13 @@
             return Promise.all([
                 authSb.from('soal').select('id, subtes, nomor, tipe, konten').eq('tryout_id', TO_ID).order('nomor'),
                 authSb.from('tryout_subtes').select('kode, durasi_detik, urutan').eq('tryout_id', TO_ID).order('urutan'),
-                authSb.from('tryouts').select('nama').eq('id', TO_ID).maybeSingle()
+                authSb.from('tryouts').select('nama, status').eq('id', TO_ID).maybeSingle()
             ]).then(function (r) {
                 if (r[0].error || r[1].error) throw new Error('gagal_muat');
                 // Judul TO dari database (kolom nama di admin). Kosong = pakai judul bawaan.
                 window.TO_NAMA = (!r[2].error && r[2].data && r[2].data.nama) ? r[2].data.nama : '';
+                window.TO_STATUS = (!r[2].error && r[2].data) ? r[2].data.status : '';
+                window.TO_SUBTES = r[1].data || [];
                 var namaSubtes = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
                 ['PU', 'PK', 'PM'].forEach(function (kode) {
                     var sub = r[1].data.filter(function (x) { return x.kode === kode; })[0];
@@ -110,12 +149,16 @@
                 siapkanHalaman(function () {
                     pasangJudul();
                     if (typeof window.__startApp === 'function') window.__startApp();
+                    if (new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2') && typeof window.startSimulation === 'function') window.startSimulation();
                 });
             }).catch(function () {
                 lolos();
                 siapkanHalaman(function () {
                     var b = document.getElementById('btn-start');
-                    if (b) { b.disabled = true; b.textContent = 'Soal belum bisa dimuat. Muat ulang halaman.'; }
+                    var cap = document.getElementById('caption-muat');
+                    if (cap) cap.classList.remove('hidden');
+                    kirimTinggi();
+                    if (b) { b.disabled = false; b.textContent = 'Muat ulang'; b.onclick = function () { location.reload(); }; }
                 });
             });
         }).catch(keMasuk);
@@ -238,6 +281,13 @@
             main { max-width: none !important; padding: 0 !important; }
         }
     </style>
+<style>
+        html.embed body { background: transparent !important; padding: 0 !important; min-height: 0 !important; display: block !important; }
+        html.embed #theme-toggle-bar { display: none !important; }
+        html.embed main { padding: 0 !important; max-width: none !important; }
+        html.embed #start-screen { margin: 0 !important; }
+        html.embed #start-screen > div { box-shadow: none !important; }
+    </style>
 </head>
 <body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
 
@@ -336,14 +386,15 @@
                     </div>
 
                     <div class="md:col-span-5 bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex justify-end"><span id="status-to" class="hidden px-3 py-1 rounded-full text-[11px] font-bold"></span></div>
                         <div class="space-y-2.5 text-xs sm:text-sm">
                             <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
                                 <span class="font-semibold opacity-75">Total Waktu</span>
-                                <span class="font-extrabold">70 Menit 30 Detik</span>
+                                <span id="info-total" class="font-extrabold">70 Menit 30 Detik</span>
                             </div>
                             <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
                                 <span class="font-semibold opacity-75">Subtes</span>
-                                <span class="font-extrabold">PU &rarr; PK &rarr; PM</span>
+                                <span id="info-urutan" class="font-extrabold">PU &rarr; PK &rarr; PM</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="font-semibold opacity-75">Evaluasi</span>
@@ -351,6 +402,7 @@
                             </div>
                         </div>
 
+                        <p id="caption-muat" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300">Soal belum berhasil dimuat. Tekan Muat ulang untuk mencoba lagi.</p>
                         <button
                             id="btn-start"
                             type="button"
@@ -717,6 +769,26 @@
                         updatedAt: Date.now()
                     }));
                 } catch (e) {}
+                jadwalkanKirimJawaban();
+            }
+
+            // Kirim jawaban sementara ke server (simpan_jawaban), supaya tersimpan kalau waktu habis
+            // atau browser tertutup. Hanya dikirim kalau jawaban berubah sejak pengiriman terakhir.
+            var jawabanTerkirim = '';
+            var timerKirimJawaban = null;
+            function jadwalkanKirimJawaban() {
+                clearTimeout(timerKirimJawaban);
+                timerKirimJawaban = setTimeout(kirimJawabanSementara, 1500);
+            }
+            function kirimJawabanSementara() {
+                if (state.view !== 'quiz' || !TO_ID || !window.panggilFungsi) return;
+                var kini = JSON.stringify(state.answers);
+                if (kini === jawabanTerkirim) return;
+                var jawaban = {};
+                ALL_QUESTIONS.forEach(function (q, i) { jawaban[q.id] = state.answers[i]; });
+                window.panggilFungsi({ aksi: 'simpan_jawaban', tryout_id: TO_ID, jawaban: jawaban })
+                    .then(function () { jawabanTerkirim = kini; })
+                    .catch(function () { /* gagal sementara: akan dicoba lagi saat jawaban berikutnya berubah */ });
             }
             function loadSession() {
                 try {
@@ -748,7 +820,7 @@
                     if (!ph.questions.length) empty.push(ph.code);
                 });
                 var note = document.getElementById('data-health-note');
-                if (note && empty.length) {
+                if (note && empty.length && !window.TO_DITUTUP) {
                     note.classList.remove('hidden');
                     note.textContent = 'Peringatan: berkas soal belum termuat lengkap untuk ' + empty.join(', ') + '.';
                 }
@@ -1352,6 +1424,10 @@
             }
 
             window.startSimulation = async function () {
+                if (document.documentElement.classList.contains('embed')) {
+                    window.top.location.href = 'https://nugol26.github.io/Simulasi-TO-UTBK-2027/?to=' + encodeURIComponent(window.TO_ID) + '&mulai=1';
+                    return;
+                }
                 if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
                 var firstIdx = nextPlayablePhase(0);
                 if (firstIdx === -1) { showToast('Bank soal belum termuat.'); return; }
