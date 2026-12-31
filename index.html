@@ -1447,22 +1447,23 @@
                 }
                 // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
                 var baru = (Date.now() - new Date(mulai.mulai_at).getTime()) < 60000;
-               if (!baru) {
-    // Percobaan masih berjalan: lanjutkan dari sesi lokal di browser ini, kalau sesinya cocok.
-    var lokal = loadSession();
-    var mulaiLama = new Date(mulai.mulai_at).getTime();
-    var sisaLama = Math.floor((new Date(mulai.deadline_at).getTime() - Date.now()) / 1000);
-    if (lokal && ALL_QUESTIONS.length && sisaLama > 0 && !(mulaiLama > (Number(lokal.updatedAt) || 0) + 5000)) {
-        applySessionToState(lokal);
-        state.remainingSec = Math.min(state.remainingSec, sisaLama);
-        showScreen('quiz-screen', true);
-        renderQuiz();
-        startTimer();
-        return;
-    }
-    showToast('Percobaan Anda masih berjalan, tetapi sesinya tidak ada di browser ini. Buka lagi di browser tempat Anda mulai, atau hubungi admin.');
-    return;
-}
+                if (!baru) {
+                    // Percobaan masih berjalan: lanjutkan dari sesi lokal di browser ini, kalau sesinya cocok.
+                    var lokal = loadSession();
+                    var mulaiLama = new Date(mulai.mulai_at).getTime();
+                    var sisaLama = Math.floor((new Date(mulai.deadline_at).getTime() - Date.now()) / 1000);
+                    if (lokal && ALL_QUESTIONS.length && sisaLama > 0 && !(mulaiLama > (Number(lokal.updatedAt) || 0) + 5000)) {
+                        applySessionToState(lokal);
+                        state.remainingSec = Math.min(state.remainingSec, sisaLama);
+                        showScreen('quiz-screen', true);
+                        renderQuiz();
+                        startTimer();
+                        return;
+                    }
+                    showToast('Percobaan Anda masih berjalan, tetapi sesinya tidak ada di browser ini. Buka lagi di browser tempat Anda mulai, atau hubungi admin.');
+                    return;
+                }
+
                 clearSession();
                 clearAllTimers();
                 state.phaseIdx = firstIdx; state.qIdxInPhase = 0;
@@ -1660,7 +1661,9 @@
 
             syncBadgeCounts();
             var saved = loadSession();
-            if (saved && ALL_QUESTIONS.length) {
+            // Di dalam kartu (menu siswa), lembar kerja tidak dibuka. Siswa melanjutkan dari tombol Mulai di kartu,
+            // yang membuka halaman simulasi penuh.
+            if (saved && ALL_QUESTIONS.length && !document.documentElement.classList.contains('embed')) {
                 // Sesi lokal hanya dipulihkan kalau percobaan di server masih berjalan dan belum habis.
                 window.panggilFungsi({ aksi: 'cek', tryout_id: TO_ID }).then(function (m) {
                     var mulaiServer = new Date(m.mulai_at).getTime();
