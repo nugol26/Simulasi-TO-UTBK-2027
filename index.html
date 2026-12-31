@@ -149,7 +149,10 @@
                 siapkanHalaman(function () {
                     pasangJudul();
                     if (typeof window.__startApp === 'function') window.__startApp();
-                    if (new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2') && typeof window.startSimulation === 'function') window.startSimulation();
+                    var minta = new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2');
+                    // Saat datang dari tombol Mulai, langsung tampilkan layar loading (bukan kartu), sampai soal siap.
+                    if (minta && typeof showScreen === 'function') showScreen('loading-screen');
+                    if (minta && typeof window.startSimulation === 'function') window.startSimulation();
                 });
             }).catch(function () {
                 lolos();
