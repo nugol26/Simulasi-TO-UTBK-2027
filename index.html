@@ -11,9 +11,10 @@
     <meta name="format-detection" content="telephone=no">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
     <title>Simulasi TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
-    <style>html.auth-pending body { visibility: hidden; }</style>
+    <style>html.auth-pending body { visibility: hidden; } html.mulai-langsung #start-screen { display: none !important; }</style>
     <script>document.documentElement.classList.add('auth-pending');</script>
     <script>(function () { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed'); })();</script>
+    <script>(function () { try { if (new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2')) document.documentElement.classList.add('mulai-langsung'); } catch (e) {} })();</script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
     (function () {
@@ -152,6 +153,7 @@
                     var minta = new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2');
                     // Saat datang dari tombol Mulai, langsung tampilkan layar loading (bukan kartu), sampai soal siap.
                     if (minta && typeof showScreen === 'function') showScreen('loading-screen');
+                    if (minta) document.documentElement.classList.remove('mulai-langsung');
                     if (minta && typeof window.startSimulation === 'function') window.startSimulation();
                 });
             }).catch(function () {
@@ -1445,23 +1447,22 @@
                 }
                 // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
                 var baru = (Date.now() - new Date(mulai.mulai_at).getTime()) < 60000;
-                if (!baru) {
-                    // Percobaan masih berjalan: lanjutkan dari sesi lokal di browser ini, kalau sesinya cocok.
-                    var lokal = loadSession();
-                    var mulaiLama = new Date(mulai.mulai_at).getTime();
-                    var sisaLama = Math.floor((new Date(mulai.deadline_at).getTime() - Date.now()) / 1000);
-                    if (lokal && ALL_QUESTIONS.length && sisaLama > 0 && !(mulaiLama > (Number(lokal.updatedAt) || 0) + 5000)) {
-                        applySessionToState(lokal);
-                        state.remainingSec = Math.min(state.remainingSec, sisaLama);
-                        showScreen('quiz-screen', true);
-                        renderQuiz();
-                        startTimer();
-                        return;
-                    }
-                    showToast('Percobaan Anda masih berjalan, tetapi sesinya tidak ada di browser ini. Buka lagi di browser tempat Anda mulai, atau hubungi admin.');
-                    return;
-                }
-
+               if (!baru) {
+    // Percobaan masih berjalan: lanjutkan dari sesi lokal di browser ini, kalau sesinya cocok.
+    var lokal = loadSession();
+    var mulaiLama = new Date(mulai.mulai_at).getTime();
+    var sisaLama = Math.floor((new Date(mulai.deadline_at).getTime() - Date.now()) / 1000);
+    if (lokal && ALL_QUESTIONS.length && sisaLama > 0 && !(mulaiLama > (Number(lokal.updatedAt) || 0) + 5000)) {
+        applySessionToState(lokal);
+        state.remainingSec = Math.min(state.remainingSec, sisaLama);
+        showScreen('quiz-screen', true);
+        renderQuiz();
+        startTimer();
+        return;
+    }
+    showToast('Percobaan Anda masih berjalan, tetapi sesinya tidak ada di browser ini. Buka lagi di browser tempat Anda mulai, atau hubungi admin.');
+    return;
+}
                 clearSession();
                 clearAllTimers();
                 state.phaseIdx = firstIdx; state.qIdxInPhase = 0;
