@@ -338,7 +338,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border border-[#C8A27A]/40 dark:border-[#1F3D2B]/20 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg whitespace-nowrap">
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border border-[#C8A27A]/40 dark:border-[#1F3D2B]/20 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg w-max max-w-[calc(100vw-2rem)] text-center">
         Ringkasan berhasil disalin!
     </div>
 
@@ -564,12 +564,12 @@
                             <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V1C5.925 1 1 5.925 1 12h3z"></path>
                         </svg>
                     </div>
-                    <h2 id="loading-title" class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Mengecek Hasil Simulasi...</h2>
+                    <h2 id="loading-title" class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Menyiapkan simulasi...</h2>
                 </div>
 
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2 text-xs font-bold">
-                        <span id="loading-phase-label" class="text-[#1F3D2B] dark:text-[#C8A27A]">Tahap 1 • Pemeriksaan hasil</span>
+                        <span id="loading-phase-label" class="text-[#1F3D2B] dark:text-[#C8A27A]">Tahap 1 • Menyiapkan soal</span>
                         <span id="loading-countdown" class="font-mono text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-0.5 rounded-full shrink-0">5s</span>
                     </div>
                     <div class="w-full h-3 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
@@ -736,7 +736,7 @@
                 if (!el) return;
                 el.textContent = msg;
                 el.classList.remove('hidden');
-                setTimeout(function () { el.classList.add('hidden'); }, 2200);
+                setTimeout(function () { el.classList.add('hidden'); }, 4500);
             }
             function showScreen(id, skipScroll) {
                 ['start-screen', 'quiz-screen', 'loading-screen', 'result-screen'].forEach(function (k) {
@@ -1265,7 +1265,7 @@
                     '<div style="background:#FAF6F0;color:#1F3D2B;max-width:420px;width:100%;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);">' +
                         '<h2 style="font-size:20px;font-weight:700;margin:0 0 10px;">Jawaban Anda sudah terkirim</h2>' +
                         '<p style="font-size:15px;line-height:1.6;margin:0 0 22px;color:#6B6358;">Hasil simulasi akan diumumkan ' + tanggal + ' pukul 05.00 WIB. Hasil lengkap dapat Anda lihat di menu Hasil TO setelah diumumkan.</p>' +
-                        '<button type="button" id="popup-selesai-kembali" style="background:#1F3D2B;color:#FAF6F0;border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;width:100%;">Kembali ke menu</button>' +
+                        '<button type="button" id="popup-selesai-kembali" style="background:#1F3D2B;color:#FAF6F0;border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;width:100%;">Kembali ke halaman siswa</button>' +
                     '</div>';
                 document.body.appendChild(wrap);
                 document.getElementById('popup-selesai-kembali').addEventListener('click', function () {
@@ -1496,7 +1496,11 @@
                 if (code === 'sudah_selesai') return 'Anda sudah menyelesaikan TO ini.';
                 if (code === 'tidak_dibuka') return 'TO ini belum dibuka.';
                 if (code === 'tidak_aktif') return 'Akses Anda sudah tidak aktif.';
-                return 'Gagal memulai TO. Kode: ' + (code || 'jaringan') + '. Coba lagi.';
+                if (code === 'batas_pengulangan') return 'Anda sudah mencapai batas pengulangan untuk TO ini.';
+                if (code === 'remedial_belum_selesai') return 'Selesaikan remedial TO sebelumnya terlebih dahulu.';
+                if (code === 'to_sebelumnya_belum_dikerjakan') return 'Kerjakan TO sebelumnya terlebih dahulu.';
+                if (code === 'mikrocek_belum_diisi') return 'Isi mikrocek TO sebelumnya terlebih dahulu.';
+                return 'Gagal memulai TO. Coba lagi beberapa saat lagi, atau hubungi admin jika masih terjadi.';
             }
 
             window.startSimulation = async function () {
@@ -1513,7 +1517,8 @@
                 try {
                     mulai = await window.panggilFungsi({ aksi: 'mulai', tryout_id: TO_ID });
                 } catch (e) {
-                    showToast(pesanGagalMulai(e && e.code) + ' [' + ((e && (e.message || e.code)) || 'tidak ada detail') + ']');
+                    console.error(e);
+                    showToast(pesanGagalMulai(e && e.code));
                     return;
                 }
                 // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
