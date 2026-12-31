@@ -14,7 +14,7 @@
     <style>html.auth-pending body { visibility: hidden; } html.mulai-langsung #start-screen { display: none !important; }</style>
     <script>document.documentElement.classList.add('auth-pending');</script>
     <script>(function () { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed'); })();</script>
-    <script>(function () { try { if (new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2')) document.documentElement.classList.add('mulai-langsung'); } catch (e) {} })();</script>
+    <script>(function () { try { var m = new URLSearchParams(location.search).get('mulai') === '1'; if (m) document.documentElement.classList.add('mulai-langsung'); } catch (e) {} })();</script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
     (function () {
@@ -162,7 +162,7 @@
                 siapkanHalaman(function () {
                     pasangJudul();
                     if (typeof window.__startApp === 'function') window.__startApp();
-                    var minta = new URLSearchParams(location.search).get('mulai') === '1' && !localStorage.getItem('nugol_to_2027_session_v2');
+                    var minta = new URLSearchParams(location.search).get('mulai') === '1';
                     // Saat datang dari tombol Mulai, langsung tampilkan layar loading (bukan kartu), sampai soal siap.
                     if (minta && typeof showScreen === 'function') showScreen('loading-screen');
                     if (minta) document.documentElement.classList.remove('mulai-langsung');
@@ -1519,6 +1519,8 @@
                 } catch (e) {
                     console.error(e);
                     showToast(pesanGagalMulai(e && e.code));
+                    document.documentElement.classList.remove('mulai-langsung');
+                    if (typeof showScreen === 'function') showScreen('start-screen');
                     return;
                 }
                 // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
