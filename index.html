@@ -684,7 +684,9 @@
 
             // Kirim jawaban sementara ke server (simpan_jawaban), supaya tersimpan kalau waktu habis
             // atau browser tertutup. Hanya dikirim kalau jawaban berubah sejak pengiriman terakhir.
-            var jawabanTerkirim = '';
+            // Hanya jawaban yang berubah yang dikirim, bukan seluruh 50 jawaban setiap kali.
+            // Dengan 100 siswa, ini memangkas penulisan baris di database sampai puluhan kali lipat (keputusan 64).
+            var terkirimPer = {};
             var timerKirimJawaban = null;
             function jadwalkanKirimJawaban() {
                 clearTimeout(timerKirimJawaban);
@@ -692,13 +694,22 @@
             }
             function kirimJawabanSementara() {
                 if (state.view !== 'quiz' || !TO_ID || !window.panggilFungsi) return;
-                var kini = JSON.stringify(state.answers);
-                if (kini === jawabanTerkirim) return;
                 var jawaban = {};
-                ALL_QUESTIONS.forEach(function (q, i) { jawaban[q.id] = state.answers[i]; });
+                var dikirim = {};
+                var ada = false;
+                ALL_QUESTIONS.forEach(function (q, i) {
+                    var nilai = JSON.stringify(state.answers[i]);
+                    if (terkirimPer[q.id] === nilai) return;
+                    jawaban[q.id] = state.answers[i];
+                    dikirim[q.id] = nilai;
+                    ada = true;
+                });
+                if (!ada) return;
                 window.panggilFungsi({ aksi: 'simpan_jawaban', tryout_id: TO_ID, jawaban: jawaban })
-                    .then(function () { jawabanTerkirim = kini; })
-                    .catch(function () { /* gagal sementara: akan dicoba lagi saat jawaban berikutnya berubah */ });
+                    .then(function () {
+                        Object.keys(dikirim).forEach(function (k) { terkirimPer[k] = dikirim[k]; });
+                    })
+                    .catch(function () { /* gagal sementara: dicoba lagi saat jawaban berikutnya berubah */ });
             }
             function loadSession() {
                 try {
