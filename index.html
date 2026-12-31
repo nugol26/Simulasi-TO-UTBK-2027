@@ -614,10 +614,8 @@
             });
 
             var ALL_QUESTIONS = [];
-            var IDEAL_MAP = {};
             var PHASE_OFFSETS = [];
             PHASES.forEach(function (ph) {
-                IDEAL_MAP[ph.code] = ph.idealPerQuestionSec || 72;
                 PHASE_OFFSETS.push(ALL_QUESTIONS.length);
                 ph.questions.forEach(function (q) { ALL_QUESTIONS.push(q); });
             });
@@ -628,22 +626,11 @@
                 qIdxInPhase: 0,
                 submittedPhases: [false, false, false],
                 answers: new Array(ALL_QUESTIONS.length).fill(null),
-                errorTags: new Array(ALL_QUESTIONS.length).fill(null),
                 timeSpent: new Array(ALL_QUESTIONS.length).fill(0),
                 remainingSec: PHASES[0].durationSec || 480,
                 timerId: null,
                 loadingTimerId: null,
-                aiAbortController: null,
-                aiCancelled: false,
-                adviceReady: false,
-                adviceLoading: false,
-                reviewOnly: false,
                 timedOut: false,
-                reviewFilter: 'all',
-                aiAdviceText: '',
-                aiProviderUsed: '',
-                aiGenerating: false,
-                adviceSource: 'system',
                 pendingSubmitCallback: null,
                 deadline: 0,
                 lastTickAt: 0,
@@ -676,26 +663,8 @@
                 if (state.loadingTimerId) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; }
             }
             function fmtMath(s) { return window.formatMathHtml ? window.formatMathHtml(s, true) : String(s || ''); }
-            function fmtMd(s) { return window.formatMarkdownLite ? window.formatMarkdownLite(s) : String(s || ''); }
             function esc(s) { return window.escapeHtml ? window.escapeHtml(s) : String(s || ''); }
 
-            function getDiagnostikSafe() {
-                var d = window.NugolDiagnostik || {};
-                return {
-                    getTimeSignal: typeof d.getTimeSignal === 'function' ? d.getTimeSignal : function () {
-                        return { label: 'Normal', hint: 'Normal', cls: 'border-[#E2D5C3]' };
-                    },
-                    buildTopicGroups: typeof d.buildTopicGroups === 'function' ? d.buildTopicGroups : function () {
-                        return { Strongest: [], Potential: [], Careless: [], Weakness: [], Audit: [] };
-                    },
-                    buildDynamicPlan: typeof d.buildDynamicPlan === 'function' ? d.buildDynamicPlan : function () {
-                        return { modeName: 'Diagnostik', badgeCls: 'bg-[#1F3D2B] text-[#F4ECE1]', headline: 'Ringkasan Mikrocek', segments: [] };
-                    },
-                    buildImprovementSummary: typeof d.buildImprovementSummary === 'function' ? d.buildImprovementSummary : function () {
-                        return [];
-                    }
-                };
-            }
 
             function saveSession() {
                 if (state.view !== 'quiz') return;
@@ -705,7 +674,6 @@
                         qIdxInPhase: state.qIdxInPhase,
                         submittedPhases: state.submittedPhases,
                         answers: state.answers,
-                        errorTags: state.errorTags,
                         timeSpent: state.timeSpent,
                         remainingSec: state.remainingSec,
                         updatedAt: Date.now()
@@ -864,18 +832,6 @@
 
             }
 
-            function answerHtml(q, a, isKey) {
-                if (q.type === 'bs') {
-                    return (q.statements || []).map(function (st, i) {
-                        var v = isKey ? st.answer : (Array.isArray(a) ? a[i] : undefined);
-                        var lab = v === true ? 'Benar' : v === false ? 'Salah' : '-';
-                        return '<div>' + (i + 1) + '. ' + fmtMath(st.text) + ' &rarr; <b>' + lab + '</b></div>';
-                    }).join('');
-                }
-                if (a === null || a === undefined || String(a).trim() === '') return 'Tidak dijawab';
-                if (q.type === 'isian') return fmtMath(String(a));
-                return LETTERS[a] + '. ' + fmtMath(q.options[a]);
-            }
 
             var TYPE_LABELS = { pg: 'Pilihan ganda', pgk: 'Pilihan ganda kompleks', kuant: 'Kuantitatif (bandingkan P dan Q)', bs: 'Benar / Salah per pernyataan', isian: 'Isian singkat' };
             var TYPE_HINTS = {
@@ -1132,21 +1088,6 @@
             }
 
             // Kunci dan pembahasan dari server hanya diisi setelah submit.
-            function applyHasil(hasil) {
-                var byId = {};
-                (hasil.soal || []).forEach(function (s) { byId[s.id] = s; });
-                ALL_QUESTIONS.forEach(function (q) {
-                    var s = byId[q.id];
-                    if (!s) return;
-                    if (q.type === 'bs') {
-                        var kun = Array.isArray(s.kunci) ? s.kunci : [];
-                        (q.statements || []).forEach(function (st, i) { st.answer = kun[i]; });
-                    } else {
-                        q.answer = s.kunci;
-                    }
-                    q.exp = s.pembahasan || '';
-                });
-            }
 
             // Kirim semua jawaban ke server. Server menilai dan menyimpan hasilnya.
             function kirimKeServer() {
@@ -1218,8 +1159,6 @@
             }
 
             function startLoadingAnalysis() {
-                state.adviceReady = false; state.adviceLoading = false; state.reviewOnly = false;
-                state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
                 var kirim = kirimKeServer();
                 runLoadingStage(5, 'Mengirim Jawaban...', 'Tahap 1 • Penyimpanan jawaban', [
                     'Memastikan semua jawaban tercatat',
@@ -1248,8 +1187,6 @@
                 });
             }
 
-            function fmtScore(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
-            function sumScore() { return ALL_QUESTIONS.reduce(function (sum, q, idx) { return sum + TOAnswer.score(q, state.answers[idx]); }, 0); }
 
             function applySessionToState(saved) {
                 var sub = Array.isArray(saved.submittedPhases) ? saved.submittedPhases.slice(0, 3) : [false, false, false];
@@ -1261,7 +1198,6 @@
                 state.phaseIdx = pIdx;
                 state.qIdxInPhase = Math.min(Math.max(0, Number(saved.qIdxInPhase) || 0), maxQ);
                 state.answers = saved.answers.slice();
-                state.errorTags = Array.isArray(saved.errorTags) ? saved.errorTags.slice() : new Array(ALL_QUESTIONS.length).fill(null);
                 state.timeSpent = Array.isArray(saved.timeSpent) ? saved.timeSpent.slice() : new Array(ALL_QUESTIONS.length).fill(0);
                 state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[pIdx].durationSec || 600);
             }
@@ -1322,12 +1258,9 @@
                 state.submittedPhases = [false, false, false];
                 for (var z = 0; z < firstIdx; z++) state.submittedPhases[z] = true;
                 state.answers = new Array(ALL_QUESTIONS.length).fill(null);
-                state.errorTags = new Array(ALL_QUESTIONS.length).fill(null);
                 state.timeSpent = new Array(ALL_QUESTIONS.length).fill(0);
                 state.remainingSec = PHASES[firstIdx].durationSec || 480;
-                state.timedOut = false; state.reviewFilter = 'all';
-                state.adviceReady = false; state.adviceLoading = false;
-                state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
+                state.timedOut = false;
                 showScreen('quiz-screen');
                 renderQuiz();
                 saveSession();
