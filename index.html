@@ -1225,10 +1225,39 @@
                 ALL_QUESTIONS.forEach(function (q, i) { jawaban[q.id] = state.answers[i]; });
                 var waktu = {};
                 ALL_QUESTIONS.forEach(function (q, i) { waktu[q.id] = Math.round((state.timeSpent && state.timeSpent[i]) || 0); });
+                // Server hanya menilai dan mengembalikan rilis_at. Hasil baru dibuka setelah rilis (lihat Hasil TO).
                 return window.panggilFungsi({ aksi: 'submit', tryout_id: TO_ID, jawaban: jawaban, waktu: waktu }).then(function (res) {
-                    if (!res.hasil) throw { code: 'hasil_kosong' };
-                    applyHasil(res.hasil);
+                    if (!res || !res.ok) throw { code: 'gagal_kirim' };
                     return res;
+                });
+            }
+
+            // Popup setelah jawaban terkirim: hasil belum ditampilkan, siswa diarahkan kembali ke menu.
+            function tampilkanPopupSelesai(rilisAt) {
+                var tanggal = 'pada jadwal rilis';
+                if (rilisAt) {
+                    var d = new Date(rilisAt);
+                    if (!isNaN(d.getTime())) {
+                        tanggal = d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                        tanggal = 'pada ' + tanggal;
+                    }
+                }
+                var lama = document.getElementById('popup-selesai');
+                if (lama) lama.remove();
+                var wrap = document.createElement('div');
+                wrap.id = 'popup-selesai';
+                wrap.setAttribute('role', 'dialog');
+                wrap.setAttribute('aria-modal', 'true');
+                wrap.style.cssText = 'position:fixed;inset:0;background:rgba(31,61,43,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;font-family:inherit;';
+                wrap.innerHTML =
+                    '<div style="background:#FAF6F0;color:#1F3D2B;max-width:420px;width:100%;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);">' +
+                        '<h2 style="font-size:20px;font-weight:700;margin:0 0 10px;">Jawaban Anda sudah terkirim</h2>' +
+                        '<p style="font-size:15px;line-height:1.6;margin:0 0 22px;color:#6B6358;">Hasil simulasi akan diumumkan ' + tanggal + ' pukul 05.00 WIB. Hasil lengkap dapat Anda lihat di menu Hasil TO setelah diumumkan.</p>' +
+                        '<button type="button" id="popup-selesai-kembali" style="background:#1F3D2B;color:#FAF6F0;border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;width:100%;">Kembali ke menu</button>' +
+                    '</div>';
+                document.body.appendChild(wrap);
+                document.getElementById('popup-selesai-kembali').addEventListener('click', function () {
+                    (EMBED ? window.top : window).location.replace(HALAMAN_MASUK);
                 });
             }
 
@@ -1247,10 +1276,9 @@
                     'Mengevaluasi waktu pengerjaan tiap subtes',
                     'Menyiapkan halaman mikrocek'
                 ], function () {
-                    kirim.then(function () {
+                    kirim.then(function (res) {
                         clearSession();
-                        renderResult();
-                        showScreen('result-screen');
+                        tampilkanPopupSelesai(res && res.rilis_at);
                     }).catch(function (e) {
                         document.getElementById('loading-title').textContent = 'Hasil belum tersimpan';
                         document.getElementById('loading-error-text').textContent =
