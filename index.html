@@ -268,7 +268,7 @@
             font-style: normal !important;
             font-weight: 500;
         }
-        #quiz-q-text svg, #quiz-passage-body svg, #res-review-list svg {
+        #quiz-q-text svg, #quiz-passage-body svg {
             height: auto !important;
         }
         .fade-in { animation: fadeIn 0.25s ease-out; }
@@ -285,16 +285,8 @@
             font-size: clamp(1.55rem, 4.2vw, 2.5rem);
             line-height: 1.15;
         }
-        @keyframes cetak-geser-kiri {
-            from { transform: translateX(300%); }
-            to { transform: translateX(-100%); }
-        }
-        #cetak-progress-bar.berjalan { animation: cetak-geser-kiri 1.1s linear infinite; }
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #res-cetak-wrap, #toast, #submit-modal { display: none !important; }
-            #result-screen { display: block !important; }
-            #res-category-cards, #res-advice-card { break-inside: avoid; }
             main { max-width: none !important; padding: 0 !important; }
         }
     </style>
@@ -580,78 +572,15 @@
                 <div id="loading-steps" class="space-y-2.5"></div>
 
                 <div id="loading-error-box" class="hidden border border-rose-300 bg-rose-50 dark:bg-rose-950/50 dark:border-rose-800 rounded-2xl p-4 space-y-3">
-                    <div class="text-xs sm:text-sm font-extrabold text-rose-900 dark:text-rose-200">Proses AI terhenti</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-rose-900 dark:text-rose-200">Pengiriman jawaban terhenti</div>
                     <p id="loading-error-text" class="text-xs text-rose-800 dark:text-rose-300 leading-relaxed"></p>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="window.retryAIAdvice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
-                            Coba Lagi
-                        </button>
-                        <button type="button" onclick="window.requestAdvice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] cursor-pointer">
-                            Pakai Saran Sistem
-                        </button>
-                        <button type="button" onclick="window.cancelAILoading()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#16291E] border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 hover:bg-rose-100 cursor-pointer">
-                            Kembali ke Hasil
+                        <button type="button" onclick="window.location.reload()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">
+                            Muat Ulang Halaman
                         </button>
                     </div>
                 </div>
 
-                <div id="loading-cancel-wrap" class="hidden text-center">
-                    <button type="button" onclick="window.cancelAILoading()" class="text-xs font-bold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 hover:text-[#1F3D2B] dark:hover:text-[#F4ECE1] underline cursor-pointer">
-                        Batalkan &amp; kembali ke hasil
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== 4. HALAMAN RESULT DINAMIS ==================== -->
-        <section id="result-screen" class="hidden fade-in space-y-5">
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-4 sm:p-7 shadow-sm space-y-4 sm:space-y-5 transition-colors">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <span id="res-mode-badge" class="text-[11px] font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] px-2.5 py-0.5 rounded-full">Mode Analisis</span>
-                            <span id="res-timeout-badge" class="hidden text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">Waktu Habis</span>
-                        </div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Analisis Weakness &amp; Strongest</h2>
-                    </div>
-
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Skor</span>
-                        <div id="res-score" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5 whitespace-nowrap">0/0</div>
-                    </div>
-                    <div class="bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A]/50 rounded-2xl p-3 sm:p-4">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/80 dark:text-[#C8A27A]">Akurasi</span>
-                        <div id="res-accuracy" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-0.5 whitespace-nowrap">0%</div>
-                    </div>
-                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Waktu</span>
-                        <div id="res-time-used" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] font-mono mt-0.5 whitespace-nowrap">00:00</div>
-                    </div>
-                </div>
-
-                <div id="res-tag-summary" class="space-y-2"></div>
-            </div>
-
-            <div id="res-category-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            <div id="res-advice-card" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-4 sm:p-7 shadow-sm space-y-5 transition-colors"></div>
-
-            <div id="res-review-section" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl shadow-sm overflow-hidden transition-colors">
-                <div class="px-4 sm:px-6 py-4 border-b border-[#E2D5C3] dark:border-[#2F523C] space-y-3">
-                    <h3 class="text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Pembahasan &amp; Review Pasca-Mikrocek</h3>
-                    <div id="res-microcheck-bar" class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-3.5 space-y-2.5"></div>
-                </div>
-                <div id="res-review-list" class="divide-y divide-[#E2D5C3] dark:divide-[#2F523C]"></div>
-            </div>
-            <div id="res-result-actions" class="hidden"></div>
-            <div id="res-cetak-wrap" class="flex items-center justify-end gap-3 pt-2">
-                <div id="cetak-progress" class="hidden w-40 sm:w-56 h-2.5 overflow-hidden rounded-full bg-[#E2D5C3] dark:bg-[#2F523C]" aria-hidden="true">
-                    <div id="cetak-progress-bar" class="h-full w-1/3 rounded-full bg-[#C8A27A]"></div>
-                </div>
-                <button id="btn-cetak-hasil" type="button" onclick="window.cetakHasil()" class="min-h-[48px] px-6 py-3 rounded-xl text-sm font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">Cetak Hasil</button>
-            </div>
         </section>
 
     </main>
@@ -666,10 +595,6 @@
             'use strict';
 
             var LETTERS = ['A', 'B', 'C', 'D', 'E'];
-            var ERROR_TAGS = ['Tidak Tahu Konsep', 'Salah Hitung', 'Kurang Teliti', 'Kehabisan Waktu'];
-            var AI_TIMEOUT_MS = 60000;
-            var AI_KEY_STORAGE = 'mini_to_ai_api_key';
-            var AI_PROVIDER_STORAGE = 'mini_to_ai_provider';
             var SESSION_STORAGE = 'nugol_to_2027_session_v2';
 
             var RAW_PHASES = [
@@ -739,11 +664,11 @@
                 setTimeout(function () { el.classList.add('hidden'); }, 4500);
             }
             function showScreen(id, skipScroll) {
-                ['start-screen', 'quiz-screen', 'loading-screen', 'result-screen'].forEach(function (k) {
+                ['start-screen', 'quiz-screen', 'loading-screen'].forEach(function (k) {
                     var el = document.getElementById(k);
                     if (el) el.classList.toggle('hidden', k !== id);
                 });
-                state.view = id === 'quiz-screen' ? 'quiz' : (id === 'result-screen' ? 'result' : (id === 'loading-screen' ? 'loading' : 'start'));
+                state.view = id === 'quiz-screen' ? 'quiz' : (id === 'loading-screen' ? 'loading' : 'start');
                 if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
             }
             function clearAllTimers() {
@@ -1089,14 +1014,6 @@
                 else { renderQuiz(true); }
             });
 
-            document.getElementById('result-screen').addEventListener('click', function (e) {
-                var btn = e.target.closest('button[data-action]');
-                if (!btn) return;
-                var action = btn.getAttribute('data-action');
-                if (action === 'set-tag') window.setErrorTag(Number(btn.getAttribute('data-idx')), btn.getAttribute('data-tag'));
-                else if (action === 'set-filter') window.setFilter(btn.getAttribute('data-filter'));
-            });
-
             function closeSubmitModal() {
                 var modal = document.getElementById('submit-modal');
                 if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
@@ -1334,149 +1251,6 @@
             function fmtScore(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
             function sumScore() { return ALL_QUESTIONS.reduce(function (sum, q, idx) { return sum + TOAnswer.score(q, state.answers[idx]); }, 0); }
 
-            function getMotivationBanner(correctTotal, total) {
-                var acc = total ? Math.round((correctTotal / total) * 100) : 0;
-                if (acc <= 30) return { cls: 'bg-[#F4ECE1] dark:bg-[#16291E] border-[#C8A27A]/60', title: 'Mulai dari sini sudah berani', body: 'Kesalahan adalah peta belajar. Fokus 1–2 topik dulu secara konsisten.' };
-                if (acc <= 50) return { cls: 'bg-[#C8A27A]/15 border-[#C8A27A]/60', title: 'Fondasi sudah mulai terbentuk', body: 'Perbaiki area yang paling sering muncul di TO berikutnya.' };
-                if (acc <= 70) return { cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', title: 'Sudah bagus — tinggal rapikan yang bolong', body: 'Sisir ketelitian dan tempo agar skor naik.' };
-                if (acc < 100) return { cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', title: 'Hampir sempurna', body: 'Fokus ke detail soal yang masih salah atau lambat.' };
-                return { cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', title: 'Sempurna di simulasi ini', body: 'Pertahankan konsistensi dan naikkan level soal.' };
-            }
-
-            function renderResult() {
-                var wrapCetak = document.getElementById('res-cetak-wrap');
-                if (wrapCetak) wrapCetak.classList.toggle('hidden', !state.adviceReady);
-                var total = ALL_QUESTIONS.length;
-                var correctTotal = sumScore();
-                var wrongIndices = [];
-                for (var wi = 0; wi < total; wi++) { if (!TOAnswer.isCorrect(ALL_QUESTIONS[wi], state.answers[wi])) wrongIndices.push(wi); }
-                var wrongCount = wrongIndices.length;
-                var validatedCount = wrongIndices.filter(function (idx) { return Boolean(state.errorTags[idx]); }).length;
-                var isFinal = wrongCount === 0 || validatedCount === wrongCount;
-                var accuracy = total ? Math.round((correctTotal / total) * 100) : 0;
-                var usedSec = state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0);
-
-                var diag = getDiagnostikSafe();
-                var groups = diag.buildTopicGroups(ALL_QUESTIONS, state.answers, state.errorTags, state.timeSpent, IDEAL_MAP);
-                var plan = diag.buildDynamicPlan(groups, correctTotal, total);
-
-                document.getElementById('res-timeout-badge').classList.toggle('hidden', !state.timedOut);
-                document.getElementById('res-score').textContent = fmtScore(correctTotal) + '/' + total;
-                document.getElementById('res-accuracy').textContent = accuracy + '%';
-                document.getElementById('res-time-used').textContent = formatMMSS(usedSec);
-
-                var modeBadge = document.getElementById('res-mode-badge');
-                modeBadge.textContent = plan.modeName + ' • ' + (isFinal ? 'Final' : 'Sementara');
-                modeBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ' + plan.badgeCls;
-
-                var tagCounts = { 'Perlu Audit': 0, 'Tidak Tahu Konsep': 0, 'Salah Hitung': 0, 'Kurang Teliti': 0, 'Kehabisan Waktu': 0 };
-                wrongIndices.forEach(function (idx) { var t = state.errorTags[idx] || 'Perlu Audit'; tagCounts[t] = (tagCounts[t] || 0) + 1; });
-
-                document.getElementById('res-tag-summary').innerHTML = wrongCount === 0
-                    ? '<div class="bg-[#C8A27A]/20 border border-[#C8A27A]/60 rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#1F3D2B] dark:text-[#C8A27A]">Semua ' + total + ' soal terjawab benar (0 Error Tag).</div>'
-                    : '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + Object.keys(tagCounts).map(function (t) {
-                        return '<div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl px-3 py-2 flex items-center justify-between gap-2"><span class="text-[11px] font-semibold opacity-75 truncate">' + t + '</span><span class="text-xs font-extrabold text-[#1F3D2B] dark:text-[#C8A27A]">' + tagCounts[t] + '</span></div>';
-                    }).join('') + '</div>';
-
-                var weakAudit = groups.Weakness.concat(groups.Audit);
-                var cards = [
-                    { title: 'Strongest', list: groups.Strongest, cls: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800', titleCls: 'text-[#1F3D2B] dark:text-emerald-200', badgeCls: 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' },
-                    { title: 'Potential', list: groups.Potential, cls: 'bg-[#C8A27A]/15 border-[#C8A27A]/60', titleCls: 'text-[#1F3D2B] dark:text-[#C8A27A]', badgeCls: 'bg-[#C8A27A] text-[#16291E]' },
-                    { title: 'Careless', list: groups.Careless, cls: 'bg-[#B88F63]/15 border-[#B88F63]/60', titleCls: 'text-[#1F3D2B] dark:text-[#F4ECE1]', badgeCls: 'bg-[#B88F63] text-white' },
-                    { title: 'Weakness / Perlu Audit', list: weakAudit, cls: 'bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800', titleCls: 'text-rose-800 dark:text-rose-200', badgeCls: 'bg-rose-600 text-white' }
-                ];
-                document.getElementById('res-category-cards').innerHTML = cards.map(function (c) {
-                    var body = c.list.length === 0 ? '<p class="text-xs opacity-60 italic">Kosong</p>'
-                        : c.list.map(function (item) {
-                            return '<div class="bg-[#FAF6F0]/90 dark:bg-[#16291E]/80 border border-[#E2D5C3]/70 dark:border-[#2F523C] rounded-xl px-3 py-2 text-xs space-y-0.5"><div class="flex items-center justify-between gap-2"><span class="font-bold truncate">' + item.subtes + ' &bull; ' + item.topic + '</span><span class="font-semibold opacity-70 shrink-0">' + item.avgTime + ' dtk</span></div><div class="text-[10px] font-semibold opacity-70">' + item.statusNote + '</div></div>';
-                        }).join('');
-                    return '<div class="border rounded-2xl p-4 space-y-2.5 ' + c.cls + '"><div class="flex items-center justify-between"><h3 class="text-sm font-extrabold ' + c.titleCls + '">' + c.title + '</h3><span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ' + c.badgeCls + '">' + c.list.length + '</span></div><div class="space-y-1.5">' + body + '</div></div>';
-                }).join('');
-
-                if (state.adviceReady) {
-                    var improveSections = diag.buildImprovementSummary(ALL_QUESTIONS, state.answers, state.errorTags, state.timeSpent, IDEAL_MAP);
-                    var improveHtml = improveSections.map(function (sec) {
-                        return '<div class="border rounded-2xl p-4 space-y-2 ' + sec.panelCls + '"><span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ' + sec.badgeCls + '">' + sec.title + '</span><p class="text-xs sm:text-sm font-medium leading-relaxed">' + sec.advice + '</p></div>';
-                    }).join('');
-                    var aiBlock = (state.adviceSource === 'ai' && state.aiAdviceText)
-                        ? '<div class="border border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/35 rounded-2xl p-4 sm:p-5 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-200">Saran AI' + (state.aiProviderUsed ? ' · ' + state.aiProviderUsed : '') + '</h4><button type="button" onclick="window.generateAIAdvice()" class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200 underline cursor-pointer">Generate ulang</button></div><div class="space-y-2 text-sm leading-relaxed">' + fmtMd(state.aiAdviceText) + '</div></div>'
-                        : '';
-                    var segBars = plan.segments.map(function (s) { return '<div class="' + s.barCls + ' h-full" style="width:' + s.pct + '%;"></div>'; }).join('');
-                    var segGrid = plan.segments.map(function (s) { return '<div class="border rounded-xl p-3 ' + s.cardCls + '"><div class="text-xs font-extrabold">' + s.pct + '% &bull; ' + s.label + '</div><p class="text-[11px] opacity-85 mt-0.5">' + s.detail + '</p></div>'; }).join('');
-                    var motiv = getMotivationBanner(correctTotal, total);
-                    document.getElementById('res-advice-card').innerHTML =
-                        '<div class="flex flex-wrap items-center justify-between gap-2"><div><span class="text-[11px] font-bold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">' + plan.modeName + (state.adviceSource === 'ai' ? ' · AI' : ' · Sistem') + '</span><h3 class="text-lg font-extrabold">' + plan.headline + '</h3></div><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]">FINAL</span></div>' +
-                        '<div class="border rounded-2xl p-4 ' + motiv.cls + '"><div class="text-sm font-extrabold">' + motiv.title + '</div><p class="text-xs sm:text-sm mt-1 opacity-95">' + motiv.body + '</p></div>' +
-                        '<div class="w-full h-4 rounded-full overflow-hidden flex bg-[#E2D5C3]/70 dark:bg-[#16291E]">' + segBars + '</div>' +
-                        '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">' + segGrid + '</div>' +
-                        (aiBlock ? (aiBlock + '<div class="space-y-3 pt-1"><h4 class="text-xs font-extrabold uppercase tracking-wider opacity-60">Ringkasan sistem (pendamping)</h4>' + improveHtml + '</div>')
-                            : ('<div class="space-y-3"><h4 class="text-xs font-extrabold uppercase tracking-wider opacity-60">Yang bisa kamu perbaiki</h4>' + improveHtml + '</div>'));
-                }
-
-                document.getElementById('res-category-cards').classList.toggle('hidden', !state.adviceReady || state.reviewOnly);
-                document.getElementById('res-advice-card').classList.toggle('hidden', !state.adviceReady || state.reviewOnly);
-                document.getElementById('res-review-section').classList.toggle('hidden', state.adviceReady && !state.reviewOnly);
-                document.getElementById('res-result-actions').classList.toggle('hidden', state.reviewOnly);
-
-                var pendingIndices = wrongIndices.filter(function (idx) { return !state.errorTags[idx]; });
-                var filters = [
-                    { key: 'all', label: 'Semua (' + total + ')' },
-                    { key: 'pending', label: 'Belum Mikrocek (' + pendingIndices.length + ')' },
-                    { key: 'validated', label: 'Sudah Tervalidasi (' + validatedCount + ')' }
-                ];
-                document.getElementById('res-microcheck-bar').innerHTML = state.reviewOnly
-                    ? '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold">Mode pembahasan</span><button type="button" onclick="window.backToFinalResults()" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Kembali ke Hasil</button></div>'
-                    : '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold">Status Validasi Mikrocek: <span class="text-[#B88F63] dark:text-[#C8A27A]">' + validatedCount + '/' + wrongCount + '</span></span>' + (pendingIndices.length > 0 ? '<button type="button" onclick="window.jumpNextUnchecked()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] cursor-pointer">Lompat ke Belum Mikrocek &rarr;</button>' : '') + '</div><div class="flex flex-wrap items-center gap-1.5">' + filters.map(function (f) {
-                        var active = state.reviewFilter === f.key;
-                        return '<button type="button" data-action="set-filter" data-filter="' + f.key + '" class="min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + f.label + '</button>';
-                    }).join('') + '</div>';
-
-                var filtered = ALL_QUESTIONS.map(function (q, idx) { return { q: q, idx: idx }; }).filter(function (entry) {
-                    var isWrong = !TOAnswer.isCorrect(entry.q, state.answers[entry.idx]);
-                    var hasTag = Boolean(state.errorTags[entry.idx]);
-                    if (state.reviewFilter === 'pending') return isWrong && !hasTag;
-                    if (state.reviewFilter === 'validated') return isWrong && hasTag;
-                    return true;
-                });
-
-                document.getElementById('res-review-list').innerHTML = filtered.length === 0
-                    ? '<div class="p-6 text-center text-xs font-semibold opacity-60">Tidak ada soal pada filter ini.</div>'
-                    : filtered.map(function (entry) {
-                        var q = entry.q, idx = entry.idx;
-                        var userAns = state.answers[idx];
-                        var isCorrect = TOAnswer.isCorrect(q, userAns);
-                        var userText = answerHtml(q, userAns, false);
-                        var keyText = answerHtml(q, q.answer, true);
-                        var sig = diag.getTimeSignal(state.timeSpent[idx] || 0, IDEAL_MAP[q.subtes] || 72);
-                        var chosenTag = state.errorTags[idx];
-                        var microBlock = '';
-                        if (!isCorrect && !state.reviewOnly) {
-                            microBlock = '<div class="border rounded-2xl p-3.5 space-y-2 ' + (chosenTag ? 'bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]' : 'bg-[#C8A27A]/15 border-[#C8A27A]/70') + '"><div class="text-[11px] font-bold opacity-75">Pilih penyebab kesalahan (mikrocek)</div><div class="flex flex-wrap items-center gap-1.5">' + ERROR_TAGS.map(function (tag) {
-                                var active = chosenTag === tag;
-                                return '<button type="button" data-action="set-tag" data-idx="' + idx + '" data-tag="' + esc(tag) + '" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] border-[#E2D5C3] dark:border-[#2F523C]') + '">' + esc(tag) + '</button>';
-                            }).join('') + '</div>' + (chosenTag ? '<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">&#10003; Tercatat: ' + esc(chosenTag) + '</p>' : '<p class="text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Belum dipilih</p>') + '</div>';
-                        }
-                        // Teks bacaan (PM) ditampilkan di atas setiap pembahasan agar soal bisa dipahami tanpa membuka kembali halaman soal
-                        var passageBlock = q.passage
-                            ? '<div class="rounded-xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/60 p-3 space-y-1.5"><div class="text-xs font-extrabold uppercase tracking-wider text-[#B88F63] dark:text-[#C8A27A]">' + esc(q.passageTitle || 'Teks Inti') + '</div><div class="text-sm sm:text-base leading-relaxed text-[#1F3D2B] dark:text-[#F4ECE1]">' + fmtMath(q.passage) + '</div></div>'
-                            : '';
-                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-extrabold">' + esc(q.id || ('No. ' + (idx + 1))) + '</span><span class="text-xs font-semibold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + esc(q.subtes) + ' &bull; ' + esc(q.topic) + '</span><span class="text-xs font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + (state.timeSpent[idx] || 0) + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + (isCorrect ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1]' : 'bg-rose-600 text-white') + '">' + (isCorrect ? 'Benar' : (chosenTag || (TOAnswer.score(q, userAns) > 0 ? 'Sebagian benar' : 'Perlu Audit'))) + '</span></div>' + passageBlock + '<div class="text-[15px] sm:text-base font-medium whitespace-pre-line leading-relaxed">' + fmtMath(q.text) + '</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-sm sm:text-base bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + fmtMath(q.exp) + '</div>' + microBlock + '</div>';
-                    }).join('');
-
-                var actionBox = document.getElementById('res-result-actions');
-                if (state.reviewOnly) {
-                    actionBox.innerHTML = '';
-                } else if (state.adviceReady) {
-                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-80 font-semibold">Analisis selesai.</p><span class="text-xs font-bold opacity-70">Pembahasan sudah tampil di bawah.</span></div>';
-                } else {
-                    var remaining = wrongCount - validatedCount;
-                    var aiDisabled = remaining > 0 || state.aiGenerating;
-                    var savedKey = '', savedProvider = 'gemini';
-                    try { savedKey = sessionStorage.getItem(AI_KEY_STORAGE) || ''; savedProvider = localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini'; } catch (e) {}
-                    actionBox.innerHTML = '<div class="rounded-3xl border-2 border-[#C8A27A] bg-[#FAF6F0] dark:bg-[#1F3D2B] p-4 sm:p-6 shadow-md space-y-4"><h3 class="text-base font-extrabold">Satu langkah lagi: pilih sumber saran</h3><p class="text-sm opacity-85">Selesaikan mikrocek, lalu pilih <strong>saran sistem</strong> atau <strong>generate AI langsung di halaman</strong>.</p><button type="button" onclick="window.requestAdvice()" ' + (aiDisabled ? 'disabled' : '') + ' class="w-full min-h-[48px] px-4 py-3 rounded-xl text-sm font-extrabold text-[#F4ECE1] dark:text-[#16291E] shadow-sm text-left cursor-pointer ' + (aiDisabled ? 'bg-[#E2D5C3] dark:bg-[#2F523C] text-[#1F3D2B]/40 cursor-not-allowed' : 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63]') + '"><div>Saran Sistem (tanpa API)</div><div class="text-[11px] font-semibold opacity-90 mt-0.5">Rangkuman otomatis berdasarkan tag mikrocek</div></button><div class="rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E] p-4 space-y-3 ' + (remaining > 0 ? 'opacity-50 pointer-events-none' : '') + '"><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-[11px] font-bold opacity-80 sm:col-span-1">Model AI<select id="ai-provider-select" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B]"><option value="gemini"' + (savedProvider === 'gemini' ? ' selected' : '') + '>Gemini (gratis)</option><option value="openai"' + (savedProvider === 'openai' ? ' selected' : '') + '>OpenAI (GPT)</option></select></label><label class="text-[11px] font-bold opacity-80 sm:col-span-2">API Key<input id="ai-api-key-input" type="password" autocomplete="off" placeholder="Tempel API key di sini" value="' + esc(savedKey) + '" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-mono bg-[#FAF6F0] dark:bg-[#1F3D2B]" /></label></div><p class="text-xs opacity-80 leading-relaxed">Pakai API key Gemini gratis milikmu sendiri. Buat di <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="underline font-bold">aistudio.google.com/app/apikey</a>. Kunci hanya disimpan selama tab ini terbuka.</p><button type="button" onclick="window.generateAIAdvice()" ' + (state.aiGenerating ? 'disabled' : '') + ' class="min-h-[42px] px-5 py-2 rounded-xl text-sm font-extrabold text-[#16291E] bg-[#C8A27A] hover:bg-[#B88F63] cursor-pointer">' + (state.aiGenerating ? 'Sedang generate...' : 'Generate Saran AI') + '</button></div></div>';
-                }
-            }
-
             function applySessionToState(saved) {
                 var sub = Array.isArray(saved.submittedPhases) ? saved.submittedPhases.slice(0, 3) : [false, false, false];
                 while (sub.length < 3) sub.push(false);
@@ -1567,176 +1341,6 @@
                 if (state.qIdxInPhase < qList.length - 1) { state.qIdxInPhase += 1; saveSession(); renderQuiz(); }
             };
             window.confirmSubmitSubtes = function () { submitCurrentSubtes(false); };
-            window.setErrorTag = function (idx, tag) { state.errorTags[idx] = (state.errorTags[idx] === tag) ? null : tag; renderResult(); };
-            window.setFilter = function (f) { state.reviewFilter = f; renderResult(); };
-            window.jumpNextUnchecked = function () {
-                for (var i = 0; i < ALL_QUESTIONS.length; i++) {
-                    if (!TOAnswer.isCorrect(ALL_QUESTIONS[i], state.answers[i]) && !state.errorTags[i]) {
-                        state.reviewFilter = 'all'; renderResult();
-                        var el = document.getElementById('review-card-' + i);
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        break;
-                    }
-                }
-            };
-            window.requestAdvice = function () {
-                if (state.adviceLoading) return;
-                state.adviceSource = 'system'; state.adviceLoading = true;
-                runLoadingStage(6, 'Menyusun Saran Belajar...', 'Tahap 2 • Analisis mikrocek', [
-                    'Menggabungkan hasil PU, PK, dan PM',
-                    'Memetakan pola kesalahan dominan',
-                    'Menentukan prioritas materi',
-                    'Menyusun rekomendasi belajar'
-                ], function () { state.adviceLoading = false; state.adviceReady = true; renderResult(); showScreen('result-screen'); });
-            };
-            function stopAITicker() {
-                if (state.aiTicker) { clearInterval(state.aiTicker); state.aiTicker = null; }
-            }
-
-            window.generateAIAdvice = function () {
-                var keyEl = document.getElementById('ai-api-key-input');
-                var provEl = document.getElementById('ai-provider-select');
-                var apiKey = keyEl ? keyEl.value.trim() : (sessionStorage.getItem(AI_KEY_STORAGE) || '');
-                var provider = provEl ? provEl.value : (localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini');
-                if (!apiKey) { showToast('Isi API key dulu.'); return; }
-                try { sessionStorage.setItem(AI_KEY_STORAGE, apiKey); localStorage.setItem(AI_PROVIDER_STORAGE, provider); } catch (e) {}
-                clearAllTimers(); state.aiCancelled = false; state.aiGenerating = true;
-                showScreen('loading-screen'); resetLoadingVisual();
-                document.getElementById('loading-title').textContent = 'AI sedang menyusun saran...';
-                document.getElementById('loading-phase-label').textContent = 'Menghubungi ' + (provider === 'openai' ? 'OpenAI' : 'Gemini') + ' (maks. 60 dtk)';
-                var aiSteps = ['Menyiapkan ringkasan hasil & error tag', 'Menghubungi model ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'), 'Menyusun rekomendasi belajar 7 hari'];
-                var aiStartedAt = Date.now();
-                var aiLastStep = -1;
-                var aiMessages = [
-                    'Mengirim ' + ALL_QUESTIONS.length + ' soal beserta jawabanmu ke AI...',
-                    'AI sedang membaca pola kesalahanmu...',
-                    'AI sedang menyusun rekomendasi 7 hari...',
-                    'Masih berjalan. Biasanya 10-30 detik, mohon tunggu...'
-                ];
-                var aiMaxSec = Math.round(AI_TIMEOUT_MS / 1000);
-                function aiTick() {
-                    var sec = Math.floor((Date.now() - aiStartedAt) / 1000);
-                    document.getElementById('loading-countdown').textContent = sec + ' / ' + aiMaxSec + ' dtk';
-                    document.getElementById('loading-progress-bar').style.width = Math.min(92, 35 + sec * 1.5) + '%';
-                    document.getElementById('loading-phase-label').textContent = aiMessages[Math.min(aiMessages.length - 1, Math.floor(sec / 8))];
-                    var step = sec < 3 ? 0 : (sec < 8 ? 1 : 2);
-                    if (step !== aiLastStep) { aiLastStep = step; renderLoadingStepsList(aiSteps, step); }
-                }
-                aiTick();
-                state.aiTicker = setInterval(aiTick, 1000);
-                document.getElementById('loading-cancel-wrap').classList.remove('hidden');
-
-                var correctTotal = sumScore();
-                var lines = [
-                    'Kamu adalah tutor UTBK berpengalaman. Analisis hasil simulasi siswa berikut dan buat saran belajar yang spesifik, praktis, dan memotivasi, dalam Bahasa Indonesia.',
-                    'Susun jawaban dalam Markdown dengan urutan: (1) Diagnosis singkat 3-5 kalimat: kekuatan utama dan pola kesalahan dominan (konsep, hitung/teliti, atau waktu). (2) Tiga topik prioritas beserta alasan berdasarkan data. (3) Rencana belajar 7 hari (Hari 1 sampai Hari 7), tiap hari berisi materi dan jumlah latihan yang konkret. (4) Satu tips strategi pengerjaan untuk PU, PK, dan PM.',
-                    'Gunakan hanya data di bawah. Jangan mengarang soal atau angka baru. Jika menulis rumus, gunakan LaTeX di antara tanda dolar, misalnya $\\frac{a}{b}$ atau $\\sqrt{6}$.',
-                    'Skor: ' + fmtScore(correctTotal) + '/' + ALL_QUESTIONS.length + '. Waktu ideal per soal: PU ' + IDEAL_MAP.PU + ' dtk, PK ' + IDEAL_MAP.PK + ' dtk, PM ' + IDEAL_MAP.PM + ' dtk.'
-                ];
-                ALL_QUESTIONS.forEach(function (q, i) {
-                    var a = state.answers[i];
-                    var sc = TOAnswer.score(q, a);
-                    var detail = TOAnswer.isCorrect(q, a)
-                        ? 'BENAR'
-                        : (sc > 0 ? 'SEBAGIAN (skor ' + fmtScore(sc) + ' dari 1)' : 'SALAH') + '. Jawaban siswa: ' + TOAnswer.describe(q, a, false) + '. Kunci: ' + TOAnswer.describe(q, q.answer, true) + '. Error tag: ' + (state.errorTags[i] || 'belum diisi');
-                    lines.push((i + 1) + '. [' + q.subtes + ' | ' + q.topic + '] ' + detail + ' · waktu ' + (state.timeSpent[i] || 0) + ' dtk');
-                });
-                var controller = new AbortController(); state.aiAbortController = controller;
-                var timer = setTimeout(function () { controller.abort(); }, AI_TIMEOUT_MS);
-
-                var job = provider === 'openai'
-                    ? fetch('https://api.openai.com/v1/chat/completions', {
-                        method: 'POST', signal: controller.signal,
-                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-                        body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.6, messages: [{ role: 'user', content: lines.join('\n') }] })
-                    }).then(function (r) { return r.json(); }).then(function (d) {
-                        var t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
-                        if (!t) throw new Error((d.error && d.error.message) || 'Respons OpenAI kosong.');
-                        return t;
-                    })
-                    : fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-                        method: 'POST', signal: controller.signal,
-                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: lines.join('\n') }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 4096 } })
-                    }).then(function (r) { return r.json(); }).then(function (d) {
-                        var t = d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts
-                            ? d.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
-                        if (!t) throw new Error((d.error && d.error.message) || 'Respons Gemini kosong.');
-                        return t;
-                    });
-
-                job.finally(function () { clearTimeout(timer); stopAITicker(); }).then(function (text) {
-                    if (state.aiCancelled) return;
-                    state.aiAdviceText = text; state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
-                    state.adviceSource = 'ai'; state.aiGenerating = false; state.adviceReady = true;
-                    renderResult(); showScreen('result-screen');
-                }).catch(function (err) {
-                    if (state.aiCancelled) return;
-                    state.aiGenerating = false;
-                    document.getElementById('loading-error-text').textContent = (err && err.name === 'AbortError') ? 'Waktu tunggu AI habis (60 detik). Coba lagi.' : ((err && err.message) ? err.message : 'Gagal memuat saran AI.');
-                    document.getElementById('loading-error-box').classList.remove('hidden');
-                });
-            };
-            window.cancelAILoading = function () {
-                state.aiCancelled = true; stopAITicker();
-                if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
-                clearAllTimers(); state.aiGenerating = false; renderResult(); showScreen('result-screen');
-            };
-            window.retryAIAdvice = function () { window.generateAIAdvice(); };
-            window.cetakHasil = function () {
-              var btn = document.getElementById('btn-cetak-hasil');
-              if (state.cetakSelesai) { window.location.href = 'https://nugol26.github.io/Siswa-TO-UTBK-2027/'; return; }
-              if (state.cetakBerjalan) return;
-              state.cetakBerjalan = true;
-              btn.disabled = true;
-              btn.textContent = 'Merangkum';
-              btn.classList.add('opacity-50', 'cursor-wait');
-              var wrap = document.getElementById('cetak-progress');
-              var bar = document.getElementById('cetak-progress-bar');
-              wrap.classList.remove('hidden');
-              bar.classList.add('berjalan');
-              var mikrocekKirim = {};
-              ALL_QUESTIONS.forEach(function (q, idx) {
-                  if (state.errorTags[idx]) mikrocekKirim[q.id] = state.errorTags[idx];
-              });
-              window.panggilFungsi({
-                  aksi: 'siswa_simpan_hasil',
-                  tryout_id: TO_ID,
-                  mikrocek: mikrocekKirim,
-                  saran_sumber: state.adviceSource === 'ai' ? 'ai' : 'sistem'
-              }).then(function () {
-                  state.cetakBerjalan = false;
-                  state.cetakSelesai = true;
-                  bar.classList.remove('berjalan');
-                  bar.style.transform = 'none';
-                  bar.style.width = '100%';
-                  btn.disabled = false;
-                  btn.textContent = 'Lihat Rangkuman';
-                  btn.classList.remove('opacity-50', 'cursor-wait');
-              }).catch(function () {
-                  state.cetakBerjalan = false;
-                  bar.classList.remove('berjalan');
-                  wrap.classList.add('hidden');
-                  btn.disabled = false;
-                  btn.textContent = 'Cetak Hasil';
-                  btn.classList.remove('opacity-50', 'cursor-wait');
-                  alert('Hasil belum tersimpan. Silakan tekan Cetak Hasil lagi.');
-              });
-            };
-
-            window.openDiscussion = function () { state.reviewOnly = true; state.reviewFilter = 'all'; renderResult(); };
-            window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); };
-            window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
-            window.restartSimulation = function () { clearSession(); clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
-            window.copySummary = function () {
-                var ok = fmtScore(sumScore());
-                var txt = 'HASIL ' + (window.TO_NAMA || 'SIMULASI TO UTBK 2027').toUpperCase() + ' (Nugol)\nSkor: ' + ok + '/' + ALL_QUESTIONS.length + '\nWaktu total: ' + formatMMSS(state.timeSpent.reduce(function (a, b) { return a + (b || 0); }, 0));
-                var done = function (okCopy) { showToast(okCopy ? 'Ringkasan berhasil disalin!' : 'Gagal menyalin. Coba lagi.'); };
-                try {
-                    navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
-                } catch (e) { done(false); }
-            };
-
             syncBadgeCounts();
             var saved = loadSession();
             // Di dalam kartu (menu siswa), lembar kerja tidak dibuka. Siswa melanjutkan dari tombol Mulai di kartu,
