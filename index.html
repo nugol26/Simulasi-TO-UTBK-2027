@@ -1270,11 +1270,11 @@
                 state.adviceReady = false; state.adviceLoading = false; state.reviewOnly = false;
                 state.aiAdviceText = ''; state.aiProviderUsed = ''; state.aiGenerating = false; state.adviceSource = 'system';
                 var kirim = kirimKeServer();
-                runLoadingStage(5, 'Mengecek Hasil Simulasi...', 'Tahap 1 • Pemeriksaan hasil', [
-                    'Memeriksa jawaban PU, PK, dan PM',
-                    'Menghitung skor serta akurasi total',
-                    'Mengevaluasi waktu pengerjaan tiap subtes',
-                    'Menyiapkan halaman mikrocek'
+                runLoadingStage(5, 'Mengirim Jawaban...', 'Tahap 1 • Penyimpanan jawaban', [
+                    'Memastikan semua jawaban tercatat',
+                    'Mengunci jawaban untuk penilaian',
+                    'Menyimpan waktu pengerjaan',
+                    'Menyelesaikan percobaan'
                 ], function () {
                     kirim.then(function (res) {
                         clearSession();
