@@ -1221,7 +1221,8 @@
                     '</div>';
                 document.body.appendChild(wrap);
                 document.getElementById('popup-selesai-kembali').addEventListener('click', function () {
-                    (EMBED ? window.top : window).location.replace(HALAMAN_MASUK);
+                    var diEmbed = document.documentElement.classList.contains('embed');
+                    (diEmbed ? window.top : window).location.replace(HALAMAN_MASUK);
                 });
             }
 
