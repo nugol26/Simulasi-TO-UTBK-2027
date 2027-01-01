@@ -106,9 +106,26 @@
                 });
                 var bt = document.getElementById('btn-start');
                 if (bt) { bt.disabled = true; bt.textContent = 'TO ditutup'; }
+                toDitutup = true;
             }
             kirimTinggi();
         }
+
+        // Saat kartu ini dipasang di menu siswa, menu mengirimkan keadaan percobaan siswa,
+        // karena halaman simulasi sendiri tidak tahu apakah TO ini sudah pernah dikerjakan.
+        var toDitutup = false;
+        window.addEventListener('message', function (e) {
+            if (e.origin !== location.origin || !e.data || !e.data.aturTombol) return;
+            if (toDitutup) return;
+            var s = e.data.aturTombol;
+            var b = document.getElementById('btn-start');
+            if (!b) return;
+            b.textContent = s.teks;
+            b.disabled = (s.mode === 'tunggu' || s.mode === 'kunci');
+            b.classList.toggle('opacity-60', b.disabled);
+            b.classList.toggle('cursor-not-allowed', b.disabled);
+            kirimTinggi();
+        });
 
         // Muat soal TO dari database. Kunci jawaban tidak diambil di sini.
         function muatSoal() {
