@@ -146,7 +146,31 @@
             kirimTinggi();
         });
 
-        // Muat soal TO dari database. Kunci jawaban tidak diambil di sini.
+        // Jumlah soal per subtes dari menu siswa (?jml=PU:10,PK:20,PM:20), untuk kartu. Isi soal tidak ikut dikirim.
+        var JUMLAH_SOAL = {};
+        (new URLSearchParams(location.search).get('jml') || '').split(',').forEach(function (x) {
+            var b = x.split(':'); var n = parseInt(b[1], 10);
+            if (b[0] && n >= 0) JUMLAH_SOAL[b[0]] = n;
+        });
+
+        // Susun baris soal menjadi bentuk yang dipakai lembar kerja.
+        window.susunSoal = function (baris, kode) {
+            return (baris || []).filter(function (x) { return x.subtes === kode; })
+                .sort(function (a, b) { return a.nomor - b.nomor; })
+                .map(function (x) {
+                    var k = x.konten || {};
+                    var q = { id: x.id, subtes: x.subtes, type: x.tipe, topic: k.topic, text: k.text };
+                    if (k.options) q.options = k.options;
+                    if (k.passage) q.passage = k.passage;
+                    if (k.passageTitle) q.passageTitle = k.passageTitle;
+                    if (k.statements) q.statements = k.statements.map(function (s) { return { text: s.text }; });
+                    return q;
+                });
+        };
+
+        // Muat data TO dari database. Kunci jawaban tidak diambil di sini.
+        // Isi soal hanya terbaca kalau percobaan siswa sedang berjalan (untuk melanjutkan sesi).
+        // Pada percobaan baru, soal datang dari server sesudah aksi 'mulai', jadi tidak bisa dibaca sebelum timer jalan.
         function muatSoal() {
             return Promise.all([
                 authSb.from('soal').select('id, subtes, nomor, tipe, konten').eq('tryout_id', TO_ID).order('nomor'),
@@ -161,20 +185,14 @@
                 var namaSubtes = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
                 ['PU', 'PK', 'PM'].forEach(function (kode) {
                     var sub = r[1].data.filter(function (x) { return x.kode === kode; })[0];
-                    var qs = r[0].data.filter(function (x) { return x.subtes === kode; }).map(function (x) {
-                        var k = x.konten || {};
-                        var q = { id: x.id, subtes: x.subtes, type: x.tipe, topic: k.topic, text: k.text };
-                        if (k.options) q.options = k.options;
-                        if (k.passage) q.passage = k.passage;
-                        if (k.passageTitle) q.passageTitle = k.passageTitle;
-                        if (k.statements) q.statements = k.statements.map(function (s) { return { text: s.text }; });
-                        return q;
-                    });
+                    var qs = window.susunSoal(r[0].data, kode);
+                    var jml = qs.length || JUMLAH_SOAL[kode] || 0;
                     window['TO_DATA_' + kode] = {
                         code: kode,
                         name: namaSubtes[kode],
                         durationSec: sub ? sub.durasi_detik : 600,
-                        idealPerQuestionSec: (sub && qs.length) ? Math.floor(sub.durasi_detik / qs.length) : 72,
+                        idealPerQuestionSec: (sub && jml) ? Math.floor(sub.durasi_detik / jml) : 72,
+                        jumlah: qs.length || JUMLAH_SOAL[kode],
                         questions: qs
                     };
                 });
@@ -655,16 +673,32 @@
                     name: ph.name,
                     durationSec: ph.durationSec || 600,
                     idealPerQuestionSec: ph.idealPerQuestionSec || 72,
+                    jumlah: ph.jumlah,
                     questions: Array.isArray(ph.questions) ? ph.questions.slice() : []
                 };
             });
 
             var ALL_QUESTIONS = [];
             var PHASE_OFFSETS = [];
-            PHASES.forEach(function (ph) {
-                PHASE_OFFSETS.push(ALL_QUESTIONS.length);
-                ph.questions.forEach(function (q) { ALL_QUESTIONS.push(q); });
-            });
+            function hitungUrutan() {
+                ALL_QUESTIONS.length = 0;
+                PHASE_OFFSETS.length = 0;
+                PHASES.forEach(function (ph) {
+                    PHASE_OFFSETS.push(ALL_QUESTIONS.length);
+                    ph.questions.forEach(function (q) { ALL_QUESTIONS.push(q); });
+                });
+            }
+            hitungUrutan();
+
+            // Isi lembar kerja dengan soal yang dikirim server sesudah 'mulai'.
+            function isiSoal(baris) {
+                if (!Array.isArray(baris) || !baris.length) return;
+                PHASES.forEach(function (ph) {
+                    ph.questions = window.susunSoal(baris, ph.code);
+                    if (ph.questions.length) ph.idealPerQuestionSec = Math.floor(ph.durationSec / ph.questions.length);
+                });
+                hitungUrutan();
+            }
 
             var state = {
                 view: 'start',
@@ -782,9 +816,10 @@
                         var mins = Math.floor((ph.durationSec || 0) / 60);
                         var secs = (ph.durationSec || 0) % 60;
                         var dur = mins + ':' + (secs < 10 ? '0' : '') + secs;
-                        el.textContent = ph.code + ' \u2022 ' + ph.questions.length + ' Soal (' + dur + ')';
+                        // Jumlah soal tidak diketahui kalau halaman dibuka langsung tanpa lewat menu siswa.
+                        el.textContent = ph.code + ' \u2022 ' + (ph.jumlah === undefined ? dur : ph.jumlah + ' Soal (' + dur + ')');
                     }
-                    if (!ph.questions.length) empty.push(ph.code);
+                    if (ph.jumlah === 0) empty.push(ph.code);
                 });
                 var note = document.getElementById('data-health-note');
                 if (note && empty.length && !window.TO_DITUTUP) {
@@ -1335,10 +1370,6 @@
                     window.top.location.href = 'https://nugol26.github.io/Simulasi-TO-UTBK-2027/?to=' + encodeURIComponent(window.TO_ID) + '&mulai=1';
                     return;
                 }
-                if (!ALL_QUESTIONS.length) { showToast('Bank soal belum termuat.'); return; }
-                var firstIdx = nextPlayablePhase(0);
-                if (firstIdx === -1) { showToast('Bank soal belum termuat.'); return; }
-
                 // Percobaan dibuat di server. Waktu dihitung server, bukan browser.
                 var mulai;
                 try {
@@ -1348,6 +1379,14 @@
                     showToast(pesanGagalMulai(e && e.code));
                     document.documentElement.classList.remove('mulai-langsung');
                     if (typeof showScreen === 'function') showScreen('start-screen');
+                    return;
+                }
+                isiSoal(mulai.soal);
+                var firstIdx = nextPlayablePhase(0);
+                if (firstIdx === -1) {
+                    showToast('Bank soal belum termuat. Muat ulang halaman ini, atau hubungi admin.');
+                    document.documentElement.classList.remove('mulai-langsung');
+                    showScreen('start-screen');
                     return;
                 }
                 window.NOMOR_PESERTA = mulai.nomor_peserta || '';
