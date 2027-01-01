@@ -66,8 +66,24 @@
         var out = [];
         var inList = false;
 
+        // Tabel Markdown: baris berturut-turut yang diawali dan diakhiri "|". Dibungkus .geser supaya bisa digeser di layar sempit.
+        var tabel = [];
+        function tutupTabel() {
+            if (!tabel.length) return;
+            var baris = tabel.map(function (l) { return l.replace(/^\||\|$/g, '').split('|').map(function (s) { return s.trim(); }); })
+                .filter(function (b) { return !b.every(function (s) { return /^:?-{2,}:?$/.test(s); }); });
+            tabel = [];
+            if (!baris.length) return;
+            out.push('<div class="geser" tabindex="0" role="region" aria-label="Tabel, bisa digeser ke samping"><table class="tabel-hasil">' + baris.map(function (b, i) {
+                var k = i === 0 ? 'th' : 'td';
+                return '<tr>' + b.map(function (s) { return '<' + k + '>' + formatMathHtml(s, false) + '</' + k + '>'; }).join('') + '</tr>';
+            }).join('') + '</table></div>');
+        }
         lines.forEach(function (raw) {
             var line = raw.trim();
+            if (/^\|.*\|$/.test(line)) { if (inList) { out.push('</ul>'); inList = false; } tabel.push(line); return; }
+            tutupTabel();
+            if (/^(-{3,}|\*{3,})$/.test(line)) return;
             if (!line) {
                 if (inList) { out.push('</ul>'); inList = false; }
                 return;
@@ -81,12 +97,13 @@
                 out.push('<li>' + formatMathHtml(line.replace(/^[-*•]\s+/, ''), false) + '</li>');
             } else if (/^\d+\.\s+/.test(line)) {
                 if (inList) { out.push('</ul>'); inList = false; }
-                out.push('<p class="pl-1">' + formatMathHtml(line, false) + '</p>');
+                out.push('<p class="pl-1 nomor"><b>' + line.match(/^\d+\./)[0] + '</b><span>' + formatMathHtml(line.replace(/^\d+\.\s+/, ''), false) + '</span></p>');
             } else {
                 if (inList) { out.push('</ul>'); inList = false; }
                 out.push('<p>' + formatMathHtml(line, false) + '</p>');
             }
         });
+        tutupTabel();
         if (inList) out.push('</ul>');
         return out.join('\n');
     }
