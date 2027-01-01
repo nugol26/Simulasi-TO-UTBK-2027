@@ -768,6 +768,7 @@
             // Hanya jawaban yang berubah yang dikirim, bukan seluruh 50 jawaban setiap kali.
             // Dengan 100 siswa, ini memangkas penulisan baris di database sampai puluhan kali lipat (keputusan 64).
             var terkirimPer = {};
+            var faseTerkirim = '';
             var timerKirimJawaban = null;
             function jadwalkanKirimJawaban() {
                 clearTimeout(timerKirimJawaban);
@@ -780,14 +781,20 @@
                 var ada = false;
                 ALL_QUESTIONS.forEach(function (q, i) {
                     var nilai = JSON.stringify(state.answers[i]);
-                    if (terkirimPer[q.id] === nilai) return;
+                    // Soal yang belum pernah dijawab tidak perlu dikirim: di server memang masih kosong.
+                    if (terkirimPer[q.id] === nilai || (nilai === 'null' && terkirimPer[q.id] === undefined)) return;
                     jawaban[q.id] = state.answers[i];
                     dikirim[q.id] = nilai;
                     ada = true;
                 });
-                if (!ada) return;
-                window.panggilFungsi({ aksi: 'simpan_jawaban', tryout_id: TO_ID, jawaban: jawaban })
+                // Saat masuk ke subtes berikutnya, server diberi tahu sekali, supaya percobaan bisa dilanjutkan di perangkat lain.
+                var fase = PHASES[state.phaseIdx].code, kirimFase = state.phaseIdx > 0 && faseTerkirim !== fase;
+                if (!ada && !kirimFase) return;
+                var kiriman = { aksi: 'simpan_jawaban', tryout_id: TO_ID, jawaban: jawaban };
+                if (kirimFase) kiriman.fase = fase;
+                window.panggilFungsi(kiriman)
                     .then(function () {
+                        if (kirimFase) faseTerkirim = fase;
                         Object.keys(dikirim).forEach(function (k) { terkirimPer[k] = dikirim[k]; });
                     })
                     .catch(function () { /* gagal sementara: dicoba lagi saat jawaban berikutnya berubah */ });
@@ -1286,6 +1293,7 @@
 
             function pesanGagalKirim(code) {
                 if (code === 'tidak_aktif') return 'Aksesmu sudah tidak aktif.';
+                if (code === 'nomor_kedaluwarsa') return 'Masa berlaku nomor pesertamu sudah habis. Hubungi admin.';
                 return 'Jawaban belum berhasil dikirim.';
             }
 
@@ -1361,10 +1369,40 @@
                 state.remainingSec = Number(saved.remainingSec) > 0 ? Number(saved.remainingSec) : (PHASES[pIdx].durationSec || 600);
             }
 
+            // Susun lembar kerja dari jawaban dan sisa waktu yang dikirim server.
+            function lanjutDariServer(l, sisaTotal) {
+                var idx = PHASES.findIndex(function (p) { return p.code === l.fase; });
+                idx = nextPlayablePhase(Math.max(0, idx));
+                if (idx === -1) return false;
+                clearAllTimers();
+                state.phaseIdx = idx;
+                state.submittedPhases = PHASES.map(function (p, i) { return i < idx; });
+                state.timeSpent = new Array(ALL_QUESTIONS.length).fill(0);
+                state.answers = ALL_QUESTIONS.map(function (q) {
+                    var j = l.jawaban ? l.jawaban[q.id] : undefined;
+                    if (j === undefined || j === null) return null;
+                    terkirimPer[q.id] = JSON.stringify(j);
+                    return j;
+                });
+                // Mulai dari soal pertama yang belum dijawab di subtes ini.
+                var qList = PHASES[idx].questions || [];
+                var kosong = qList.findIndex(function (q, i) { return !TOAnswer.isAnswered(q, state.answers[globalIdx(idx, i)]); });
+                state.qIdxInPhase = Math.max(0, kosong);
+                state.remainingSec = Math.min(Number(l.sisa) > 0 ? Number(l.sisa) : 1, sisaTotal);
+                state.timedOut = false;
+                showScreen('quiz-screen', true);
+                renderQuiz();
+                saveSession();
+                startTimer();
+                showToast('Percobaanmu dilanjutkan dari jawaban yang tersimpan.');
+                return true;
+            }
+
             function pesanGagalMulai(code) {
                 if (code === 'sudah_selesai') return 'Kamu sudah menyelesaikan TO ini.';
                 if (code === 'tidak_dibuka') return 'TO ini belum dibuka.';
                 if (code === 'tidak_aktif') return 'Aksesmu sudah tidak aktif.';
+                if (code === 'nomor_kedaluwarsa') return 'Masa berlaku nomor pesertamu sudah habis. Hubungi admin.';
                 if (code === 'batas_pengulangan') return 'Kamu sudah mencapai batas pengulangan untuk TO ini.';
                 if (code === 'remedial_belum_selesai') return 'Selesaikan remedial TO sebelumnya terlebih dahulu.';
                 if (code === 'to_sebelumnya_belum_dikerjakan') return 'Kerjakan TO sebelumnya terlebih dahulu.';
@@ -1413,7 +1451,11 @@
                         startTimer();
                         return;
                     }
-                    showToast('Percobaanmu masih berjalan, tetapi sesinya tidak ada di browser ini. Buka lagi di browser tempat kamu mulai, atau hubungi admin.');
+                    // Sesinya tidak ada di sini (HP mati, browser dibersihkan, ganti perangkat): lanjutkan dari yang tersimpan di server.
+                    if (mulai.lanjut && sisaLama > 0 && lanjutDariServer(mulai.lanjut, sisaLama)) return;
+                    showToast('Waktu percobaan ini sudah habis. Jawaban yang tersimpan sedang dinilai.');
+                    document.documentElement.classList.remove('mulai-langsung');
+                    showScreen('start-screen');
                     return;
                 }
 
