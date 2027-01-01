@@ -135,8 +135,9 @@
         var toDitutup = false;
         window.addEventListener('message', function (e) {
             if (e.origin !== location.origin || !e.data || !e.data.aturTombol) return;
-            if (toDitutup) return;
             var s = e.data.aturTombol;
+            // TO ditutup: hanya percobaan yang masih berjalan yang boleh dilanjutkan.
+            if (toDitutup && s.mode !== 'lanjut') return;
             var b = document.getElementById('btn-start');
             if (!b) return;
             b.textContent = s.teks;
@@ -190,7 +191,7 @@
                     window['TO_DATA_' + kode] = {
                         code: kode,
                         name: namaSubtes[kode],
-                        durationSec: sub ? sub.durasi_detik : 600,
+                        durationSec: sub ? sub.durasi_detik : { PU: 480, PK: 1200, PM: 2550 }[kode],
                         idealPerQuestionSec: (sub && jml) ? Math.floor(sub.durasi_detik / jml) : 72,
                         jumlah: qs.length || JUMLAH_SOAL[kode],
                         questions: qs
@@ -691,7 +692,12 @@
             hitungUrutan();
 
             // Isi lembar kerja dengan soal yang dikirim server sesudah 'mulai'.
-            function isiSoal(baris) {
+            // Durasi subtes juga diambil dari server: kalau TO sudah ditutup, tabel durasi belum tentu terbaca dari browser.
+            function isiSoal(baris, subtes) {
+                (Array.isArray(subtes) ? subtes : []).forEach(function (s) {
+                    var ph = PHASES.filter(function (x) { return x.code === s.kode; })[0];
+                    if (ph && Number(s.durasi_detik) > 0) ph.durationSec = Number(s.durasi_detik);
+                });
                 if (!Array.isArray(baris) || !baris.length) return;
                 PHASES.forEach(function (ph) {
                     ph.questions = window.susunSoal(baris, ph.code);
@@ -1426,7 +1432,7 @@
                     if (typeof showScreen === 'function') showScreen('start-screen');
                     return;
                 }
-                isiSoal(mulai.soal);
+                isiSoal(mulai.soal, mulai.subtes);
                 var firstIdx = nextPlayablePhase(0);
                 if (firstIdx === -1) {
                     showToast('Bank soal belum termuat. Muat ulang halaman ini, atau hubungi admin.');
