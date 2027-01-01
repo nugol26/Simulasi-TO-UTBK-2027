@@ -756,6 +756,7 @@
                         answers: state.answers,
                         timeSpent: state.timeSpent,
                         remainingSec: state.remainingSec,
+                        nomor: window.NOMOR_PESERTA || '',   // untuk watermark saat sesi dilanjutkan
                         updatedAt: Date.now()
                     }));
                 } catch (e) {}
@@ -1232,7 +1233,13 @@
                 pasangWatermark();
                 // Layar penuh hanya bisa diminta dari tindakan pengguna, dan tidak bisa dipaksa bertahan.
                 var akar = document.documentElement;
-                if (akar.requestFullscreen) { try { akar.requestFullscreen(); } catch (_) { /* diabaikan */ } }
+                var layarPenuh = function () {
+                    if (!akar.requestFullscreen || document.fullscreenElement) return;
+                    try { var p = akar.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (_) { /* diabaikan */ }
+                };
+                layarPenuh();
+                // Saat sesi dilanjutkan setelah muat ulang belum ada tindakan pengguna, jadi diminta lagi di ketukan pertama.
+                document.addEventListener('pointerdown', function () { if (sedangMengerjakan()) layarPenuh(); }, { once: true });
             }
 
             function kirimKeServer() {
@@ -1445,6 +1452,9 @@
                     if (mulaiServer > (Number(saved.updatedAt) || 0) + 5000 || sisa <= 0) { clearSession(); return; }
                     applySessionToState(saved);
                     state.remainingSec = Math.min(state.remainingSec, sisa);
+                    // Watermark dan anti-salin harus tetap terpasang setelah halaman dimuat ulang.
+                    window.NOMOR_PESERTA = window.NOMOR_PESERTA || saved.nomor || '';
+                    pasangAntiSalin();
                     showScreen('quiz-screen', true);
                     renderQuiz();
                     startTimer();
