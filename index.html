@@ -593,8 +593,7 @@
 
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2 text-xs font-bold">
-                        <span id="loading-phase-label" class="text-[#1F3D2B] dark:text-[#C8A27A]">Tahap 1 • Menyiapkan soal</span>
-                        <span id="loading-countdown" class="font-mono text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-0.5 rounded-full shrink-0">5s</span>
+                        <span id="loading-phase-label" class="text-[#1F3D2B] dark:text-[#C8A27A]">Menyiapkan soal</span>
                     </div>
                     <div class="w-full h-3 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
                         <div id="loading-progress-bar" class="h-full bg-[#C8A27A] rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
@@ -1109,24 +1108,26 @@
                 document.getElementById('loading-error-box').classList.add('hidden');
             }
 
-            function runLoadingStage(seconds, title, phaseLabel, steps, onComplete) {
+            // Layar kirim mengikuti jawaban server, bukan hitungan mundur tetap.
+            // Bar merayap mendekati 90% lalu menunggu, supaya tidak pernah terlihat selesai sebelum server membalas.
+            function mulaiLoadingKirim(judul, labelTahap, langkah) {
                 clearAllTimers();
                 resetLoadingVisual();
                 showScreen('loading-screen');
-                document.getElementById('loading-title').textContent = title;
-                document.getElementById('loading-phase-label').textContent = phaseLabel;
-                document.getElementById('loading-countdown').textContent = seconds + 's';
-                document.getElementById('loading-progress-bar').style.width = '0%';
-                renderLoadingStepsList(steps, 0);
-                var left = seconds;
+                document.getElementById('loading-title').textContent = judul;
+                document.getElementById('loading-phase-label').textContent = labelTahap;
+                document.getElementById('loading-progress-bar').style.width = '8%';
+                renderLoadingStepsList(langkah, 0);
+                var tick = 0;
                 state.loadingTimerId = setInterval(function () {
-                    left -= 1;
-                    var elapsed = seconds - left;
-                    document.getElementById('loading-countdown').textContent = Math.max(0, left) + 's';
-                    document.getElementById('loading-progress-bar').style.width = Math.min(100, (elapsed / seconds) * 100) + '%';
-                    renderLoadingStepsList(steps, Math.min(steps.length - 1, Math.floor((elapsed / seconds) * steps.length)));
-                    if (left <= 0) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; onComplete(); }
-                }, 1000);
+                    tick += 1;
+                    document.getElementById('loading-progress-bar').style.width = (90 - 82 * Math.pow(0.72, tick)).toFixed(0) + '%';
+                    renderLoadingStepsList(langkah, Math.min(langkah.length - 1, tick));
+                }, 450);
+            }
+
+            function hentikanLoadingKirim() {
+                if (state.loadingTimerId) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; }
             }
 
             // Kunci dan pembahasan dari server hanya diisi setelah submit.
@@ -1254,31 +1255,37 @@
             }
 
             function startLoadingAnalysis() {
-                var kirim = kirimKeServer();
-                runLoadingStage(5, 'Mengirim Jawaban...', 'Tahap 1 • Penyimpanan jawaban', [
+                var langkah = [
                     'Memastikan semua jawaban tercatat',
                     'Mengunci jawaban untuk penilaian',
                     'Menyimpan waktu pengerjaan',
                     'Menyelesaikan percobaan'
-                ], function () {
-                    // Semua tahap ditandai selesai. Centang baru dianimasikan setelah server membalas.
-                    var langkah = [
-                        'Memastikan semua jawaban tercatat',
-                        'Mengunci jawaban untuk penilaian',
-                        'Menyimpan waktu pengerjaan',
-                        'Menyelesaikan percobaan'
-                    ];
-                    renderLoadingStepsList(langkah, langkah.length);
-                    kirim.then(function (res) {
-                        clearSession();
+                ];
+                var mulai = Date.now();
+                var kirim = kirimKeServer();
+                mulaiLoadingKirim('Mengirim Jawaban...', 'Menyimpan jawaban', langkah);
+                kirim.then(function (res) {
+                    clearSession();
+                    // Jeda kecil hanya supaya centang terakhir sempat terbaca, bukan penundaan buatan.
+                    var sisa = Math.max(0, 700 - (Date.now() - mulai));
+                    setTimeout(function () {
+                        hentikanLoadingKirim();
+                        document.getElementById('loading-progress-bar').style.width = '100%';
+                        renderLoadingStepsList(langkah, langkah.length);
                         tampilCentangSelesai();
-                        setTimeout(function () { tampilkanPopupSelesai(res && res.rilis_at); }, 1800);
-                    }).catch(function (e) {
-                        document.getElementById('loading-title').textContent = 'Hasil belum tersimpan';
-                        document.getElementById('loading-error-text').textContent =
-                            pesanGagalKirim(e && e.code) + ' Jawabanmu masih tersimpan di perangkat ini. Muat ulang halaman untuk mencoba lagi.';
-                        document.getElementById('loading-error-box').classList.remove('hidden');
-                    });
+                        setTimeout(function () { tampilkanPopupSelesai(res && res.rilis_at); }, 650);
+                    }, sisa);
+                }).catch(function (e) {
+                    hentikanLoadingKirim();
+                    var bar = document.getElementById('loading-progress-bar');
+                    bar.classList.remove('bg-[#C8A27A]');
+                    bar.classList.add('bg-rose-500');
+                    document.getElementById('loading-spinner-wrap').classList.add('opacity-40');
+                    document.getElementById('loading-title').textContent = 'Hasil belum tersimpan';
+                    document.getElementById('loading-phase-label').textContent = 'Terhenti';
+                    document.getElementById('loading-error-text').textContent =
+                        pesanGagalKirim(e && e.code) + ' Jawabanmu masih tersimpan di perangkat ini. Muat ulang halaman untuk mencoba lagi.';
+                    document.getElementById('loading-error-box').classList.remove('hidden');
                 });
             }
 
