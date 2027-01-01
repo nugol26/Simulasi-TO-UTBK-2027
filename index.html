@@ -1158,7 +1158,9 @@
                 document.body.appendChild(wrap);
             }
             function pasangAntiSalin() {
-                if (antiSalinAktif || EMBED) return;
+                // EMBED dideklarasikan di blok skrip lain, jadi dihitung ulang di sini.
+                var diEmbed = document.documentElement.classList.contains('embed');
+                if (antiSalinAktif || diEmbed) return;
                 antiSalinAktif = true;
                 document.documentElement.classList.add('jaga-salin');
 
