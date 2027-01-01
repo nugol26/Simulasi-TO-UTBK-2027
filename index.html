@@ -61,6 +61,9 @@
             return authSb.auth.getSession().then(function (r) {
                 var token = r.data && r.data.session && r.data.session.access_token;
                 if (!token) throw { code: 'belum_login' };
+                // Email dipakai untuk watermark saat mengerjakan (keputusan 142).
+                var u = r.data.session.user;
+                if (u && u.email) window.EMAIL_SISWA = u.email;
                 return fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_PUBLISHABLE_KEY },
@@ -306,6 +309,17 @@
             body { background: #fff !important; color: #000 !important; }
             main { max-width: none !important; padding: 0 !important; }
         }
+        /* Anti-salin: seleksi teks dimatikan saat mengerjakan, kecuali kolom isian. */
+        html.jaga-salin #quiz-screen { -webkit-user-select: none; user-select: none; }
+        html.jaga-salin #quiz-screen input, html.jaga-salin #quiz-screen textarea { -webkit-user-select: text; user-select: text; }
+        #watermark-ujian {
+            position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
+            display: flex; flex-wrap: wrap; align-content: space-around; justify-content: space-around;
+            transform: rotate(-24deg) scale(1.4); opacity: .07;
+        }
+        #watermark-ujian span { font-size: 13px; font-weight: 700; white-space: nowrap; padding: 18px 24px; }
+        html:not(.jaga-salin) #watermark-ujian { display: none; }
+        html.jaga-salin body { -webkit-touch-callout: none; }
     </style>
 <style>
         html.embed body { background: transparent !important; padding: 0 !important; min-height: 0 !important; display: block !important; }
@@ -1118,13 +1132,63 @@
             // Kunci dan pembahasan dari server hanya diisi setelah submit.
 
             // Kirim semua jawaban ke server. Server menilai dan menyimpan hasilnya.
+            // ---- Anti-salin saat mengerjakan (keputusan 142) ----
+            // Ini pencegahan, bukan jaminan: foto dari perangkat lain dan kamera tidak bisa dicegah browser.
+            var pindahTab = 0;
+            var antiSalinAktif = false;
+            function sedangMengerjakan() {
+                var q = document.getElementById('quiz-screen');
+                return !!q && !q.classList.contains('hidden');
+            }
+            function catatPindah() {
+                pindahTab += 1;
+                showToast('Berpindah dari halaman ujian tercatat (' + pindahTab + ').');
+            }
+            function pasangWatermark() {
+                if (document.getElementById('watermark-ujian')) return;
+                var teks = [window.NOMOR_PESERTA || '', window.EMAIL_SISWA || ''].filter(Boolean).join('  \u00b7  ');
+                if (!teks) return;
+                var wrap = document.createElement('div');
+                wrap.id = 'watermark-ujian';
+                wrap.setAttribute('aria-hidden', 'true');
+                var bersih = teks.replace(/[&<>]/g, '');
+                var baris = '';
+                for (var i = 0; i < 40; i++) baris += '<span>' + bersih + '</span>';
+                wrap.innerHTML = baris;
+                document.body.appendChild(wrap);
+            }
+            function pasangAntiSalin() {
+                if (antiSalinAktif || EMBED) return;
+                antiSalinAktif = true;
+                document.documentElement.classList.add('jaga-salin');
+
+                var tolak = function (e) { if (sedangMengerjakan()) e.preventDefault(); };
+                ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(function (ev) {
+                    document.addEventListener(ev, tolak);
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (!sedangMengerjakan()) return;
+                    var k = (e.key || '').toLowerCase();
+                    if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'p', 's', 'u'].indexOf(k) !== -1) e.preventDefault();
+                });
+                document.addEventListener('visibilitychange', function () {
+                    if (document.hidden && sedangMengerjakan()) catatPindah();
+                });
+                window.addEventListener('blur', function () { if (sedangMengerjakan()) catatPindah(); });
+
+                pasangWatermark();
+                // Layar penuh hanya bisa diminta dari tindakan pengguna, dan tidak bisa dipaksa bertahan.
+                var akar = document.documentElement;
+                if (akar.requestFullscreen) { try { akar.requestFullscreen(); } catch (_) { /* diabaikan */ } }
+            }
+
             function kirimKeServer() {
                 var jawaban = {};
                 ALL_QUESTIONS.forEach(function (q, i) { jawaban[q.id] = state.answers[i]; });
                 var waktu = {};
                 ALL_QUESTIONS.forEach(function (q, i) { waktu[q.id] = Math.round((state.timeSpent && state.timeSpent[i]) || 0); });
                 // Server hanya menilai dan mengembalikan rilis_at. Hasil baru dibuka setelah rilis (lihat Hasil TO).
-                return window.panggilFungsi({ aksi: 'submit', tryout_id: TO_ID, jawaban: jawaban, waktu: waktu }).then(function (res) {
+                return window.panggilFungsi({ aksi: 'submit', tryout_id: TO_ID, jawaban: jawaban, waktu: waktu, pindah_tab: pindahTab }).then(function (res) {
                     if (!res || !res.ok) throw { code: 'gagal_kirim' };
                     return res;
                 });
@@ -1261,6 +1325,8 @@
                     if (typeof showScreen === 'function') showScreen('start-screen');
                     return;
                 }
+                window.NOMOR_PESERTA = mulai.nomor_peserta || '';
+                pasangAntiSalin();
                 // Percobaan lama (dimulai sebelumnya) tidak boleh direset dari awal.
                 var baru = (Date.now() - new Date(mulai.mulai_at).getTime()) < 60000;
                 if (!baru) {
