@@ -26,12 +26,27 @@
         function lolos() { document.documentElement.classList.remove('auth-pending'); }
         function keMasuk() { var t = HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href.replace(/[?&]embed=1/, '')); (EMBED ? window.top : window).location.replace(t); }
         // Di dalam menu siswa (iframe): kirim tinggi konten ke halaman induk.
+        // Ukur kartunya, bukan halamannya. Tinggi halaman di dalam iframe ditentukan oleh tinggi
+        // iframe itu sendiri, jadi melaporkan scrollHeight membuat keduanya saling mengejar
+        // sampai mentok di batas 2000 px dan menyisakan ruang kosong besar di menu siswa.
         function kirimTinggi() {
             if (!EMBED || window.parent === window) return;
-            window.parent.postMessage({ tinggiSimulasi: document.documentElement.scrollHeight, to: window.TO_ID }, 'https://nugol26.github.io');
+            var kartu = document.getElementById('start-screen');
+            var tinggi;
+            if (kartu && !kartu.classList.contains('hidden') && kartu.getBoundingClientRect().height > 0) {
+                tinggi = Math.ceil(kartu.getBoundingClientRect().height) + 28;
+            } else {
+                tinggi = document.documentElement.scrollHeight;
+            }
+            window.parent.postMessage({ tinggiSimulasi: tinggi, to: window.TO_ID }, 'https://nugol26.github.io');
         }
         if (EMBED) window.addEventListener('storage', function (e) { if (e.key === 'nugol_to_utbk_theme' && window.applyTheme) window.applyTheme(e.newValue === 'dark' ? 'dark' : 'light'); });
-        if (EMBED) window.addEventListener('load', function () { kirimTinggi(); if ('ResizeObserver' in window) new ResizeObserver(kirimTinggi).observe(document.body); });
+        if (EMBED) window.addEventListener('load', function () {
+            kirimTinggi();
+            // Amati kartunya, bukan body: tinggi body ikut tinggi iframe, jadi mengamatinya memicu lingkaran.
+            var yangDiamati = document.getElementById('start-screen') || document.body;
+            if ('ResizeObserver' in window) new ResizeObserver(kirimTinggi).observe(yangDiamati);
+        });
         // Aktivitas siswa di dalam kartu dikabarkan ke menu (maks. sekali per 30 detik), supaya logout otomatis tidak terpicu saat mengerjakan.
         if (EMBED && window.parent !== window) {
             var terakhirAktif = 0;
