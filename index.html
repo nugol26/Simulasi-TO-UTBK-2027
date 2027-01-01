@@ -21,6 +21,7 @@
         var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
         var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zu2X57faYlOdC4TEDC0q6A_mKgHK51o';
         var HALAMAN_MASUK = 'https://nugol26.github.io/Siswa-TO-UTBK-2027/';
+        window.HALAMAN_MASUK = HALAMAN_MASUK;   // dipakai juga oleh blok skrip utama di bawah
         var EMBED = document.documentElement.classList.contains('embed');
         function lolos() { document.documentElement.classList.remove('auth-pending'); }
         function keMasuk() { var t = HALAMAN_MASUK + '?next=' + encodeURIComponent(location.href.replace(/[?&]embed=1/, '')); (EMBED ? window.top : window).location.replace(t); }
@@ -1221,7 +1222,7 @@
                 document.body.appendChild(wrap);
                 document.getElementById('popup-selesai-kembali').addEventListener('click', function () {
                     var diEmbed = document.documentElement.classList.contains('embed');
-                    (diEmbed ? window.top : window).location.replace(HALAMAN_MASUK);
+                    (diEmbed ? window.top : window).location.replace(window.HALAMAN_MASUK);
                 });
             }
 
