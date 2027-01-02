@@ -100,7 +100,7 @@
             // dan kalau keduanya tidak ada, nomornya diambil dari kode TO. Jadi judul tidak pernah tanpa nomor atau salah nomor.
             var no = (/^TO-(\d+)$/.exec(window.TO_ID) || [])[1], dariAlamat = P.get('judul') || '';
             if (no && !new RegExp('(^|\\D)0*' + no + '(\\D|$)').test(dariAlamat)) dariAlamat = '';
-            var j = window.TO_NAMA || dariAlamat || (no ? 'Simulasi TO - ' + no + ' UTBK 2027' : '');
+            var j = window.TO_NAMA || dariAlamat || (no ? 'Simulasi Tryout - ' + no + ' UTBK 2027' : '');
             window.JUDUL_TO = j;
             if (j) {
                 document.title = j + ' | Nugol';
