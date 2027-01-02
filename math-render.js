@@ -29,6 +29,13 @@
         return '<code>' + escapeHtml(tex) + '</code>';
     }
 
+    // Garis dan tulisan di gambar soal berwarna hijau tua, sama dengan warna kartu di tema gelap. Di tema gelap gambarnya diberi alas terang.
+    if (typeof document !== 'undefined' && document.head) {
+        var gayaGambar = document.createElement('style');
+        gayaGambar.textContent = '.dark svg[data-gambar-soal]{background:#FAF6F0;border-radius:10px;padding:8px;box-sizing:border-box}';
+        document.head.appendChild(gayaGambar);
+    }
+
     // Rumus ditulis dalam LaTeX di antara tanda $...$ (satu baris).
     // Teks di luar tanda $ diperlakukan sebagai teks biasa.
     function formatMathHtml(str, allowSvg) {
@@ -38,7 +45,7 @@
 
         if (allowSvg) raw = raw.replace(/<div\b[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/div>/gi, function (match) {
             var token = '@@SVGBLOCK' + svgBlocks.length + '@@';
-            svgBlocks.push(match);
+            svgBlocks.push(match.replace(/<svg\b/i, '<svg data-gambar-soal'));
             return token;
         });
 
