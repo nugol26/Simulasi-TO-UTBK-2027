@@ -952,7 +952,7 @@
                 pgk: 'Pilih satu jawaban yang memuat semua pernyataan yang benar.',
                 kuant: 'Pilih hubungan yang tepat antara P dan Q.',
                 bs: 'Tentukan Benar atau Salah untuk setiap pernyataan.',
-                isian: 'Ketik jawaban berupa angka, lalu tekan Enter atau klik di luar kotak.'
+                isian: 'Ketik angkanya saja, tanpa satuan. Jawaban langsung tersimpan.'
             };
 
             function renderAnswerArea(q, gIdx) {
@@ -996,33 +996,16 @@
                 box.innerHTML = head + '<div class="space-y-2 mt-2">' + body + '</div>';
             }
 
-            function renderQuiz() {
+            // Jumlah terjawab dan kotak nomor. Dipisah supaya bisa diperbarui saat siswa masih mengetik isian.
+            function renderKemajuan() {
                 var ph = PHASES[state.phaseIdx];
                 var qList = ph.questions || [];
-                if (!qList.length) { showToast('Bank soal ' + ph.code + ' masih kosong.'); return; }
-                var q = qList[state.qIdxInPhase];
-                var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
                 var answeredInPhase = qList.filter(function (qq, i) { return TOAnswer.isAnswered(qq, state.answers[globalIdx(state.phaseIdx, i)]); }).length;
                 var pct = Math.round((answeredInPhase / qList.length) * 100);
-                var isLastQuestion = state.qIdxInPhase === qList.length - 1;
-
-                document.getElementById('quiz-subtes-badge').textContent = ph.code;
-                document.getElementById('quiz-topic-label').textContent = q.topic || '';
                 document.getElementById('quiz-progress-text').textContent = answeredInPhase + '/' + qList.length + ' Terjawab';
                 document.getElementById('quiz-progress-bar').style.width = pct + '%';
-
-                document.getElementById('quiz-subtes-badge-desk').textContent = ph.code + ' · ' + ph.name;
-                document.getElementById('quiz-topic-label-desk').textContent = q.topic || '';
                 document.getElementById('quiz-progress-text-desk').textContent = answeredInPhase + '/' + qList.length + ' Terjawab';
                 document.getElementById('quiz-progress-bar-desk').style.width = pct + '%';
-
-                renderPassageBox(ph, q, state.qIdxInPhase);
-
-                document.getElementById('quiz-q-number').textContent = 'No. ' + (state.qIdxInPhase + 1);
-                document.getElementById('quiz-ideal-badge').textContent = 'Ideal: ' + (ph.idealPerQuestionSec || 72) + ' dtk';
-                document.getElementById('quiz-q-text').innerHTML = fmtMath(q.text);
-                document.getElementById('quiz-q-elapsed').textContent = (state.timeSpent[gIdx] || 0) + ' dtk';
-
                 document.getElementById('quiz-nav-grid').innerHTML = qList.map(function (_, i) {
                     var active = i === state.qIdxInPhase;
                     var done = TOAnswer.isAnswered(qList[i], state.answers[globalIdx(state.phaseIdx, i)]);
@@ -1031,6 +1014,30 @@
                         : 'bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]';
                     return '<button type="button" data-action="jump" data-idx="' + i + '" class="h-10 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' + cls + '">' + (i + 1) + '</button>';
                 }).join('');
+            }
+
+            function renderQuiz() {
+                var ph = PHASES[state.phaseIdx];
+                var qList = ph.questions || [];
+                if (!qList.length) { showToast('Bank soal ' + ph.code + ' masih kosong.'); return; }
+                var q = qList[state.qIdxInPhase];
+                var gIdx = globalIdx(state.phaseIdx, state.qIdxInPhase);
+                var isLastQuestion = state.qIdxInPhase === qList.length - 1;
+
+                document.getElementById('quiz-subtes-badge').textContent = ph.code;
+                document.getElementById('quiz-topic-label').textContent = q.topic || '';
+
+                document.getElementById('quiz-subtes-badge-desk').textContent = ph.code + ' · ' + ph.name;
+                document.getElementById('quiz-topic-label-desk').textContent = q.topic || '';
+
+                renderPassageBox(ph, q, state.qIdxInPhase);
+
+                document.getElementById('quiz-q-number').textContent = 'No. ' + (state.qIdxInPhase + 1);
+                document.getElementById('quiz-ideal-badge').textContent = 'Ideal: ' + (ph.idealPerQuestionSec || 72) + ' dtk';
+                document.getElementById('quiz-q-text').innerHTML = fmtMath(q.text);
+                document.getElementById('quiz-q-elapsed').textContent = (state.timeSpent[gIdx] || 0) + ' dtk';
+
+                renderKemajuan();
 
                 renderAnswerArea(q, gIdx);
 
@@ -1058,11 +1065,16 @@
                 }
             });
 
-            document.getElementById('quiz-screen').addEventListener('change', function (e) {
+            // Isian disimpan di setiap ketikan, bukan saat kotak ditinggalkan. Dulu jawaban yang sudah diketik hilang
+            // kalau waktu habis sebelum Enter, dan ketukan pertama pada nomor lain tidak terbaca.
+            // Huruf dan satuan dibuang, karena "15 hari" atau "Rp 120.000 kak" akan dinilai salah.
+            document.getElementById('quiz-screen').addEventListener('input', function (e) {
                 if (!e.target || e.target.id !== 'isian-input') return;
-                var g = globalIdx(state.phaseIdx, state.qIdxInPhase);
-                var t = e.target.value.trim();
-                state.answers[g] = t === '' ? null : t; saveSession(); renderQuiz(true);
+                var bersih = e.target.value.replace(/[^0-9.,\/\s-]/g, '').replace(/^\s+/, '');
+                if (bersih !== e.target.value) e.target.value = bersih;
+                var t = bersih.trim();
+                state.answers[globalIdx(state.phaseIdx, state.qIdxInPhase)] = t === '' ? null : t;
+                saveSession(); renderKemajuan();
             });
 
             // Enter pada kolom isian: simpan jawaban, lalu lanjut ke soal berikutnya.
