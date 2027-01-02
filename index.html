@@ -73,6 +73,9 @@
         var authSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         // Tombol Keluar: hapus sesi, lalu kembali ke halaman login.
         // Panggil Edge Function submit-tryout dengan sesi login pengguna.
+        // Database ada di Seoul. Fungsi dijalankan di sana juga, karena dari Singapura tiap pertanyaan ke database bolak-balik antarnegara (3,2 detik jadi 1,1 detik).
+        // Kalau wilayah itu terganggu, permintaan berikutnya memakai wilayah bawaan.
+        var wilayah = '?forceFunctionRegion=ap-northeast-2';
         window.panggilFungsi = function (body) {
             return authSb.auth.getSession().then(function (r) {
                 var token = r.data && r.data.session && r.data.session.access_token;
@@ -80,12 +83,13 @@
                 // Email dipakai untuk watermark saat mengerjakan (keputusan 142).
                 var u = r.data.session.user;
                 if (u && u.email) window.EMAIL_SISWA = u.email;
-                return fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
+                return fetch(SUPABASE_URL + '/functions/v1/submit-tryout' + wilayah, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_PUBLISHABLE_KEY },
                     body: JSON.stringify(body)
-                });
+                }).catch(function (e) { wilayah = ''; throw e; });
             }).then(function (res) {
+                if (res.status >= 502 && res.status <= 504) wilayah = '';
                 return res.json().catch(function () { return {}; }).then(function (j) {
                     if (!res.ok) throw { code: j.error || 'gagal', status: res.status };
                     return j;
