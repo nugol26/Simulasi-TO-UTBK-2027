@@ -1412,6 +1412,7 @@
                 if (code === 'tidak_aktif') return 'Aksesmu sudah tidak aktif.';
                 if (code === 'nomor_kedaluwarsa') return 'Masa berlaku nomor pesertamu sudah habis. Hubungi nugas.online2026@gmail.com.';
                 if (code === 'batas_pengulangan') return 'Kamu sudah mencapai batas pengulangan untuk TO ini.';
+                if (code === 'hasil_belum_keluar') return 'Hasil TO sebelumnya belum keluar. Simulasi berikutnya terbuka setelah hasilnya keluar.';
                 if (code === 'remedial_belum_selesai') return 'Kamu belum bisa memulai simulasi baru karena Remedial TO sebelumnya belum selesai.';
                 if (code === 'to_sebelumnya_belum_dikerjakan') return 'Kerjakan TO sebelumnya terlebih dahulu.';
                 if (code === 'mikrocek_belum_diisi') return 'Kamu belum bisa memulai simulasi baru karena Mikrocek dan Remedial TO sebelumnya belum selesai.';
@@ -1430,7 +1431,7 @@
                     mulai = await window.panggilFungsi({ aksi: 'mulai', tryout_id: TO_ID });
                 } catch (e) {
                     console.error(e);
-                    if (/^(mikrocek_belum_diisi|remedial_belum_selesai|to_sebelumnya_belum_dikerjakan)$/.test(e && e.code)) {
+                    if (/^(hasil_belum_keluar|mikrocek_belum_diisi|remedial_belum_selesai|to_sebelumnya_belum_dikerjakan)$/.test(e && e.code)) {
                         var d = document.createElement('dialog');
                         d.style.cssText = 'width:min(400px,calc(100vw - 32px));margin:auto;padding:26px 24px 24px;border:0;border-radius:18px;background:#FAF6F0;color:#1F3D2B;text-align:center;font-size:16px;line-height:1.55';
                         d.innerHTML = '<h2 style="margin:0 0 8px;font-size:21px;font-weight:700">Belum bisa mulai</h2><p style="margin:0 0 20px"></p><button type="button" style="width:100%;min-height:50px;border-radius:12px;background:#1F3D2B;color:#F4ECE1;font-weight:700">Oke</button>';
